@@ -14,7 +14,8 @@ namespace ReGame.Tests
             NewIsland, IndependentSnapshots, StockAndDiscovery, OneTimeReward, RecipeOrder, DefeatAndRelics,
             TradeBounds, Economy, PlacementFailures, SupportAndRefund, ChestOwnership, FullInventory,
             ProductionTime, HelperUpgrade, InvalidArchives, Journey, DamageRules, StrikeTiming,
-            RecoveryAndDeath, Patterns, FirstHomeSupplies, ForgeSupplies, ProductionSupplies
+            RecoveryAndDeath, Patterns, FirstHomeSupplies, ForgeSupplies, ProductionSupplies,
+            ChimesOutOfOrder, CompanionPersistence, InvalidWindChimes
         };
 
         private static void Assert(bool condition, string message = "Unexpected state")
@@ -486,6 +487,106 @@ namespace ReGame.Tests
             Eq(Goal.Beyond, b.CurrentGoal);
             Eq(1, b.Bag(Item.Heart));
             Eq(6, b.Buildings.Count);
+        }
+
+        private static void ChimesOutOfOrder()
+        {
+            var a = new Adventure(Start);
+            Eq(Result.Locked,a.WelcomeRay());
+            Eq(Result.Locked,a.ToggleRay());
+            Eq(Result.Invalid,a.Ring((Chime)32,Region.Home));
+            Eq(Result.Invalid,a.Ring(Chime.Mill,Region.Harbor));
+            Eq(0,a.Revision);
+            for (int i = WindChimes.All.Count-1; i >= 0; i--)
+            {
+                Chime bell = WindChimes.All[i];
+                Eq(Result.Ok,a.Ring(bell,WindChimes.Island(bell)));
+                Assert(a.HasChime(bell));
+                Eq(Result.AlreadyOwned,a.Ring(bell,WindChimes.Island(bell)));
+                Eq(WindChimes.All.Count-i,a.ChimeCount);
+                Eq(a.ChimeCount,a.Revision);
+                if (i > 0) Eq(Result.Locked,a.WelcomeRay());
+            }
+            Assert(a.SongComplete && !a.HasRay);
+            Eq(Goal.Gather,a.CurrentGoal);
+            Eq(20,a.Coins);
+        }
+
+        private static void CompanionPersistence()
+        {
+            var a = new Adventure(Start);
+            foreach (Chime c in WindChimes.All) a.Ring(c,WindChimes.Island(c));
+            var b = new Adventure(a.Snapshot(Start+10));
+            Eq(Result.Ok,b.WelcomeRay());
+            Assert(b.RayFollowing);
+            Eq(Result.AlreadyOwned,b.WelcomeRay());
+            Eq(Result.Ok,b.ToggleRay());
+            var cpy = new Adventure(b.Snapshot(Start+30));
+            Assert(cpy.HasRay && !cpy.RayFollowing);
+            Eq(Result.Ok,cpy.ToggleRay());
+            Assert(cpy.RayFollowing && !b.RayFollowing && !a.HasRay);
+            Eq(a.Attack,cpy.Attack);
+            Eq(a.MaxHealth,cpy.MaxHealth);
+        }
+
+        private static void InvalidWindChimes()
+        {
+            var p = Rich().Snapshot(Start);
+            p.Chimes = -1;
+            Assert(!p.IsValid());
+            p.Chimes = 1 << WindChimes.All.Count;
+            Assert(!p.IsValid());
+            p.Chimes = 1;
+            p.RayJoined = true;
+            Assert(!p.IsValid());
+            p.RayJoined = false;
+            p.RayResting = true;
+            Assert(!p.IsValid());
+        }
+
+        public static void Migration(Func<Profile,string> encode, Func<string,Profile> decode)
+        {
+            // The fixture deliberately omits every field introduced after schema 1.
+            const string v1 = "{\"Schema\":1,\"Started\":1800000000,\"Saved\":1800000007," +
+                "\"Bag\":[7,2,14,0,4,0,3,0],\"Storage\":[0,0,0,0,0,0,0,0],\"Collected\":[18,12,29,0,5,0,0,0]," +
+                "\"Coins\":98,\"Relics\":1,\"Visited\":7,\"Goals\":91,\"NextId\":3,\"Xp\":[53,72,23]," +
+                "\"Defeated\":[2,1,0,0],\"Blade\":1,\"HighestBlade\":1,\"Buildings\":[" +
+                "{\"Id\":1,\"X\":-2,\"Z\":1,\"Kind\":5,\"Rank\":1,\"Since\":1800000000}," +
+                "{\"Id\":2,\"X\":2,\"Z\":0,\"Kind\":8,\"Rank\":2,\"Since\":1800000005,\"Stored\":11}]}";
+            string root = Path.Combine(Path.GetTempPath(),"Windrest-migration-"+Guid.NewGuid().ToString("N"));
+            string dir = Path.Combine(root,"Island-1");
+            string file = Path.Combine(dir,"island.json");
+            try
+            {
+                Directory.CreateDirectory(dir);
+                File.WriteAllText(file,v1);
+                var store = new IslandStore(dir,encode,decode);
+                Eq(LoadState.Ready,store.Load(out Profile migrated));
+                Eq(v1,File.ReadAllText(file));
+                Eq(1,Directory.GetFiles(dir).Length);
+                Eq(Profile.Version,migrated.Schema);
+                var island = new Adventure(migrated);
+                Assert(!island.HasRay && island.ChimeCount == 0);
+                Eq(98,island.Coins);
+                Eq(14,island.Bag(Item.Iron));
+                Eq(1,island.Blade);
+                Eq(11,island.Lookup(2).Value.Stored);
+                Eq(1800000005L,island.Lookup(2).Value.Since);
+                Eq(1,island.Produce(Start+25));
+                island.Ring(Chime.Mill,Region.Home);
+                store.Save(island.Snapshot(Start+26));
+                store.Save(island.Snapshot(Start+29));
+                Eq(LoadState.Ready,store.Load(out Profile saved));
+                Assert(new Adventure(saved).HasChime(Chime.Mill));
+                string[] originals = Directory.GetFiles(dir,"*.v1-*");
+                Eq(1,originals.Length);
+                Eq(v1,File.ReadAllText(originals[0]));
+                Eq(12,saved.Buildings[1].Stored);
+            }
+            finally
+            {
+                if (Directory.Exists(root)) Directory.Delete(root,true);
+            }
         }
 
         public static void Storage(Func<Profile, string> encode, Func<string, Profile> decode)

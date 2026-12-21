@@ -16,14 +16,23 @@ namespace ReGame
             if (building) BuildingHud();
             else
             {
-                if (level.Zone != Region.Vault) Quest();
+                if (level.Zone != Region.Vault)
+                {
+                    if (guidingSong) SongQuest();
+                    else Quest();
+                }
                 Quickbar();
                 BattleHud();
             }
             DrawNotices();
             fx.DrawNumbers(ui);
+            ExplorationLabels();
             if (level.Merchant) MerchantLabel();
-            if (site != null)
+            if (chime != null)
+                Prompt(BellName(chime.Id),game.HasChime(chime.Id) ? T("再听一次","Play again") :
+                    T("鸣响","Ring")+"  "+SongProgress,"E",Icon.Chime);
+            else if (atNavigator) Prompt(T("弥拉","Mira"),T("云鳐的归航曲","Song of the cloud rays"),"E",Icon.Ray);
+            else if (site != null)
                 Prompt(NameOf(site.Kind),T("按住采集","Hold to gather"),"E",(Icon)site.Kind,1-(float)site.Remaining/site.Hits);
             else if (atGate) Prompt(atPier ? T("飞艇码头","Airship pier") : T("风门","Waygate"),
                 T("打开航图","Open map"),"E",Icon.Map);
@@ -51,7 +60,8 @@ namespace ReGame
             if (s.z < .1f || s.x < .06f || s.x > .94f || s.y < .19f || s.y > .8f ||
                 !Sight.Visible(eyes.transform.position,level.MerchantTarget,level.Merchant))
             {
-                if (prefs.Hints && game.CurrentGoal == Goal.Trade) Marker(head,Honey);
+                if (prefs.Hints && !guidingSong && (game.CurrentGoal == Goal.Trade || ActivePlan?.Need == SupplyNeed.Coins))
+                    Marker(head,Honey);
                 return;
             }
             float x = s.x*ui.W, y = (1-s.y)*ui.H;

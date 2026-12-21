@@ -16,6 +16,13 @@ namespace ReGame
         private Transform sails;
         private readonly Transform wheel;
         private readonly Glider ray;
+        private Glider companion;
+
+        public void Follow(Hero hero, float time, float dt, bool visible)
+        {
+            if (companion == null && visible) companion = new Glider(Land,0,.125f,true);
+            companion?.Follow(hero,time,dt,visible);
+        }
         private readonly List<Transform> leaves = new List<Transform>();
 
         public Level(Transform parent, Region zone, Palette palette)
@@ -37,6 +44,8 @@ namespace ReGame
             if (zone == Region.Vault) Starfall();
             if (zone == Region.Harbor) Harbor();
             if (zone == Region.Wilds) ForestRoad();
+            foreach (var id in WindChimes.All)
+                if (WindChimes.Island(id) == zone) Bells.Add(new ChimeStand(Land,id));
             if (zone != Region.Vault) ray = new Glider(Land,0,1.19f);
             Air();
         }
@@ -165,6 +174,7 @@ namespace ReGame
         public void Step(float time)
         {
             ray?.Move(time);
+            foreach (var bell in Bells) bell.Animate(time);
             if (orrery) TurnStars(time);
             if (Merchant) HarborStep(time);
             if (forestDial) ForestStep(time);

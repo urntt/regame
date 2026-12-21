@@ -69,7 +69,8 @@ namespace ReGame
         private void Travel(Region zone)
         {
             site = null;
-            atGate = atMerchant = atPier = false;
+            chime = null;
+            atGate = atMerchant = atPier = atNavigator = false;
             preview = targeted = fixture = station = null;
             building = false;
             attackTimer = 0;
@@ -85,6 +86,8 @@ namespace ReGame
             {
                 level.RestoreHarvest(regrowth,worldClock);
                 level.RestoreHome(game);
+                foreach (var bell in level.Bells)
+                    if (game.HasChime(bell.Id)) bell.Light(false);
             }
             hero.Warp(level.Entry,0,zone == Region.Harbor ? -4 : 6);
             Engage();
@@ -234,6 +237,13 @@ namespace ReGame
                 case ActionId.Tab: journalTab = action.Value; break;
                 case ActionId.Track: reading = (Goal)action.Value; break;
                 case ActionId.Pin: ToggleTracking(); break;
+                case ActionId.SelectChime:
+                    readingBell = (Chime)action.Value;
+                    if (game.HasChime(readingBell)) PlayNote(readingBell);
+                    break;
+                case ActionId.GuideChime: GuideSong(); break;
+                case ActionId.Ray: Companion(); break;
+                case ActionId.Song: if (game.SongComplete) sounds.Sound(Cue.Melody); break;
                 case ActionId.Item: picked = (Item)action.Value; break;
                 case ActionId.Gear: Equip((Gear)(action.Value/10),action.Value%10); break;
                 case ActionId.Relic: Wear((Relic)action.Value); break;
@@ -269,6 +279,8 @@ namespace ReGame
             alertTime -= dt;
             AgeNotices(dt);
             level.Step(worldTime);
+            if (game != null) level.Follow(hero,worldTime,dt,game.RayFollowing && !building &&
+                encounter?.Fighting != true && page is not (Page.Down or Page.Victory));
             if (game != null && level.Zone == Region.Home) sky.Daylight(worldClock);
             sounds.Tick(dt,level,hero,page,prefs.Music,encounter?.Fighting == true,level.Zone == Region.Home && sky.Night);
             foreach (var house in level.Houses) house.Animate(worldTime,dt);
@@ -284,11 +296,18 @@ namespace ReGame
             if (page != Page.Play)
             {
                 if (input.Track && page is Page.Craft or Page.Workshop) { ToggleTracking(); return; }
-                if (input.Action && page is Page.Craft or Page.Storage or Page.Workshop or Page.Shop)
+                if (input.Chimes && page == Page.Journal)
+                {
+                    if (journalTab == 4) Back();
+                    else OpenJournal(4);
+                    return;
+                }
+                if (input.Action && (page is Page.Craft or Page.Storage or Page.Workshop or Page.Shop ||
+                    page == Page.Journal && atNavigator))
                 { Back(); return; }
                 if ((input.Map && page == Page.Map) || ((input.Bag || input.Inspect) && page == Page.Journal)
                     || (input.Guide && page == Page.Manual)) { Back(); return; }
-                if (page == Page.Journal && input.Slot is >= 1 and <= 4) journalTab = input.Slot-1;
+                if (page == Page.Journal && input.Slot is >= 1 and <= 5) journalTab = input.Slot-1;
                 if (page == Page.Map && input.Slot is >= 1 and <= 4) destination = (Region)(input.Slot-1);
                 if (input.Skill && page != Page.Title) { Back(); return; }
                 Dispatch(ui.Read(input));

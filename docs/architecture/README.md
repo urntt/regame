@@ -36,6 +36,7 @@ Save and clock adapters ──> interfaces defined by gameplay needs
 - [SupplyPlan](../../Assets/ReGame/Core/SupplyPlan.cs) 根据图纸与存档状态给出下一步及当前缺口。提示层解析材料所在区域与场景目标。追踪只读现有规则，付款和产出仍由 Adventure 决定。
 - Level 在换岛时重建。World 下的 Site 和 Building 负责把目标、互动坐标、碰撞体与动画映射到场景。Builder 将瞄准位置换算成格子，检查角色净空，预览与提交都调用相同的空间和规则判定。
 - Profiles 管理三个独立档案。失焦、暂停、出行和重要操作触发写盘，写入错误时保持内存中的进度，提示玩家检查并重试。验证版使用独立目录，不读取正式岛屿。
+- [Chimes](../../Assets/ReGame/Core/Chimes.cs) 为每座风铃分配稳定的位编号，Adventure 校验所在区域、收集进度和伙伴状态。档案中的编号不能随地图布局或手册顺序变化。第 1 版原件的保留方式见 [RFC 0002](../rfcs/0002-save-compatibility.md)。场景只负责选中、演奏、伙伴跟随与避让。
 - [Life](../../Assets/ReGame/Core/Battle.cs) 管理一次出征的生命、冷却、技能和伤害。攻击先结算一次挥击，再由 [Enemy](../../Assets/ReGame/Runtime/World/Enemy.cs) 判定范围与视线。命中致死前调用 Adventure 的战利品操作，无法接收时保留最后一点生命。奖励不能由死亡动画触发。
 - [Encounter](../../Assets/ReGame/Runtime/World/Encounter.cs) 持有敌人、波次与弹道。敌人蓄力时锁定目标，地面提示和判定读取同一组坐标和半径。法球按实际飞行路径检查遮挡。离场释放本场战斗，长期解锁与战果留在 Adventure。
 - [Soundscape](../../Assets/ReGame/Runtime/Sound/Soundscape.cs) 根据实际操作结果、敌人状态和位置混音。前后台两路配乐交叉淡入淡出，音效共用有限数量的声源。[Score](../../Assets/ReGame/Runtime/Sound/Score.cs) 在后台生成立体声样本，主线程把仍然匹配当前岛屿的结果交给 Unity。切岛、静音和播放失败均不参与规则结算。

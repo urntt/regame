@@ -7,7 +7,7 @@ namespace ReGame
     {
         public Vector2 Move, Look, Pointer;
         public bool Jump, Run, Dodge, ChangeView, Action, Attack, Held, Skill, Cancel, Bag, Map, Build;
-        public bool UseFood, Rotate, Salvage, Guide, Accept, Inspect, HeldAction, HeldSalvage, Track;
+        public bool UseFood, Rotate, Salvage, Guide, Accept, Inspect, HeldAction, HeldSalvage, Track, Chimes;
         public int Slot, Scroll, Nav;
 
         public static PlayerInput Read()
@@ -54,6 +54,7 @@ namespace ReGame
             Guide = Hit(Key.F1);
             Inspect = Hit(Key.J);
             Track = Hit(Key.T);
+            Chimes = Hit(Key.K);
             for (int i = 0; i < 9; i++)
                 if (Hit((Key)((int)Key.Digit1+i)) || Hit((Key)((int)Key.Numpad1+i))) Slot = i+1;
         }

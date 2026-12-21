@@ -8,11 +8,13 @@ namespace ReGame.Core
     [Serializable]
     public sealed class Profile
     {
-        public const int Version = 1;
+        public const int Version = 2;
         public int Schema;
         public int[] Bag, Storage, Collected, Xp, Defeated;
         public int Coins, HighestBlade, HighestCoat, Blade, Coat, Goals, Visited, TotalTrades, Harvested;
         public int Relics, NextId;
+        public int Chimes;
+        public bool RayJoined, RayResting;
         public Relic Equipped;
         public long Started, Saved;
         public List<Structure> Buildings;
@@ -41,6 +43,7 @@ namespace ReGame.Core
         {
             if (Schema != Version || Started < 1 || Saved < Started || NextId < 1 || NextId == int.MaxValue ||
                 Coins < 0 || Coins > MaxCoins || Harvested < 0 || TotalTrades < 0 || Goals < 0 || Visited < 0 ||
+                !WindChimes.Valid(Chimes,RayJoined,RayResting) ||
                 Blade < 0 || HighestBlade < Blade || HighestBlade > MaxTier ||
                 Coat < 0 || HighestCoat < Coat || HighestCoat > MaxTier ||
                 (int)Equipped < 0 || (int)Equipped > (int)Relic.Sparrow || (Relics & (1 << (int)Equipped)) == 0 ||

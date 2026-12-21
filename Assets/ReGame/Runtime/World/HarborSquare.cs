@@ -6,10 +6,12 @@ namespace ReGame
     internal sealed partial class Level
     {
         public Transform Merchant { get; private set; }
+        public Transform Navigator { get; private set; }
+        public Vector3 NavigatorTarget => Navigator.position+Y(1.31f);
         public Transform Boarding { get; private set; }
         public Vector3? FountainCenter => spray ? spray.position : null;
         public Vector3 MerchantTarget => Merchant.position+Y(1.27f);
-        private Transform hand, ship, rotor, spray, compassStar;
+        private Transform hand, ship, rotor, spray, compassStar, chart;
         private static readonly Vector3 Mooring = V(-40.25f,.85f,1.56f);
 
         private void Harbor()
@@ -37,7 +39,12 @@ namespace ReGame
             {
                 var stall = Node(Root,"Trading post",V(x,.04f,z),Turn(yaw));
                 Market.Stall(stall,paint,color,fruit);
-                if (!fruit) return;
+                if (!fruit)
+                {
+                    Navigator = Node(Root,"Mira",stall.TransformPoint(V(0,0,2.31f)),Turn(206));
+                    chart = Market.Navigator(Navigator,paint);
+                    return;
+                }
                 Merchant = Node(Root,"Merchant",stall.TransformPoint(V(.17f,0,2.09f)),Turn(154));
                 hand = Market.Rosie(Merchant,paint);
             }
@@ -244,6 +251,8 @@ namespace ReGame
         {
             var wave = Mathf.SmoothStep(0,1,Mathf.Sin(time*1.58f)+.23f);
             hand.localRotation = Rot(-18-wave*13,0,12+wave*(111+19*Mathf.Sin(time*9.46f)));
+            chart.localRotation = Rot(-21+4*Mathf.Sin(time*2.1f),-7,6);
+            chart.localPosition = V(.07f,1.043f+.028f*Mathf.Sin(time*2.1f),.461f);
             ship.localPosition = Mooring+Y(Mathf.Sin(time*.862f)*.36f);
             ship.localRotation = Rot(Mathf.Sin(time*.522f)*2.04f,180+1.69f*Mathf.Cos(time*.631f),1.53f*Mathf.Sin(time));
             rotor.localRotation = Rot(0,0,178*time);

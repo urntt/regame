@@ -8,11 +8,14 @@ namespace ReGame
         Tap, Turn, Toggle, Denied, Boots, Paving, Jump, Land, Dash, Parry, Swing, Burst,
         Impact, Critical, Hurt, Down, Alert, Warning, Shot, Quake, Vanish, Win, Travel,
         Chop, Chip, Mine, Bush, Take, Place, Salvage, Door, Forge, Exchange, Upgrade, Heal,
-        Progress, Wind, Birds, Cricket, Fire, Spring, Gate
+        Progress, Wind, Birds, Cricket, Fire, Spring, Gate, Bell, Melody
     }
 
     internal static class SoundDesign
     {
+        private static readonly int[] Notes = { 81,78,76,74,78,81,83,86 };
+        public static float BellPitch(Core.Chime chime) => Wave.Pitch(Notes[(int)chime])/Wave.Pitch(81);
+
         // The effects share the D–A–E motif with the island score.
         public static float[] Effect(Cue cue)
         {
@@ -22,6 +25,8 @@ namespace ReGame
                 Cue.Fire => 5,
                 Cue.Gate => 4,
                 Cue.Win => 3.15f,
+                Cue.Bell => 2.4f,
+                Cue.Melody => 4.6f,
                 Cue.Down or Cue.Travel or Cue.Progress or Cue.Upgrade or Cue.Birds => 1.85f,
                 Cue.Alert or Cue.Burst or Cue.Cricket or Cue.Warning or Cue.Forge => 1.1f,
                 Cue.Tap or Cue.Boots or Cue.Paving or Cue.Land or Cue.Jump or Cue.Chop => .28f,
@@ -30,6 +35,18 @@ namespace ReGame
             var w = new Wave(length);
             switch (cue)
             {
+                case Cue.Bell:
+                    w.Chime(0,81,.163f,2.29f);
+                    w.Tone(.007f,1.77f,Wave.Pitch(69),.096f,3);
+                    w.Tone(.008f,2.04f,Wave.Pitch(81)*1.003f,.048f,4);
+                    w.Chime(.121f,93,.062f,1.61f);
+                    break;
+                case Cue.Melody:
+                    Flourish(w,.074f,.338f,.128f,Notes);
+                    w.Chime(2.514f,74,.092f,1.98f);
+                    w.Tone(.03f,4.54f,146.83f,.085f,1.2f,0,.34f,.88f);
+                    w.Tone(2.14f,2.29f,220,.068f,1.2f,0,.33f,.67f);
+                    break;
                 case Cue.Tap:
                     w.Tone(0,.072f,830,.105f,5,673);
                     w.Tone(.017f,.11f,1169,.054f);

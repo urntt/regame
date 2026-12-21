@@ -11,7 +11,7 @@ namespace ReGame
 
         private void OpenMap()
         {
-            destination = ActivePlan is SupplyPlan plan ? SupplyRegion(plan) : Suggested(game.CurrentGoal);
+            destination = guidingSong ? SongRegion : ActivePlan is SupplyPlan plan ? SupplyRegion(plan) : Suggested(game.CurrentGoal);
             if (destination == level.Zone) destination = level.Zone == Region.Home ? Region.Harbor : Region.Home;
             Go(Page.Map);
         }
@@ -135,7 +135,7 @@ namespace ReGame
             Tip("E",T("交互   ·   按住采集","Interact   ·   Hold to gather"));
             Tip(T("1–3 / 滚轮","1–3 / Scroll"),T("切换佩剑、斧头与矿镐","Select sword, axe or pick"));
             Tip("Tab / I",T("背包、装备、技能与收集","Inventory, gear and skills"));
-            Tip("J",T("查看旅程和目标提示","Journey and objectives"));
+            Tip("J    /    K",T("查看旅程目标   ·   风铃线索","Journey tips   ·   Wind chime clues"));
             Tip("M",T("航图与传送","Map and travel"));
             Tip("B",T("开关建造模式   ·   仅限风栖岛","Toggle build mode on Windrest"));
             Tip("1–9 / R",T("选择构件   ·   旋转构件","Select part   ·   Rotate"));

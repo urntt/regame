@@ -34,6 +34,7 @@
 | M、Tab 或 I、J、F1 | 航图、背包、旅程、按键说明 |
 | B、1–9、R、左键、长按 X | 建造模式、选构件、旋转、放置、拆除 |
 | T | 追踪所需材料或取消追踪 |
+| K | 查看风铃线索、重听旋律或召回伙伴 |
 | Esc、方向键、Enter | 返回或暂停、选择按钮、确认 |
 
 ### 晚霞港
@@ -41,6 +42,14 @@
 按 M 打开航图，选晚霞港，点击「启航」。进入广场后往左前方看，红白棚顶前戴花帽的是罗茜。走近瞄准她，按 E 交易。选物品，再选数量，按钮显示整笔交易的总价。星核用于打造破晓装备，卖出后无法回购，需要在五秒内再次确认。选择其他物品或数量可以取消确认。
 
 想继续探险，按 M 或走到西边飞艇码头的罗盘前按 E 打开航图。按数字键 1–4 选择目的地，再点击「启航」。
+
+### 云鳐的归航曲
+
+晚霞港广场右手边，蓝绿色棚顶前的领航员叫弥拉。按 E 和她交谈，或直接按 K 查看风铃线索。风栖岛有三座，晚霞港有两座，鸣晶林地有三座。靠近琴架，对准风铃按 E，亮起的青色光环表示已经鸣响。任何顺序都可以。
+
+想自己解谜就按线索去找。想看路标就选择一座风铃并点击「指引这座风铃」，每次鸣响后会接着指引下一座。按 T 可取消。点击手记里的已收集条目能重听对应音符。
+
+集齐八个音，回港找弥拉，选择「迎接小满」。停下脚步或按 V 可以看到小云鳐。小满不会改变战斗数值。按 K 能让它休息或重新跟随。
 
 ### 第一次讨伐
 
@@ -61,6 +70,8 @@
 建议用 Esc →「保存并回主菜单」结束旅程。再次进入从风栖岛出发。Windows 存档位于 `%USERPROFILE%\AppData\LocalLow\ReGame\ReGame\Islands`。看到保存错误时，先检查磁盘空间、写入权限和其他游戏窗口，再重试保存。
 
 「归档」把整个槽移到旁边的 `Island-N-archive-…` 文件夹。恢复时先关游戏，备份整个 Islands 文件夹。确认 `Island-N` 不存在后，把对应归档复制为 `Island-N`，保留原件。遇到版本过新或损坏提示时先备份，不要清空目录。
+
+第一次用新程序写入第 1 版存档时，旧档会另存成 `island.json.v1-…`。旧程序无法读取新版进度。需要回退时，请在备份的独立副本中恢复升级前的存档。
 
 ## English
 
@@ -96,6 +107,7 @@ In Settings, Master volume affects all sounds. Music controls just the four isla
 | M, Tab or I, J, F1 | Map, inventory, journey, control guide |
 | B, 1–9, R, left click, hold X | Build, select part, rotate, place, dismantle |
 | T | Track supplies or clear the pin |
+| K | Find wind chimes, play the song or call your companion |
 | Esc, arrows, Enter | Go back or pause, select a button, confirm |
 
 ### Emberport
@@ -103,6 +115,14 @@ In Settings, Master volume affects all sounds. Music controls just the four isla
 Press M, select Emberport, then choose **Set sail**. Look ahead and to the left for Rosie in a flowered hat by the red striped canopy. Approach, aim and press E to trade. Pick an item and quantity. The buttons show the total price. Star hearts are used for dawn gear and cannot be bought back. Confirm their sale within five seconds or change your selection to cancel.
 
 For your next voyage, press M or use E at the compass on the western pier. Press 1–4 to select your destination, then click **Set sail**.
+
+### Song of the cloud rays
+
+Talk to Mira by the teal canopy on the right of Emberport’s square, or press K anywhere to read the clues. Find three chimes on Windrest, two in Emberport and three in the Chiming Wilds. Aim at each set of pipes and press E. A glowing turquoise ring marks a chime you have played. Any order works.
+
+Follow the clues on your own or select **Track this chime** to get directions. After each note, the marker moves to the next chime. Press T to stop tracking. Select a chime you have found to hear its note again.
+
+After all eight notes, return to Mira and choose **Welcome Pip**. Stand still or press V to see the little cloud ray. Pip has no combat bonuses. Press K to let Pip rest or call him back.
 
 ### Your first hunt
 
@@ -123,3 +143,5 @@ In build mode, 7 selects a shared storage chest. Collect timber and iron to unlo
 Use Esc → **Save and return to title** to end a session. You return to Windrest when loading an island. Windows saves live in `%USERPROFILE%\AppData\LocalLow\ReGame\ReGame\Islands`. If a save fails, check disk space, write permissions and other game windows before trying again.
 
 **Archive** moves the entire slot to a sibling folder named `Island-N-archive-…`. To restore it, close the game and back up the Islands directory. Once `Island-N` is free, copy the archive to that name and retain the original. If the game reports damage or an unfamiliar version, back up the files before making changes.
+
+The first save after loading a version 1 island keeps the old file as `island.json.v1-…`. Older builds cannot read new progress. To roll back, restore the pre-upgrade file in a separate copy of your backup.

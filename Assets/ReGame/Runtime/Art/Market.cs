@@ -149,6 +149,45 @@ namespace ReGame
             m.Spawn(root,"Market awning",palette.Surface);
         }
 
+        public static Transform Navigator(Transform root, Palette palette)
+        {
+            var m = new MeshDraft(7200);
+            var coat = C(0x2d5485);
+            Outfit.Explorer(m,coat,0);
+            m.Gem(Y(1.824f),V(.339f,.206f,.334f),coat,11,6,.01f);
+            m.Cone(Y(1.712f),Y(1.762f),.334f,.324f,Oak,12);
+            for (int side = -1; side <= 1; side+=2)
+            {
+                var lens = V(side*.141f,1.79f,.291f);
+                m.Pipe(lens,lens+Vector3.forward*.079f,.117f,Gold,10);
+                m.Pipe(lens+Vector3.forward*.078f,lens+Vector3.forward*.092f,.093f,C(0x2786a2),10);
+                m.Gem(lens+V(.029f,.036f,.095f),V(.038f,.024f,.019f),Aqua,6,3);
+                m.Push(V(side*.131f,.861f,0),Turn(side*11));
+                Outfit.Leg(m);
+                m.Pop();
+                m.Push(V(side*.269f,1.272f,0),Rot(side > 0 ? -54 : -13,0,side > 0 ? 0 : -6));
+                Outfit.Sleeve(m,coat,0);
+                m.Pop();
+            }
+            m.Beam(V(.258f,1.802f,0),V(.491f,2.207f,0),.015f,.022f,Gold);
+            m.Gem(V(.421f,2.091f,0),V(.072f,.232f,.061f),Coral,6,3,0,Rot(0,0,-33));
+            m.Gem(V(.325f,2.079f,.014f),V(.05f,.206f,.038f),Cream,6,3,0,Rot(0,0,-12));
+            var scope = V(-.328f,.68f,.331f);
+            m.Pipe(scope-Y(.289f),scope+Y(.34f),.072f,Gold,8);
+            m.Pipe(scope-Y(.306f),scope-Y(.093f),.106f,Ink,8);
+            m.Pipe(scope-Y(.316f),scope-Y(.278f),.119f,Brass,8);
+            m.Pipe(scope+Y(.284f),scope+Y(.369f),.083f,Teal,8);
+            m.Spawn(root,"Navigator",palette.Surface);
+            Capsule(root,.367f,2);
+            m = new MeshDraft();
+            m.Block(Vector3.zero,V(.646f,.36f,.019f),Cream);
+            for (int side = -1; side <= 1; side+=2)
+                m.Pipe(V(0,side*.182f,-.009f),V(.344f,side*.182f,-.009f),.039f,Paper);
+            m.Beam(V(-.2f,-.105f,.014f),V(.155f,.09f,.014f),.013f,.014f,Teal);
+            m.Gem(V(.155f,.09f,.02f),V(.038f,.039f,.016f),Coral,6,3,0);
+            return m.Spawn(root,"Sea chart",palette.Surface);
+        }
+
         public static Transform Rosie(Transform root, Palette palette)
         {
             var m = new MeshDraft(5300);

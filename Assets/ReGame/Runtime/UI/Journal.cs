@@ -16,6 +16,7 @@ namespace ReGame
         {
             journalTab = tab;
             reading = game.CurrentGoal;
+            if (tab == 4) readingBell = guidingSong ? wantedBell : NextBell(level.Zone) ?? readingBell;
             Go(Page.Journal);
         }
 
@@ -56,22 +57,22 @@ namespace ReGame
             float x = ui.X-w/2, y = ui.Y-h/2;
             Dim();
             ui.Sheet(x,y,w,h);
-            Heading(x,y,w,T("旅人手记","Traveler’s journal"),T("数字键 1–4 切换分页   ·   Tab 收起","1–4   Switch tabs     /     Tab   Close"),Icon.Book);
+            Heading(x,y,w,T("旅人手记","Traveler’s journal"),T("数字键 1–5 切换分页   ·   Tab 收起","1–5   Switch tabs     /     Tab   Close"),Icon.Book);
             Money(x+w-107,y+46);
             CloseButton(x+w-69,y+26);
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 5; i++)
             {
-                float tx = x+29+i*249;
+                float tx = x+29+i*199.4f;
                 string caption = (i+1) + "    " + (i switch
                 {
                     0 => T("背包","Inventory"), 1 => T("装备","Equipment"),
-                    2 => T("技能与收集","Skills & collections"), _ => T("旅程","Journey")
+                    2 => T("技能与收集","Skills & collections"), 3 => T("旅程","Journey"), _ => T("风铃","Wind chimes")
                 });
-                bool hot = ui.Area(tx,y+104,244,46,new ActionKey(ActionId.Tab,i));
+                bool hot = ui.Area(tx,y+104,194,46,new ActionKey(ActionId.Tab,i));
                 bool selected = i == journalTab;
-                ui.Fill(tx,y+104,244,46,selected ? Active : hot ? Hover : Glass,6);
-                if (selected) ui.Fill(tx+16,y+148,212,2,Honey);
-                ui.Mid(tx+12,y+104,220,46,caption,18,selected ? Honey : hot ? Snow : Pearl,selected);
+                ui.Fill(tx,y+104,194,46,selected ? Active : hot ? Hover : Glass,6);
+                if (selected) ui.Fill(tx+16,y+148,162,2,Honey);
+                ui.Mid(tx+10,y+104,174,46,caption,18,selected ? Honey : hot ? Snow : Pearl,selected);
             }
             float content = y+174;
             switch (journalTab)
@@ -80,6 +81,7 @@ namespace ReGame
                 case 1: EquipmentPage(x+34,content); break;
                 case 2: SkillsPage(x+34,content); break;
                 case 3: JourneyPage(x+34,content); break;
+                case 4: SongPage(x+34,content); break;
             }
         }
 

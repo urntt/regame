@@ -31,6 +31,7 @@ namespace ReGame
             if (preview != null) preview.Erase();
             preview = targeted = fixture = null;
             site = null;
+            chime = null;
             atGate = salvaged = false;
             salvageProgress = 0;
             if (active)

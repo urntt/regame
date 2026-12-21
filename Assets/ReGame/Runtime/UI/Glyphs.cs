@@ -12,7 +12,7 @@ namespace ReGame
         Floor, Wall, Door, Roof, Stairs, Bench, Chest, Forester, Driller,
         Sword, Axe, Pick, Armor, Falcon, Turtle, Sparrow, Coin, Star, Life, Mana, Bolt,
         Home, Harbor, Wilds, Vault, Map, Book, Bag, Burst, Compass, Crest, Waypoint,
-        Check, Chevron, Lock, Gear, Close, Play, Wings, Leaf, Cross, Save, None
+        Check, Chevron, Lock, Gear, Close, Play, Wings, Leaf, Cross, Save, Chime, Ray, None
     }
 
     /// <summary>Small original illustrations drawn once into mipmapped transparent sprites.</summary>
@@ -125,6 +125,43 @@ namespace ReGame
         {
             switch (icon)
             {
+                case Icon.Chime:
+                    Jewel(Yellow,32,10,5,8);
+                    Poly(0x19797e,9,26,32,8,55,26);
+                    Poly(Cyan,10,26,32,8,26,26);
+                    Poly(0xef9b34,9,25,55,25,55,30,9,30);
+                    Poly(Yellow,9,25,38,25,34,30,9,30);
+                    for (int i = -1; i <= 1; i++)
+                    {
+                        float x = 32+i*13;
+                        int y = i == 0 ? 50 : 43;
+                        Poly(Ochre,x-3,30,x+3,30,x+3,y,x-3,y);
+                        Poly(Milk,x-3,30,x,30,x,y,x-3,y);
+                        Jewel(i == 0 ? Cyan : Yellow,x,y+4,5,7);
+                    }
+                    Spark(White,43,14,8);
+                    break;
+                case Icon.Ray:
+                    Poly(Cyan,31,25,47,46,46,56,56,58,46,60,42,55,42,46,26,28);
+                    Poly(Yellow,27,25,29,47,24,54,15,56,25,57,32,48,32,25);
+                    Poly(0x14587c,2,21,20,23,32,14,44,23,62,21,46,39,32,45,17,38);
+                    Poly(0x269ba9,1,16,20,21,34,14,43,22,63,15,53,29,41,34,32,41,20,34,11,28);
+                    Poly(Cyan,2,16,25,23,19,30,10,25);
+                    Poly(Cyan,63,15,40,23,45,29,53,26);
+                    Poly(Yellow,7,18,11,19,19,32,15,31);
+                    Poly(Yellow,57,17,53,18,45,31,49,30);
+                    Oval(Milk,32,28,14,12);
+                    Poly(0x266b9f,17,29,22,19,32,15,42,19,47,29,40,25,32,32,24,25);
+                    Poly(Milk,21,25,24,29,22,14,19,10);
+                    Poly(Milk,43,25,40,29,42,14,45,10);
+                    Jewel(Yellow,32,21,5,7);
+                    Oval(Dark,24,30,2.9f,3.4f);
+                    Oval(Dark,40,30,2.9f,3.4f);
+                    Oval(White,25,29,1);
+                    Oval(White,41,29,1);
+                    Spark(White,11,39,5);
+                    Spark(Yellow,49,7,5);
+                    break;
                 case Icon.Coin:
                     Oval(0xb96522, 32,34,26);
                     Oval(0xffdc77, 32,30,26);

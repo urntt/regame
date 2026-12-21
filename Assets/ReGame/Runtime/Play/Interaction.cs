@@ -20,6 +20,8 @@ namespace ReGame
         {
             regrowth.Clear();
             tracking = null;
+            guidingSong = false;
+            readingBell = NextBell(Region.Home) ?? Chime.Mill;
             worldClock = 0;
             previousGoals = 0;
             for (Goal g = 0; g < Goal.Beyond; g++) if (game.Done(g)) previousGoals |= 1 << (int)g;
@@ -70,6 +72,8 @@ namespace ReGame
         {
             site = null;
             fixture = null;
+            chime = null;
+            atNavigator = false;
             float best = Sight.Score(hero,level.Gate+Y(1.9f),1.65f,1.32f,3.08f,level.Portal);
             atGate = best < float.PositiveInfinity;
             atPier = level.Boarding && Sight.Score(hero,level.Boarding.position+Y(1.22f),
@@ -78,6 +82,12 @@ namespace ReGame
             atMerchant = false;
             if (level.Merchant)
             {
+                if (Sight.Score(hero,level.NavigatorTarget,.78f,.991f,3.18f,level.Navigator) < best)
+                {
+                    atGate = false;
+                    atNavigator = true;
+                    return;
+                }
                 float score = Sight.Score(hero,level.MerchantTarget,.78f,.976f,3.18f,level.Merchant);
                 if (score < best)
                 {
@@ -100,6 +110,16 @@ namespace ReGame
                 if (score >= best) continue;
                 best = score;
                 fixture = house;
+                site = null;
+                atGate = false;
+            }
+            foreach (var bell in level.Bells)
+            {
+                float score = bell.Score(hero);
+                if (score >= best) continue;
+                best = score;
+                chime = bell;
+                fixture = null;
                 site = null;
                 atGate = false;
             }
@@ -180,6 +200,7 @@ namespace ReGame
 
         private void Play(PlayerInput input, float dt)
         {
+            if (input.Chimes) { OpenJournal(4); return; }
             if (input.Bag || input.Inspect)
             {
                 OpenJournal(input.Inspect ? 3 : 0);
@@ -222,6 +243,8 @@ namespace ReGame
                 site = null;
             if (input.UseFood) Eat(QuickFood);
             if (atGate && input.Action) { OpenMap(); return; }
+            if (chime != null && input.Action) { RingBell(chime); return; }
+            if (atNavigator && input.Action) { OpenJournal(4); return; }
             if (atMerchant && input.Action)
             {
                 quantity = 1;
