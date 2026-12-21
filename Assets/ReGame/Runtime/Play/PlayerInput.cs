@@ -9,6 +9,8 @@ namespace ReGame
         public bool Jump, Run, Dodge, ChangeView, Action, Attack, Held, Skill, Cancel, Bag, Map, Build;
         public bool UseFood, Rotate, Salvage, Guide, Accept, Inspect, HeldAction, HeldSalvage, Track, Chimes;
         public bool BuildPage, Palette;
+        public bool Photo, Album, Hide;
+        public int Lift;
         public int Slot, Scroll, Nav;
 
         public static PlayerInput Read()
@@ -53,6 +55,10 @@ namespace ReGame
             Salvage = Hit(Key.X);
             HeldSalvage = k.xKey.isPressed;
             Guide = Hit(Key.F1);
+            Photo = Hit(Key.F2);
+            Album = Hit(Key.P);
+            Hide = Hit(Key.H);
+            Lift = (int)Axis(Key.Q,Key.E);
             Inspect = Hit(Key.J);
             Track = Hit(Key.T);
             Chimes = Hit(Key.K);

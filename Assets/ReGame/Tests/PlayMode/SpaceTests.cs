@@ -84,6 +84,45 @@ namespace ReGame.Tests
         }
 
         [Test]
+        public void PhotoCameraSlidesAlongWallsWithoutMovingTheTraveler()
+        {
+            Vector3 start = hero.Position;
+            Box(world,origin+V(0,3,3),V(30,6,.4f));
+            Physics.SyncTransforms();
+            var camera = new PhotoCamera(hero,eyes);
+            var pan = new PlayerInput { Move = Vector2.one.normalized, Run = true };
+            for (int i = 0; i < 52; i++) camera.Step(pan,Dt,hero,true);
+            camera.Apply(hero,eyes);
+            var offset = eyes.transform.position-origin;
+            Assert.That(offset.x,Is.GreaterThan(6));
+            Assert.That(offset.z,Is.InRange(2.5f,2.74f));
+            Assert.That(hero.Position,Is.EqualTo(start));
+            camera.Step(new PlayerInput { Rotate = true },Dt,hero,true);
+            camera.Apply(hero,eyes);
+            Assert.That(Vector3.Distance(eyes.transform.position,hero.Head),Is.LessThan(.04f));
+        }
+
+        [Test]
+        public void PhotoCameraLimitsZoomAndOnlyPreviewsDaylightAtHome()
+        {
+            float initial = hero.FieldOfView;
+            var camera = new PhotoCamera(hero,eyes);
+            camera.Step(new PlayerInput { Track = true },Dt,hero,false);
+            Assert.That(camera.Light,Is.EqualTo(-1));
+            for (int i = 0; i < 3; i++)
+            {
+                camera.Step(new PlayerInput { Track = true },Dt,hero,true);
+                Assert.That(camera.Light,Is.EqualTo(i));
+            }
+            for (int i = 0; i < 40; i++) camera.Step(new PlayerInput { Scroll = -1 },Dt,hero,true);
+            camera.Apply(hero,eyes);
+            Assert.That(eyes.fieldOfView,Is.EqualTo(PhotoCamera.MaxFov));
+            Assert.That(hero.FieldOfView,Is.EqualTo(initial));
+            hero.Pose(0);
+            Assert.That(eyes.fieldOfView,Is.EqualTo(initial));
+        }
+
+        [Test]
         public void ThirdPersonCameraPullsInAndReturnsSmoothly()
         {
             hero.Step(new PlayerInput { ChangeView = true },Dt);

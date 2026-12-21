@@ -32,6 +32,7 @@ Save and clock adapters ──> interfaces defined by gameplay needs
 ### 操作与显示
 
 - PlayerInput 将实际键鼠输入转换成动作，GameApp 根据当前页面分发。打开菜单时停止角色与战斗操作，助手按现实时间计算。退出菜单先等按键松开，避免把确认点击当成挥剑。
+- [PhotoCamera](../../Assets/ReGame/Runtime/Play/PhotoCamera.cs) 在暂停时控制镜头，和旅人的位姿、视野与日照偏移分开。拍摄帧跳过界面绘制。[PhotoAlbum](../../Assets/ReGame/Runtime/Play/PhotoAlbum.cs) 只读写相册目录中的本游戏照片，按需解码当前一张，切换时释放纹理。岛屿存档和相册互不引用。
 - Interface 管理像素对齐、文字和命中区域。Glyphs 生成带多级纹理的图标。界面只读取 Adventure 与当前场景的状态，不根据显示内容计算支付或产量。
 - [SupplyPlan](../../Assets/ReGame/Core/SupplyPlan.cs) 根据图纸与存档状态给出下一步及当前缺口。提示层解析材料所在区域与场景目标。追踪只读现有规则，付款和产出仍由 Adventure 决定。
 - Level 在换岛时重建。World 下的 Site 和 Building 负责把目标、互动坐标、碰撞体与动画映射到场景。Builder 将瞄准位置换算成格子，检查角色净空，预览与提交都调用相同的空间和规则判定。

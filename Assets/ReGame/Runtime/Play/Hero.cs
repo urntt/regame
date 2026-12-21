@@ -191,12 +191,41 @@ namespace ReGame
             Pose(dt);
         }
 
+        public void Portrait(bool visible)
+        {
+            if (visible != body.gameObject.activeSelf)
+            {
+                body.gameObject.SetActive(visible);
+                if (visible) AnimateBody();
+            }
+            if (hand.gameObject.activeSelf) hand.gameObject.SetActive(false);
+        }
+
+        private void AnimateBody()
+        {
+            float gait = Mathf.Sin(stride)*sway;
+            float progress = Progress;
+            float cut = Cut;
+            float reverse = stroke == 2 ? -1 : 1;
+            float finish = stroke == 3 ? cut : 0;
+            float leg = Grounded ? gait * 35 : -22;
+            leftFoot.localRotation = Rot(leg,0,0);
+            rightFoot.localRotation = Rot(-leg,0,0);
+            leftArm.localRotation = Rot(-leg*.62f+cut*22,0,6+cut*16);
+            rightArm.localRotation = Rot(-21+leg*.46f-cut*73-finish*9,
+                reverse*cut*(progress*130-41),-8+reverse*cut*29-finish*42);
+            body.localPosition = Y(Mathf.Abs(gait) * 0.062f - DashTime * 0.47f);
+            body.localRotation = Rot(DashTime*65+sprint*6+finish*15,-cut*reverse*39,-DashTime*26+cut*reverse*6);
+        }
+
+        private float Progress => swipe <= 0 ? 1 : 1f-swipe/swipeLength;
+        private float Cut => swipe <= 0 ? 0 : Mathf.Sin(Mathf.PI*Mathf.Pow(Progress,.71f));
+
         public void Pose(float dt, bool hideTool = false)
         {
             float gait = Mathf.Sin(stride) * sway;
             float bob = Mathf.Sin(Time.time * 2.45f) * 0.003f + Mathf.Cos(stride * 2) * sway * 0.024f;
-            float progress = swipe <= 0 ? 1 : 1f-swipe/swipeLength;
-            float cut = swipe <= 0 ? 0 : Mathf.Sin(Mathf.PI*Mathf.Pow(progress,.71f));
+            float cut = Cut;
             float reverse = stroke == 2 ? -1 : 1;
             float finish = stroke == 3 ? cut : 0;
             float roll = Motion * (impact * 1.8f + DashTime * 11 + gait * 0.49f - reverse*cut*1.7f);
@@ -220,17 +249,7 @@ namespace ReGame
             if (showBody != body.gameObject.activeSelf) body.gameObject.SetActive(showBody);
             bool showHand = !showBody && !hideTool;
             if (showHand != hand.gameObject.activeSelf) hand.gameObject.SetActive(showHand);
-            if (showBody)
-            {
-                float leg = Grounded ? gait * 35 : -22;
-                leftFoot.localRotation = Rot(leg,0,0);
-                rightFoot.localRotation = Rot(-leg,0,0);
-                leftArm.localRotation = Rot(-leg*.62f+cut*22,0,6+cut*16);
-                rightArm.localRotation = Rot(-21+leg*.46f-cut*73-finish*9,
-                    reverse*cut*(progress*130-41),-8+reverse*cut*29-finish*42);
-                body.localPosition = Y(Mathf.Abs(gait) * 0.062f - DashTime * 0.47f);
-                body.localRotation = Rot(DashTime*65+sprint*6+finish*15,-cut*reverse*39,-DashTime*26+cut*reverse*6);
-            }
+            if (showBody) AnimateBody();
             if (!showHand) return;
             float t = Mathf.Tan(eyes.fieldOfView * Mathf.Deg2Rad / 2);
             float swing = cut * (heavy ? 1.54f : stroke == 2 ? .79f : stroke == 3 ? 1.31f : 1f);

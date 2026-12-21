@@ -11,7 +11,7 @@ namespace ReGame
 {
     public sealed partial class GameApp
     {
-        private string reviewFolder, reviewScene;
+        private string reviewFolder, reviewScene, reviewPhotos;
         private bool reviewFailed;
         private int rendered;
         private long reviewEpoch, reviewTicks;
@@ -32,6 +32,7 @@ namespace ReGame
                 File.WriteAllText(marker,id.ToString("N"));
                 rolls = new System.Random(8371);
             }
+            reviewPhotos = Path.Combine(reviewFolder,"Photos-"+id.ToString("N"));
             return Path.Combine(reviewFolder,"profiles-"+id.ToString("N"));
         }
 
@@ -96,7 +97,7 @@ namespace ReGame
         private IEnumerator Review()
         {
             if (reviewScene is not ("tour" or "ui" or "field" or "build" or "battle" or "port" or "journey" or "resume"
-                or "audio" or "plans" or "chimes" or "home" or "trial"))
+                or "audio" or "plans" or "chimes" or "home" or "trial" or "photo"))
                 throw new InvalidOperationException("Unknown review scene " + reviewScene);
             for (int i = 0; i < 28; i++) yield return null;
             yield return Snap("menu");
@@ -149,6 +150,7 @@ namespace ReGame
             if (reviewScene == "home") yield return FurnishedHome();
             if (reviewScene == "battle") yield return BattleReview();
             if (reviewScene == "trial") yield return TrialReview();
+            if (reviewScene == "photo") yield return PhotoReview();
             if (reviewScene == "port") yield return HarborReview();
             if (reviewScene == "audio") yield return SoundReview();
             if (reviewScene == "tour")

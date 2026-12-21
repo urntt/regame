@@ -8,7 +8,7 @@ namespace ReGame
     internal enum Page
     {
         Title, Slots, Archive, Options, Play, Pause, Journal, Map, Craft, Shop, Storage, Workshop,
-        Manual, Down, Victory, Quit, Reset, Rest, Relay
+        Manual, Down, Victory, Quit, Reset, Rest, Relay, Photo
     }
 
     internal enum ActionId

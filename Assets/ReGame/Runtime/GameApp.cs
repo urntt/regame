@@ -139,11 +139,12 @@ namespace ReGame
             if (next == Page.Options || next == Page.Manual || next == Page.Quit) parentPage = page;
             page = next;
             bool playing = page == Page.Play;
+            bool looking = playing || page == Page.Photo;
             hero.Display(game != null);
             if (game == null) TitlePose();
             else hero.Pose(0);
-            Cursor.lockState = !playing || reviewing ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = !playing || reviewing;
+            Cursor.lockState = !looking || reviewing ? CursorLockMode.None : CursorLockMode.Locked;
+            Cursor.visible = !looking || reviewing;
             suppressInput = playing;
             ui.ResetInput();
         }
@@ -173,6 +174,7 @@ namespace ReGame
                     profiles.Flush(Now);
                     Go(Page.Pause);
                     break;
+                case Page.Photo: EndPhotos(); break;
                 case Page.Title: Go(Page.Quit); break;
                 case Page.Quit:
                 case Page.Options:
@@ -215,6 +217,7 @@ namespace ReGame
                 case ActionId.Options: Go(Page.Options); break;
                 case ActionId.Manual: Go(Page.Manual); break;
                 case ActionId.Resume: Go(Page.Play); break;
+                case ActionId.Camera: BeginPhotos(); break;
                 case ActionId.ReturnToTitle:
                     if (!profiles.Close(Now)) break;
                     Travel(Region.Home);
@@ -287,7 +290,7 @@ namespace ReGame
                 encounter?.Fighting != true && page is not (Page.Down or Page.Victory));
             if (game != null && level.Zone == Region.Home)
             {
-                sky.Daylight(worldClock+daylightOffset);
+                sky.Daylight(SkyTime);
                 level.UpdateLamps(eyes.transform.position);
             }
             sounds.Tick(dt,level,hero,page,prefs.Music,encounter?.Fighting == true,level.Zone == Region.Home && sky.Night);
@@ -300,6 +303,8 @@ namespace ReGame
 
         private void Step(PlayerInput input, float dt)
         {
+            if (page == Page.Photo) { PhotoStep(input,dt); return; }
+            if (input.Photo && page is Page.Play or Page.Pause) { BeginPhotos(); return; }
             if (input.Cancel) { Back(); return; }
             if (page != Page.Play)
             {
@@ -332,11 +337,13 @@ namespace ReGame
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || ui == null) return;
+            if (page == Page.Photo && takingPhoto) return;
             ui.Begin();
             switch (page)
             {
                 case Page.Title: Title(); break;
                 case Page.Pause: PauseMenu(); break;
+                case Page.Photo: Viewfinder(); break;
                 case Page.Down:
                 case Page.Victory: ResultScreen(); break;
                 case Page.Slots: Slots(); break;
@@ -375,6 +382,7 @@ namespace ReGame
         {
             if (allowQuit || reviewing || profiles == null) return true;
             if (profiles.Flush(Now)) return true;
+            if (page == Page.Photo) EndPhotos(true);
             if (page != Page.Quit) Go(Page.Quit);
             return false;
         }
@@ -382,13 +390,28 @@ namespace ReGame
         private void OnApplicationFocus(bool hasFocus)
         {
             if (reviewing || hasFocus || profiles == null || game == null) return;
-            if (page == Page.Play) Back();
+            PauseForFocusLoss();
+        }
+
+        private void PauseForFocusLoss()
+        {
+            if (page == Page.Photo)
+            {
+                EndPhotos(true);
+                profiles.Flush(Now);
+            }
+            else if (page == Page.Play)
+            {
+                if (building) BuildMode(false);
+                Back();
+            }
             else profiles.Flush(Now);
         }
 
         private void OnDestroy()
         {
             Application.wantsToQuit -= CanQuit;
+            album?.Dispose();
             ui?.Dispose();
             sounds?.Dispose();
             paint?.Dispose();

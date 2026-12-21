@@ -7,12 +7,14 @@ namespace ReGame
     {
         private float daylightOffset;
 
+        private static float DayAt(int index) =>
+            (index switch { 0 => 0, 1 => .306f, _ => .491f })*Atmosphere.DayLength;
+
         private void RestAt(int index)
         {
             if (page != Page.Rest || station?.Kind != Piece.Bed || (uint)index >= 3) return;
             // Shift illumination only. A rest cannot advance resource regrowth or workshop time.
-            float phase = index switch { 0 => 0, 1 => .306f, _ => .491f };
-            daylightOffset = phase*Atmosphere.DayLength-worldClock;
+            daylightOffset = DayAt(index)-worldClock;
             sky.Daylight(worldClock+daylightOffset);
             life.Restore();
             sounds.Sound(Cue.Heal,.72f);

@@ -36,7 +36,14 @@
 | 建造中的 G、F、E | 切换建造和家居栏、选择配色、给准星对准的构件上色 |
 | T | 追踪所需材料或取消追踪 |
 | K | 查看风铃线索、重听旋律或召回伙伴 |
+| F2 | 拍照模式，取景时按 P 打开相册 |
 | Esc、方向键、Enter | 返回或暂停、选择按钮、确认 |
+
+### 旅行相册
+
+按 F2 留住当前动作，或者从暂停菜单进入拍照模式。用鼠标转向，WASD 移动镜头，Q 降低，E 升高，Shift 加速，滚轮变焦。V 切换旅人是否入镜，G 切换三分线，H 隐藏控制提示，R 复位。在风栖岛还可以按 T 预览晴昼、黄昏或星夜。镜头移到角色身边时会自动隐藏旅人。
+
+按空格或点左键拍照。照片会以游戏当前分辨率保存为 PNG，取景框不会入镜。按 P 进入相册，用方向键或滚轮翻页，按 H 可全屏看图。按 Esc 返回。离开拍照模式后镜头和天色还原，战斗从原来的动作继续。所有岛屿共用本机相册，照片保存在 `%USERPROFILE%\AppData\LocalLow\ReGame\ReGame\Photos`，归档岛屿会保留照片。
 
 ### 家居与庭院
 
@@ -130,7 +137,14 @@ In Settings, Master volume affects all sounds. Music controls just the four isla
 | G, F, E in build mode | Switch toolbars, select a finish, repaint the part under your crosshair |
 | T | Track supplies or clear the pin |
 | K | Find wind chimes, play the song or call your companion |
+| F2 | Photo mode. Press P in the viewfinder to open your album |
 | Esc, arrows, Enter | Go back or pause, select a button, confirm |
+
+### Travel album
+
+Press F2 to hold the action, or select **Photo mode** from the pause menu. Look with the mouse, move with WASD, descend with Q, rise with E and hold Shift to go faster. Scroll to zoom. Use V for the traveler, G for a grid, H to hide controls and R to reset. On Windrest, T previews daylight, sunset or starlight. The traveler disappears as the lens moves close.
+
+Press Space or click to capture a PNG at the current game resolution without the viewfinder. Press P to browse your album, use the arrows or scroll to flip through photos and H to hide controls. Esc goes back. Exiting restores your view, lighting and any fight in progress. All islands share a local album at `%USERPROFILE%\AppData\LocalLow\ReGame\ReGame\Photos`. Archiving an island keeps its photos.
 
 ### Furnishings and gardens
 
