@@ -14,7 +14,12 @@ namespace ReGame
             Vitals();
             Compass();
             if (building) BuildingHud();
-            else { Quest(); Quickbar(); }
+            else
+            {
+                if (level.Zone != Region.Vault) Quest();
+                Quickbar();
+                BattleHud();
+            }
             DrawNotices();
             fx.DrawNumbers(ui);
             if (site != null)
@@ -23,7 +28,7 @@ namespace ReGame
             else if (fixture != null) FacilityPrompt(fixture);
             ui.Fill(ui.X-3.8f,ui.Y-3.8f,7.6f,7.6f,Fade(Depth,.66f),4);
             ui.Fill(ui.X-2.3f,ui.Y-2.3f,4.6f,4.6f,Snow,3);
-            if (bannerTime > 0 && !building)
+            if (bannerTime > 0 && !building && !(encounter?.Fighting ?? false))
             {
                 ui.Alpha = Mathf.Clamp01(Mathf.Min(bannerTime * 1.8f,(3.2f-bannerTime)*4));
                 float y = ui.H*.20f;
@@ -112,8 +117,14 @@ namespace ReGame
             Slot(-114,Icon.Axe,"2",tool == Tool.Axe);
             Slot(-47,Icon.Pick,"3",tool == Tool.Pick);
             Slot(40,(Icon)QuickFood,"Q",false,game.Bag(QuickFood).ToString());
-            if (eatTimer > 0) ui.Bar(ui.X+14,y+12,52,6,1-eatTimer/2.5f,Sea);
+            if (eatTimer > 0) ui.Bar(ui.X+14,y+12,52,6,1-eatTimer/Combat.FoodCooldown,Sea);
             Slot(107,Icon.Burst,En ? "RMB" : "右键");
+            if (life.SkillDelay > 0 || mana < Rules.BurstCost)
+            {
+                ui.Fill(ui.X+78,y-29,58,47,ShadeColor,6);
+                ui.Mid(ui.X+80,y-29,54,47,life.SkillDelay > 0 ? life.SkillDelay.ToString("0.0") :
+                    T("缺蓝","MP"),18,life.SkillDelay > 0 ? Ivory : Ice,true);
+            }
             Slot(194,Icon.Bench,"B");
             if (!prefs.Hints) return;
             ui.Key(48,y-12,"Tab",45);

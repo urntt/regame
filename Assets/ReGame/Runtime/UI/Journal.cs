@@ -35,7 +35,7 @@ namespace ReGame
 
         private void OutfitChanged()
         {
-            hp = Mathf.Min(hp,game.MaxHealth);
+            life.ClampHealth();
             hero.Dress(game.Coat);
             hero.Equip(tool,game.Blade);
             hero.Pose(0);

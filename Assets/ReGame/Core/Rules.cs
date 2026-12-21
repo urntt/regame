@@ -21,7 +21,7 @@ namespace ReGame.Core
     {
         Ok, Locked, NeedItems, TooFull, Invalid, AlreadyOwned, NeedsCoins, OffGrid, Occupied, NeedsFloor,
         NeedsWall, Supporting, NotEmpty, Capacity, NothingReady, Limit, FullHealth, OutOfRange, Blocked,
-        NeedBench, NeedHelper, NeedHome
+        NeedBench, NeedHelper, NeedHome, LowMana, Cooldown
     }
 
     public readonly struct Cost

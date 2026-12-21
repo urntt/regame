@@ -26,8 +26,6 @@ namespace ReGame
         private float bannerTime, alertTime;
         private string alert;
         private Color alertColor;
-        private int hp;
-        private float mana;
         private Tool tool;
         private long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
@@ -63,7 +61,7 @@ namespace ReGame
             atGate = false;
             preview = targeted = fixture = station = null;
             building = false;
-            attackTimer = eatTimer = 0;
+            attackTimer = 0;
             fx.Reset();
             if (level != null)
             {
@@ -78,6 +76,7 @@ namespace ReGame
                 level.RestoreHome(game);
             }
             hero.Warp(level.Entry);
+            Engage();
             if (game != null)
             {
                 game.Visit(zone);
@@ -95,8 +94,7 @@ namespace ReGame
                 Notify(T("无法读取这座岛，已保留原件","Cannot load this island. Original files preserved."),Sunset);
                 return;
             }
-            hp = game.MaxHealth;
-            mana = Rules.MaxMana;
+            life = new Life(game);
             ResetSession();
             tool = Tool.Sword;
             hero.Third = false;
@@ -160,7 +158,8 @@ namespace ReGame
                     break;
                 case Page.Slots: Go(Page.Title); break;
                 case Page.Archive: Go(Page.Slots); break;
-                case Page.Down: break;
+                case Page.Victory:
+                case Page.Down: Respawn(false); break;
                 default: Go(Page.Play); break;
             }
         }
@@ -205,6 +204,8 @@ namespace ReGame
                     Application.Quit();
                     break;
                 case ActionId.Home: Travel(Region.Home); Go(Page.Play); break;
+                case ActionId.Respawn: Respawn(false); break;
+                case ActionId.Retry: Respawn(true); break;
                 case ActionId.Destination: destination = (Region)action.Value; break;
                 case ActionId.Travel: Fly(); break;
                 case ActionId.Journal: OpenJournal(action.Value); break;
@@ -278,6 +279,8 @@ namespace ReGame
             {
                 case Page.Title: Title(); break;
                 case Page.Pause: PauseMenu(); break;
+                case Page.Down:
+                case Page.Victory: ResultScreen(); break;
                 case Page.Slots: Slots(); break;
                 case Page.Archive:
                 case Page.Quit: Confirm(); break;

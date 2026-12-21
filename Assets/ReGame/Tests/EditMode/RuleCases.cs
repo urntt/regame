@@ -13,7 +13,8 @@ namespace ReGame.Tests
         {
             NewIsland, IndependentSnapshots, StockAndDiscovery, OneTimeReward, RecipeOrder, DefeatAndRelics,
             TradeBounds, Economy, PlacementFailures, SupportAndRefund, ChestOwnership, FullInventory,
-            ProductionTime, HelperUpgrade, InvalidArchives, Journey
+            ProductionTime, HelperUpgrade, InvalidArchives, Journey, DamageRules, StrikeTiming,
+            RecoveryAndDeath, Patterns
         };
 
         private static void Assert(bool condition, string message = "Unexpected state")
@@ -283,6 +284,106 @@ namespace ReGame.Tests
             p = a.Snapshot(Start);
             p.Xp = null;
             Assert(!p.IsValid());
+        }
+
+        private static void DamageRules()
+        {
+            Eq(100, Combat.Mitigate(100,0));
+            Eq(55, Combat.Mitigate(100,45));
+            Eq(1, Combat.Mitigate(1,45));
+            Eq(0, Combat.Mitigate(-5,0));
+            Eq(100, Combat.Damage(100,false,1,false));
+            Eq(165, Combat.Damage(100,true,1,false));
+            Assert(Combat.Damage(23,false,3,false) > Combat.Damage(23,false,1,false));
+            var a = Rich();
+            Build(a, Piece.Bench);
+            var life = new Life(a);
+            int cloth = life.Hit(45,false);
+            life.Tick(.8f,false);
+            a.Craft(Recipe.IronCoat);
+            Assert(life.Hit(45,false) < cloth);
+            life.Restore();
+            a.Equip(Gear.Coat,0);
+            life.ClampHealth();
+            Eq(a.MaxHealth,life.Health);
+        }
+
+        private static void StrikeTiming()
+        {
+            var a = Rich();
+            var life = new Life(a);
+            Eq(Result.Ok,life.Swing(false,0,out var strike));
+            Assert(strike.Critical);
+            Eq(1,strike.Stage);
+            Eq(Result.Cooldown,life.Swing(true,99,out _));
+            Eq((float)MaxMana,life.Mana);
+            for (int i = 2; i <= 3; i++)
+            {
+                life.Tick(.36f,false);
+                Eq(Result.Ok,life.Swing(false,99,out strike));
+                Eq(i,strike.Stage);
+                Assert(!strike.Critical);
+            }
+            life.Tick(1.1f,false);
+            Eq(0,life.Combo);
+            int casts = 0;
+            while (life.Mana >= BurstCost && casts < 12)
+            {
+                float before = life.Mana;
+                Eq(Result.Ok,life.Swing(true,75,out strike));
+                Assert(strike.Burst);
+                Eq(before-BurstCost,life.Mana);
+                Eq(Result.Cooldown,life.Swing(true,1,out _));
+                life.Tick(Combat.SurgeCooldown+.01f,false);
+                casts++;
+            }
+            Assert(casts >= 3 && casts < 12);
+            Eq(Result.LowMana,life.Swing(true,1,out _));
+            Eq(0f,life.SkillDelay);
+        }
+
+        private static void RecoveryAndDeath()
+        {
+            var a = Rich();
+            var life = new Life(a);
+            Eq(0,life.Hit(25,true));
+            Eq(25,life.Hit(25,false));
+            Eq(0,life.Hit(40,false));
+            life.Tick(.67f,false);
+            Eq(75,life.Health);
+            Eq(Result.Ok,life.Eat(Item.Berry));
+            Assert(life.ManaRate > Combat.ManaPerSecond);
+            Eq(Result.Cooldown,life.Eat(Item.Tonic));
+            Eq(110,a.Bag(Item.Tonic));
+            life.Tick(.43f,true);
+            Eq(100,life.Health);
+            int before = a.Revision;
+            Eq(100,life.Hit(1000,false));
+            life.Tick(25,true);
+            Assert(!life.Alive);
+            Eq(Result.Invalid,life.Swing(false,1,out _));
+            life.Restore();
+            Eq(a.MaxHealth,life.Health);
+            Eq(before,a.Revision);
+            Eq(109,a.Bag(Item.Berry));
+        }
+
+        private static void Patterns()
+        {
+            var used = new HashSet<Pattern>();
+            foreach (Beast beast in Enum.GetValues(typeof(Beast)))
+            {
+                var s = Combat.Stats(beast);
+                Assert(s.Health > 0 && s.Speed > 0 && s.Reach > s.Radius && s.Alert > s.Reach);
+                for (int i = 0; i < 24; i++)
+                {
+                    Pattern p = Combat.Next(beast,i,i >= 12);
+                    used.Add(p);
+                    var warning = Combat.Attack(p);
+                    Assert(warning.Delay > .5f && warning.Rest > 0 && warning.Radius > 0 && warning.Power > 0);
+                }
+            }
+            Eq(Enum.GetValues(typeof(Pattern)).Length,used.Count);
         }
 
         private static void Journey()

@@ -33,6 +33,7 @@ namespace ReGame
             Box(frame, Y(0.005f), V(5.6f, 0.35f, 4.4f));
             PaintPlaces();
             Grove();
+            if (zone == Region.Vault) Starfall();
             Air();
         }
 
@@ -147,6 +148,7 @@ namespace ReGame
 
         public void Step(float time)
         {
+            if (orrery) TurnStars(time);
             if (sails) sails.localRotation = Rot(0, 0, 30 + time * 13.6f);
             wheel.localRotation = Rot(0, 0, time * -7.6f);
             for (int i = 0; i < leaves.Count; i++)

@@ -82,7 +82,8 @@ Shader "Windrest/Surface"
                 half rim = 1 - saturate(abs(dot(n, toEye / max(0.001, distance))));
                 color += _WindLight.rgb * (rim * rim * rim * lit * 0.095h * visibility);
                 color += i.color.rgb * i.light;
-                color = lerp(color, half3(2,1.55,1.0), _Flash);
+                // Keep silhouettes and body colors legible under repeated strikes.
+                color += (color * 0.67h + half3(.22,.106,.04) + rim * rim * half3(.70,.40,.12)) * _Flash;
                 float fog = max(0, distance - 7) * _WindHaze.w;
                 float belowCloud = saturate((-i.ws.y - 5.0) / 35);
                 fog += belowCloud * 1.6;

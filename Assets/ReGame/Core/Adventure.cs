@@ -101,10 +101,10 @@ namespace ReGame.Core
         public Relic Equipped => data.Equipped;
         public bool Has(Relic relic) => (data.Relics & (1 << (int)relic)) != 0;
         public int MaxHealth => 100 + 4 * (Skill(Profession.Combat) - 1) + Coat * 12
-            + (Equipped == Relic.Turtle ? 40 : 0);
+            + (Equipped == Relic.Turtle ? Combat.TurtleHealth : 0);
         public int Defense => Protection(Coat);
         public int Attack => WeaponPower(Blade) + 2 * (Skill(Profession.Combat) - 1)
-            + (Equipped == Relic.Falcon ? 8 : 0);
+            + (Equipped == Relic.Falcon ? Combat.FalconPower : 0);
         public int CritPercent => 8 + Skill(Profession.Combat) + Blade * 3;
         public int TotalTrades => data.TotalTrades;
         public int Harvested => data.Harvested;

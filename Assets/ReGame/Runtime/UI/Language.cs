@@ -164,6 +164,8 @@ namespace ReGame
         private string Reason(Result result) => result switch
         {
             Result.Ok => T("就绪","Ready"),
+            Result.LowMana => T("魔力不足","Not enough mana"),
+            Result.Cooldown => T("正在冷却","On cooldown"),
             Result.Locked => T("尚未解锁","Not unlocked yet"),
             Result.NeedItems => T("材料不足","Not enough items"),
             Result.TooFull => T("空间不足，请先腾出位置","Not enough room for the result"),

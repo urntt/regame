@@ -23,10 +23,21 @@
 | Shift、空格、C 或左 Ctrl | 冲刺、跳跃、向移动方向闪避。原地闪避会后撤 |
 | V 或 F5 | 第一与第三人称切换 |
 | 1–3 或滚轮 | 剑、斧头与镐 |
+| 左键、右键、Q | 按住连击或采集、释放风刃、使用红莓或药剂 |
 | E | 与准星下的门、工作台、箱子、助手或风门交互。再次按 E 离开设施 |
 | M、Tab 或 I、J、F1 | 航图、背包、旅程、按键说明 |
 | B、1–9、R、左键、长按 X | 建造模式、选构件、旋转、放置、拆除 |
 | Esc、方向键、Enter | 返回或暂停、选择按钮、确认 |
+
+### 第一次讨伐
+
+在鸣晶林地找一只绿色的苔团兽。近身面朝它，按住左键。第三剑会打出重击。右键用魔力发动风刃，适合被包围时突围。想在战斗中继续采矿，可对准矿石按住 E。
+
+红色外圈是受击边界。白圈接近外圈时，沿移动方向按 C 闪避，或提前跑出圈外。遇到晶灯灵时，留意地面的虚线，横移躲开法球。Q 会消耗红莓，重伤或没有红莓时优先使用药剂。食物还能暂时加快魔力恢复。
+
+收集赤铁矿和灵珀，回岛在工作台锻造赤铁剑与胸甲。挑战林地北面的遗迹守卫后，航图会永久开放星坠神殿。走到祭坛中央迎战两波守卫，接着挑战星冕守望者。半血后它会连续放出两轮星环，留好闪避。
+
+倒下或坠落会保留物品、金币和成长。离开副本会重置本轮战斗。前三次通关各有一件不同的饰品，打开背包可切换。星核可以带回家锻造破晓装备。
 
 ### 生产与保存
 
@@ -59,10 +70,21 @@ Press J for the next milestone and tips. Complete milestones in any order. Rewar
 | Shift, Space, C or left Ctrl | Sprint, jump, dodge in your movement direction or backstep when stationary |
 | V or F5 | Switch between first and third person |
 | 1–3 or scroll | Select sword, axe or pick |
+| Left click, right click, Q | Hold to chain strikes or gather, cast Windburst, use a berry or tonic |
 | E | Interact with doors, benches, chests, helpers or waygates. Press again to leave a station |
 | M, Tab or I, J, F1 | Map, inventory, journey, control guide |
 | B, 1–9, R, left click, hold X | Build, select part, rotate, place, dismantle |
 | Esc, arrows, Enter | Go back or pause, select a button, confirm |
+
+### Your first hunt
+
+Find a green Mossling in the Chiming Wilds. Move close, face it and hold the left mouse button. Every third strike hits harder. Right-click to spend mana on Windburst when surrounded. To keep mining with a creature in reach, aim at the ore and hold E.
+
+The red outline marks the danger zone. Move out early or dodge with C as the white ring reaches the edge. Watch the dashed lines and sidestep a Glimmer’s bolts. Q uses a sunberry, favoring a tonic if badly hurt or out of berries. Food also accelerates mana recovery for a few seconds.
+
+Collect iron and amber, then forge an iron blade and mail at home. Defeat Stonewatch in the north to unlock Starfall Vault on the map. Walk onto the altar, clear two waves of defenders and face the Astral Warden. Below half health its nova pulses twice. Keep a dodge in reserve.
+
+Defeat and falls preserve items, coins and progression. Leaving the vault resets the encounter. Each of the first three clears grants a different relic. Swap them in your inventory and bring star hearts back home to forge dawn gear.
 
 ### Production and saves
 

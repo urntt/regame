@@ -113,6 +113,7 @@ namespace ReGame
             CheckMovement();
             if (reviewScene == "field") yield return FieldReview();
             if (reviewScene == "build") yield return BuildingReview();
+            if (reviewScene == "battle") yield return BattleReview();
             if (reviewScene == "tour")
             {
                 hero.Warp(V(-5,0,0), 147, 12);
@@ -137,7 +138,15 @@ namespace ReGame
 
         private void Ticks(int count, PlayerInput input = default)
         {
-            for (int i = 0; i < count; i++) Step(input,1f/60);
+            for (int i = 0; i < count; i++) Simulate(input);
+        }
+
+        private void Simulate(PlayerInput input)
+        {
+            const float dt = 1f / 60;
+            AgeNotices(dt);
+            alertTime -= dt;
+            Step(input,dt);
         }
 
         private void Approach(Vector3 point, float distance, float yaw = 0, bool third = false)

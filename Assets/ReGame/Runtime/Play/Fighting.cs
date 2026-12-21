@@ -1,0 +1,144 @@
+using ReGame.Core;
+using UnityEngine;
+using static ReGame.Art;
+using static ReGame.Interface;
+
+namespace ReGame
+{
+    public sealed partial class GameApp
+    {
+        private Life life;
+        private int hp => life.Health;
+        private float mana => life.Mana;
+        private float eatTimer => life.EatDelay;
+        private float redFlash, whiteFlash, hitStop, burstBuffer;
+        private readonly System.Random rolls = new System.Random();
+        private Encounter encounter;
+        private int wave;
+        private bool fell;
+
+        private void Engage()
+        {
+            wave = 0;
+            whiteFlash = redFlash = hitStop = burstBuffer = 0;
+            encounter = level.Zone is Region.Wilds or Region.Vault ? new Encounter(level,fx,Hurt) : null;
+        }
+
+        private void Swing(bool burst)
+        {
+            Result state = life.Swing(burst,rolls.Next(100),out Strike attack);
+            if (state != Result.Ok)
+            {
+                if (burst && state == Result.LowMana) Notify(Reason(state),Ice,1.24f);
+                return;
+            }
+            if (burst || (encounter?.InReach(hero) ?? false)) Wield(Tool.Sword);
+            hero.Strike(burst);
+            Vector3 origin = hero.Position+Y(1.15f);
+            if (burst)
+            {
+                burstBuffer = 0;
+                fx.Pulse(hero.Position+Y(.19f),Aqua,Combat.BurstRadius,.53f);
+                fx.Pulse(origin,C(0x5de5ff),Combat.BurstRadius*.85f,.38f);
+                fx.Scatter(origin,Aqua,30,1.96f,6);
+                hero.Kick(.36f);
+            }
+            else if (hero.Third || encounter != null)
+                fx.Slash(origin,hero.Facing,game.Blade >= 2 ? Aqua : Cream,2.16f+attack.Stage*.23f);
+            if (encounter == null) return;
+            foreach (var e in encounter.Enemies)
+            {
+                if (!e.CanHit(hero,burst)) continue;
+                life.Engage();
+                int amount = attack.Damage;
+                if (amount >= e.Health)
+                {
+                    int wins = game.Defeated(Beast.Warden);
+                    Result reward = game.Loot(e.Kind,out Item item,out int count,out int coins);
+                    if (reward != Result.Ok)
+                    {
+                        // No loot may be lost to a full stack. Allow the player to leave and free space.
+                        amount = e.Health-1;
+                        Notify(Reason(reward),Sunset);
+                    }
+                    else
+                    {
+                        Notice((Icon)item,NameOf(item)+"   +"+count,Ivory);
+                        Notice(Icon.Coin,"+"+coins,Honey);
+                        if (e.Kind == Beast.Warden && wins < 3)
+                        {
+                            Relic relic = Adventure.DropForClear(wins+1);
+                            Notice((Icon)((int)Icon.Falcon+(int)relic-1),NameOf(relic),Plum);
+                        }
+                        fx.Scatter(e.Center,e.Essence,32,1.67f);
+                        fx.Pulse(e.Position+Y(.13f),Gold,e.Spec.Radius+1.76f);
+                        RefreshStats();
+                        if (e.Kind == Beast.Guard)
+                            Notify(T("星坠神殿已开启   ·   按 M 启航","Starfall Vault unlocked   ·   M to travel"),Honey,5);
+                        if (e.Kind is Beast.Guard or Beast.Warden) profiles.Flush(Now);
+                    }
+                }
+                int lost = e.Damage(amount);
+                if (lost <= 0) continue;
+                Vector3 point = e.Center + (hero.Head-e.Center).normalized*e.Spec.Radius;
+                fx.Scatter(point,attack.Critical ? Gold : e.Essence,attack.Critical ? 19 : 11,1.03f);
+                bool strong = attack.Critical || burst;
+                fx.Number(point+Y(.38f),lost+(attack.Critical ? "!" : ""),attack.Critical ? Honey :
+                    burst ? Sea : Snow,strong ? 33 : 24);
+                whiteFlash = .23f;
+                hitStop = strong ? .059f : .029f;
+                hero.Kick(strong ? .38f : .154f);
+            }
+        }
+
+        private void Hurt(int power)
+        {
+            if (hero.Dodging)
+            {
+                fx.Number(hero.Head+hero.Facing*2.41f,T("闪避","Dodged"),Sea,19);
+                return;
+            }
+            int loss = life.Hit(power,false);
+            if (loss <= 0) return;
+            fx.Number(hero.Head+hero.Facing*2.64f-Y(.35f),"-"+loss,Sunset,24);
+            redFlash = .42f;
+            hero.Kick(.64f);
+        }
+
+        private void BattleStep(float dt)
+        {
+            redFlash = Mathf.Max(0,redFlash-dt);
+            whiteFlash = Mathf.Max(0,whiteFlash-dt);
+            if (encounter == null) return;
+            if (hitStop > 0)
+            {
+                hitStop -= dt;
+                dt *= .20f;
+            }
+            encounter.Tick(hero,worldClock,dt);
+            if (encounter.Fighting) life.Engage();
+            if (!life.Alive) { Down(false); return; }
+            if (!encounter.Vault) return;
+            if (wave != encounter.Wave)
+            {
+                wave = encounter.Wave;
+                if (wave < 3) Notify(T($"神殿试炼    {wave} / 2",$"Vault defenders    {wave} / 2"),Honey,1.63f);
+            }
+            if (encounter.Won) Go(Page.Victory);
+        }
+
+        private void Down(bool fall)
+        {
+            fell = fall;
+            profiles.Flush(Now);
+            Go(Page.Down);
+        }
+
+        private void Respawn(bool retry)
+        {
+            life.Restore();
+            Travel(retry ? Region.Vault : Region.Home);
+            Go(Page.Play);
+        }
+    }
+}

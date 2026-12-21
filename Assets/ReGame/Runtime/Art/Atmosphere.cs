@@ -77,8 +77,8 @@ namespace ReGame
                         V(-0.54f, 0.83f, -0.40f), 1.13f, 0.012f);
                     break;
                 default:
-                    LightScene(0x181b48, 0x9f76b1, 0xe4c2ff, 0x7f77a9, 0x805a98,
-                        V(0.22f, 0.4f, 0.72f), 0.88f, 0.015f, true);
+                    LightScene(0x111445, 0x7461a8, 0xfcd7ff, 0x8985c8, 0x5a4c94,
+                        V(-0.47f, 0.47f, 0.76f), 0.94f, 0.013f, true);
                     break;
             }
         }

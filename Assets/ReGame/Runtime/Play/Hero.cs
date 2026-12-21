@@ -136,6 +136,12 @@ namespace ReGame
 
         public void Kick(float strength) => impact = Mathf.Max(impact, strength);
 
+        public void Push(Vector3 delta)
+        {
+            motor.Move(delta - Y(.004f));
+            Pose(0);
+        }
+
         public void Step(PlayerInput cmd, float dt)
         {
             if (cmd.ChangeView) Third = !Third;

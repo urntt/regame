@@ -160,7 +160,7 @@ namespace ReGame
             ui.Left(x+18,y+34,w-20,29,Objective(goal),17,Ivory,true,true);
             if (prefs.Hints) ui.Left(x+18,y+65,w-20,25,ShortHint(goal),15,Pearl,false,true);
             Vector3 target = default;
-            if (!prefs.Hints) return;
+            if (!prefs.Hints || (encounter?.Fighting ?? false)) return;
             if (goal == Goal.Gather && level.Zone == Region.Home)
             {
                 Item needed = game.Collected(Item.Wood) < Rules.WoodGoal ? Item.Wood : Item.Stone;
@@ -168,6 +168,14 @@ namespace ReGame
             }
             else if (goal == Goal.Ore && level.Zone == Region.Wilds)
                 target = level.Nearest(Item.Iron,hero.Position)?.Target ?? default;
+            else if (goal == Goal.Battle && level.Zone == Region.Wilds)
+                target = encounter.Nearest(hero.Position,Beast.Moss)?.Center ?? default;
+            else if (goal == Goal.Elite && level.Zone == Region.Wilds)
+                target = encounter.Boss.Center;
+            else if (goal == Goal.Forge && level.Zone == Region.Home)
+                target = level.Find(Piece.Bench)?.Position ?? default;
+            else if (goal == Goal.Collect && level.Zone == Region.Home)
+                target = (level.Find(Piece.Driller) ?? level.Find(Piece.Forester))?.Position ?? default;
             else if (Suggested(goal) != level.Zone && goal != Goal.Beyond) target = level.Gate + Y(2.5f);
             if (target != default && (target-hero.Head).magnitude > 3.6f) Marker(target, Honey);
         }

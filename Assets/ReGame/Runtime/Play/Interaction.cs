@@ -12,15 +12,14 @@ namespace ReGame
         private Effects fx;
         private Site site;
         private bool atGate;
-        private float attackTimer, eatTimer, worldClock;
-        private float foodBuff;
+        private float attackTimer, worldClock;
         private int previousGoals;
         private readonly int[] lastLevels = new int[3];
 
         private void ResetSession()
         {
             regrowth.Clear();
-            worldClock = foodBuff = 0;
+            worldClock = 0;
             previousGoals = 0;
             for (Goal g = 0; g < Goal.Beyond; g++) if (game.Done(g)) previousGoals |= 1 << (int)g;
             for (int i = 0; i < lastLevels.Length; i++) lastLevels[i] = game.Skill((Profession)i);
@@ -140,10 +139,8 @@ namespace ReGame
                 return;
             }
             int before = hp;
-            var result = game.Eat(food,ref hp);
+            var result = life.Eat(food);
             if (result != Result.Ok) { Notify(Reason(result),Sunset); return; }
-            eatTimer = 2.5f;
-            foodBuff = 9;
             fx.Pulse(hero.Position+Y(.18f),Mint);
             fx.Scatter(hero.Position+Y(.55f),C(0x83ffb9),16,.67f,1);
             Notice((Icon)food,NameOf(food) + $"   +{hp-before} HP",PaleGreen);
@@ -168,10 +165,9 @@ namespace ReGame
             bannerTime -= dt;
             worldClock += dt;
             attackTimer = Mathf.Max(0,attackTimer-dt);
-            eatTimer = Mathf.Max(0,eatTimer-dt);
-            foodBuff = Mathf.Max(0,foodBuff-dt);
+            life.Tick(dt,level.Zone == Region.Home || level.Zone == Region.Harbor);
             hero.Step(input,dt);
-            if (hero.Position.y < -7) { hero.Warp(level.Entry); return; }
+            if (hero.Position.y < -7) { Down(true); return; }
             if (hero.Dodged) fx.Scatter(hero.Position+Y(.4f),Aqua,16,.56f,0);
             level.Regrow(dt,worldClock,hero.Position);
             if (building)
@@ -183,6 +179,8 @@ namespace ReGame
                 return;
             }
             FindFocus();
+            if (encounter != null && encounter.InReach(hero) && !input.HeldAction && !input.Action)
+                site = null;
             if (input.UseFood) Eat(QuickFood);
             if (atGate && input.Action) { OpenMap(); return; }
             if (fixture != null && input.Action) { Use(fixture); return; }
@@ -194,16 +192,19 @@ namespace ReGame
                 for (int i = 0; i < 3; i++)
                     fx.Hints.Ring(p,Vector3.up,radius,.041f,color,12,worldTime*1.5f+i*2.09f,1.52f);
             }
-            if (attackTimer <= 0 && !hero.Dodging)
+            if (input.Skill && life.SkillDelay <= .12f) burstBuffer = .25f;
+            burstBuffer = Mathf.Max(0,burstBuffer-dt);
+            if (attackTimer <= 0 && life.AttackDelay <= 0 && !hero.Dodging)
             {
-                if (site != null && (input.Action || input.HeldAction || input.Attack || input.Held)) Gather(site);
-                else if (input.Attack || input.Held || input.Skill)
+                if (burstBuffer > 0 && life.SkillDelay <= 0)
                 {
-                    hero.Strike(input.Skill);
-                    attackTimer = input.Skill ? .6f : .36f;
-                    fx.Slash(hero.Position+Y(1.11f),hero.Facing,Gold);
+                    burstBuffer = 0;
+                    Swing(true);
                 }
+                else if (site != null && (input.Action || input.HeldAction || input.Attack || input.Held)) Gather(site);
+                else if (input.Attack || input.Held) Swing(false);
             }
+            BattleStep(dt);
             fx.SubmitHints();
             fx.Update(dt);
         }

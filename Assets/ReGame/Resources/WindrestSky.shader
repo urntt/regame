@@ -66,6 +66,18 @@ Shader "Windrest/Sky"
                 float2 st = d.xz / max(0.13,d.y + 0.34) * 126;
                 float star = step(0.983, hash21(floor(st))) * (1-smoothstep(0.01,0.16,length(frac(st)-0.5)));
                 col += star * saturate(d.y*5) * _WindSky.a;
+                if (_WindSky.a > 0 && d.y > 0.015)
+                {
+                    float az = atan2(d.x,d.z);
+                    float ripple = 0.24 + 0.091*sin(az*3.0 + _Time.y*.084)
+                        + 0.052*cos(az*7 - _Time.y*.071);
+                    float fold = noise(float2(az*33+_Time.y*.13, d.y*.74));
+                    float shimmer = 0.26 + 0.67*fold + 0.067*sin(az*243+_Time.y);
+                    float curtain = (d.y-ripple) * 6.9;
+                    float light = smoothstep(-0.26,0.10,curtain)*exp(-abs(curtain)*1.35);
+                    float3 hue = lerp(float3(.07,.47,.54),float3(.41,.091,.60),saturate(curtain+.18));
+                    col += light*shimmer*hue*(1-dense*.61);
+                }
                 return half4(col,1);
             }
             ENDHLSL
