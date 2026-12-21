@@ -1,0 +1,11 @@
+{
+    "name": "ReGame.Editor",
+    "rootNamespace": "ReGame.Editor",
+    "references": [
+        "ReGame.Runtime",
+        "ReGame.Core",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": ["Editor"]
+}

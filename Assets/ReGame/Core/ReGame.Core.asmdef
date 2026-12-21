@@ -1,0 +1,6 @@
+{
+    "name": "ReGame.Core",
+    "rootNamespace": "ReGame.Core",
+    "references": [],
+    "noEngineReferences": true
+}

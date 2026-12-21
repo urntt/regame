@@ -52,3 +52,19 @@
 **建议 · 用真实场景制定性能预算**
 
 先把 Windows 1080p、60 FPS 作为测量起点。缺少目标硬件和场景负载时不把它作为发布承诺。记录硬件、图形质量、构建类型、场景规模、帧时间分布与内存占用，分别测量岛上建造和副本战斗。其他平台单独定预算。
+
+## D007
+
+**暂定实施 · 风栖群岛**
+
+采用 [RFC 0001](../rfcs/0001-windrest.md) 的纯 C# 规则和 Unity 空间表现分工。先验证 Windows 单人路线，工作名与原型数值均可随试玩调整。按用户要求，开发期间可先采用推荐方案，记录依据和复核方法，不把暂定选择写成用户已经确认的产品规范。
+
+## D008
+
+**暂定实施 · 工程环境，取代 D003 的候选版本**
+
+采用 [Unity 6.3 LTS](https://unity.com/releases/unity-6/support) 的 Windows x64 编辑器，实际版本以 [ProjectVersion.txt](../../ProjectSettings/ProjectVersion.txt) 为准。旧环境 2022.3.22f1 早于 [Unity 针对 Windows Player 的安全修复](https://unity.com/security/sept-2025-01)，不用于交付。工程位于仓库根目录，单一入口场景。Windows 先用 Mono 构建，其他平台的导出依赖单独验证。
+
+渲染采用 URP、原创顶点着色网格和自定义着色器。输入来自 Input System，测试使用 Unity Test Framework 和独立规则检查。版本见[包清单](../../Packages/manifest.json)和[锁文件](../../Packages/packages-lock.json)。Git 保留 Unity 自动生成的 YAML 空字符串格式，手写文件仍检查行尾空白。
+
+Windows 隐藏或最小化窗口可能跳过渲染，即使游戏逻辑运行正常。验证版本使用可见 Player 窗口和独立目录，检查相机回调、图像采样及场景行为。发布候选构建不包含验证入口。

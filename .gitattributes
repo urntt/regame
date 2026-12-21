@@ -5,9 +5,11 @@
 *.cs text eol=lf
 *.asmdef text eol=lf
 *.asmref text eol=lf
-*.meta text eol=lf
-*.unity text eol=lf
-*.prefab text eol=lf
+# Unity serializes empty YAML string values with one trailing space after the colon.
+*.meta text eol=lf whitespace=-blank-at-eol
+*.unity text eol=lf whitespace=-blank-at-eol
+*.prefab text eol=lf whitespace=-blank-at-eol
+*.asset whitespace=-blank-at-eol
 
 # Keep binary source assets intact. Unity .asset files can be text or binary.
 *.png binary

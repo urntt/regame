@@ -1,0 +1,148 @@
+using System.Collections.Generic;
+using ReGame.Core;
+using UnityEngine;
+using static ReGame.Art;
+
+namespace ReGame
+{
+    internal sealed partial class Level
+    {
+        public readonly Island Land;
+        public readonly Vector3 Gate;
+        public readonly Vector3 Entry;
+        public Region Zone => Land.Zone;
+        public Transform Root => Land.Root;
+        private readonly Palette paint;
+        private Transform sails;
+        private readonly Transform wheel;
+        private readonly List<Transform> leaves = new List<Transform>();
+
+        public Level(Transform parent, Region zone, Palette palette)
+        {
+            paint = palette;
+            Land = new Island(zone, Node(parent, zone.ToString()), paint);
+            Land.Terrain();
+            Landscape.Horizon(Land);
+            Landscape.Meadow(Land);
+            float z = zone switch { Region.Wilds => -37, Region.Harbor => -17, Region.Vault => -17, _ => -9 };
+            Entry = Land.Point(0, z);
+            Gate = Land.Point(0, zone == Region.Home ? 18 : z - 5);
+            var frame = Node(Root, "Transit", Gate, Turn(zone == Region.Home ? 0 : 180));
+            wheel = Landmarks.Gate(frame, paint);
+            Box(frame, Y(0.005f), V(5.6f, 0.35f, 4.4f));
+            PaintPlaces();
+            Grove();
+            Air();
+        }
+
+        private void PaintPlaces()
+        {
+            var scene = new MeshDraft();
+            if (Zone == Region.Home || Zone == Region.Harbor)
+            {
+                var point = Land.Point(15, 15);
+                var mill = Node(Root, "Windmill", point - Y(0.17f), Turn(32));
+                if (Zone == Region.Harbor) mill.localScale = Vector3.one * 1.35f;
+                sails = Landmarks.Mill(mill, paint);
+                Landmarks.Fence(scene, Land.Point(9, 10), Land.Point(16, 9), 4);
+                Landmarks.Fence(scene, Land.Point(17, 10), Land.Point(20, 18), 4);
+                for (int i = 0; i < 6; i++)
+                {
+                    float angle = i * 0.24f;
+                    Vector3 p = Polar(angle, 5.5f) + point;
+                    scene.Gem(p, V(2f,1.17f,1.90f), Leaf);
+                }
+            }
+            if (Zone == Region.Home)
+            {
+                for (int j = -1; j <= 1; j += 2)
+                {
+                    Landmarks.Lamp(scene, Land.Point(j * 2.2f, 12.7f));
+                    Landmarks.Banner(scene, Land.Point(j * 3, 9.9f), Turn(j > 0 ? 201 : -19),
+                        j == 1 ? Coral : Teal, 1.21f);
+                    Landmarks.Lamp(scene, Land.Point(j * 2f, -12.65f), 1.25f);
+                }
+                Landmarks.Pennants(scene, V(-3,4.60f,9.9f), V(3,4.60f,9.9f), 0.56f, 8);
+                Landmarks.Lamp(scene, V(-1.88f,0,-4f), 1.56f);
+                Landmarks.Lamp(scene, V(2.34f,0,2.7f), 1.56f);
+            }
+            if (scene.Count > 0) scene.Spawn(Root, "Island furniture", paint.Surface);
+        }
+
+        private void Grove()
+        {
+            if (Zone == Region.Vault) return;
+            var random = Land.Rng;
+            int count = Zone == Region.Wilds ? 105 : 31;
+            for (int i = 0; i < count; i++)
+            {
+                float a = i * 2.4f;
+                float t = Zone == Region.Wilds ? random.Range(0.23f, 0.89f) : random.Range(0.67f, 0.89f);
+                Vector3 p = Polar(a, Land.Rim(a) * t);
+                if (Land.Trail(p.x, p.z) < 2.33f || (p - V(15,0,15)).magnitude < 6 ||
+                    (p - Gate).Flat().magnitude < 5 || (p - Entry).Flat().magnitude < 4) continue;
+                Tree(p.x, p.z, i % 4 != 1, i % 3 == 1, random.Range(0.76f, 1.53f));
+            }
+            if (Zone != Region.Home) return;
+            Tree(-6, -3, false, true, 1.15f);
+            Tree(7, -1, false, false, 1.10f);
+            Tree(-9, 5, true, false, 1.12f);
+            Tree(10, 5, true, true, 0.98f);
+            Tree(-12, -7, true, false, 0.94f);
+            Tree(-16, 11, false, false, 1.28f);
+            Tree(-14, 3, false, true, 0.99f);
+            Rock(4.6f, -4.6f);
+            Rock(-5.5f, 2.6f);
+            Rock(6.1f, 6);
+            Rock(13, -6.9f);
+            Rock(-14, -1);
+        }
+
+        private void Tree(float x, float z, bool fir, bool autumn, float scale)
+        {
+            var draft = new MeshDraft(4100);
+            if (fir) Landscape.Fir(draft, Land.Rng.Next(120), autumn);
+            else Landscape.Broadleaf(draft, Land.Rng.Next(120), autumn);
+            var tree = draft.Spawn(Root, fir ? "Fir" : "Maple", paint.Surface);
+            tree.localPosition = Land.Point(x,z) - Y(0.06f);
+            tree.localScale = Vector3.one * scale;
+            Capsule(tree, fir ? 0.3f : 0.39f, 4.4f);
+        }
+
+        private void Rock(float x, float z)
+        {
+            var draft = new MeshDraft();
+            Landscape.Ore(draft, Land.Rng.Next(180), false, false);
+            var rock = draft.Spawn(Root, "Quarry", paint.Surface);
+            rock.localPosition = Land.Point(x,z);
+            Capsule(rock, 1.03f, 2.06f, -0.64f);
+        }
+
+        private void Air()
+        {
+            for (int j = 0; j < 8; j++)
+            {
+                var draft = new MeshDraft { Glow = 0.46f };
+                for (int i = 0; i < 57; i++)
+                {
+                    Vector3 p = Polar(Land.Rng.Range(0,6.28f), Land.Rng.Range(2,Land.Radius)) + Y(Land.Rng.Range(0,10));
+                    float w = Land.Rng.Range(0.013f,0.049f);
+                    var c = Zone == Region.Vault ? Aqua : (i % 3 == 0 ? Cream : Gold);
+                    draft.Tri(p - V(w,0,0), p + V(w,w,0), p + V(0,w,w * 3.1f), c, Vector3.up);
+                }
+                leaves.Add(draft.Spawn(Root, "Drifting pollen", paint.Surface, false, false));
+            }
+        }
+
+        public void Step(float time)
+        {
+            if (sails) sails.localRotation = Rot(0, 0, 30 + time * 13.6f);
+            wheel.localRotation = Rot(0, 0, time * -7.6f);
+            for (int i = 0; i < leaves.Count; i++)
+            {
+                leaves[i].localPosition = Polar(time * 0.43f + i, 1.8f) + Y(Mathf.Sin(time + i) * 0.61f - 0.67f);
+                leaves[i].localRotation = Turn(2.5f * time + i * 37);
+            }
+        }
+    }
+}

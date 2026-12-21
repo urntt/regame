@@ -1,0 +1,39 @@
+Shader "Windrest/Mist"
+{
+    Properties
+    {
+        _Tint ("Tint", Color) = (1,1,1,1)
+        _Glow ("Glow", Float) = 1
+    }
+    SubShader
+    {
+        Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent" }
+        Pass
+        {
+            Cull Off ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                half4 _Tint;
+                half _Glow;
+            CBUFFER_END
+            struct V { float4 p : POSITION; half4 color : COLOR; };
+            struct P { float4 p : SV_POSITION; half4 color : COLOR; };
+            P vert(V v)
+            {
+                P o;
+                o.p = TransformObjectToHClip(v.p.xyz);
+                o.color = half4(SRGBToLinear(v.color.rgb), v.color.a);
+                return o;
+            }
+            half4 frag(P i) : SV_Target
+            {
+                return half4(i.color.rgb * _Tint.rgb * _Glow, i.color.a * _Tint.a);
+            }
+            ENDHLSL
+        }
+    }
+}

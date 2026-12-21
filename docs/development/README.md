@@ -4,7 +4,7 @@
 
 ## 当前可做的工作
 
-目前只需要 Git 和 UTF-8 文本编辑器即可参与文档与设计工作。仓库还没有 Unity 工程、运行入口、测试程序集或 CI 工作流。不要将空目录当作已经建好的工程打开。候选环境见 [D003](../decisions/README.md#d003)。
+文档工作只需要 Git 和 UTF-8 文本编辑器。运行原型需要 [ProjectVersion.txt](../../ProjectSettings/ProjectVersion.txt) 指定的 Unity Editor、有效的本机许可、Windows Standalone 支持和 Git。技术选型见 [D008](../decisions/README.md#d008)。首次导入需要解析 Unity 包。
 
 首次取得工作副本时，在目标目录的上一级运行以下命令。已有本地仓库时跳过这一步。
 
@@ -39,9 +39,11 @@ git ls-files --eol
 
 4. 对照[提交与交付约定](../../AGENTS.md#git-与交付)核对身份、提交信息和验证结论。提交后重新检查状态。推送后用 `git fetch origin`、`git status --short --branch` 和远端提交记录核实同步结果。
 
-## Unity 工程建立时
+## Unity 工程
 
-先从[待确认事项](../decisions/review.md)核对编辑器、目标平台和工程位置。当前仓库的忽略规则按根目录工程准备。若改用子目录，先同步修订规则。
+工程位于仓库根目录，入口为 `Assets/ReGame/Windrest.unity`。Windows 脚本自动查找 Hub 安装位置或用户的 ReGameToolchain 目录。自定义安装使用 `UNITY_EDITOR` 指定 Unity.exe 的绝对路径。批处理前先关闭同一目录的编辑器。
+
+构建脚本见 [unity.ps1](../../scripts/unity.ps1)。Review 目标输出到 `Builds/Review/`，用于 [review.ps1](../../scripts/review.ps1) 的实际窗口验证。运行时保持窗口可见。Windows 目标输出到 `Builds/Windows/`，不编译测试控制逻辑。记录保存在本地 `Artifacts/`。
 
 - **版本与导入**。提交 `ProjectSettings/ProjectVersion.txt`、`Packages/manifest.json`、包锁文件、必要设置、`Assets/` 和对应的 `.meta`。用干净克隆重新导入，确保不依赖本机绝对路径和缓存，确认没有意外差异。
 - **资源**。从 Git 差异核对新增、移动和删除的资产及目录。检查 GUID、场景和 Prefab 引用。记录第三方依赖与素材的[来源及授权](../third-party.md)。

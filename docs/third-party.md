@@ -1,6 +1,18 @@
 # 第三方内容登记
 
-登记进入工程、构建或发布包的第三方代码、插件、工具包和素材。当前仅有项目文档和仓库配置，尚未引入游戏依赖或素材。候选工具与参考作品不计入已引入内容。
+登记进入工程、构建或发布包的第三方代码、插件、工具包和素材。候选工具与参考作品不计入已引入内容。
+
+## 工具与依赖
+
+2026-12-21 首次导入，编辑器版本见 [ProjectVersion.txt](../ProjectSettings/ProjectVersion.txt)，直接与间接依赖见[清单](../Packages/manifest.json)和[锁文件](../Packages/packages-lock.json)。
+
+| 项目 | 来源及用途 | 集成方式 |
+| --- | --- | --- |
+| Unity Editor 与 Windows Player | Unity Technologies，[官方归档](https://unity.com/releases/editor/archive) | 编辑器在本机独立安装，按 [Unity 条款](https://unity.com/legal/editor-terms-of-service/software) 使用。保留 Player 随附的许可声明 |
+| Universal RP、Input System、Test Framework | Unity Technologies，Unity Package Manager。分别用于渲染、设备输入和测试 | 未修改包源代码。随包的 `LICENSE.md` 标注 [Unity Companion License](https://unity.com/legal/licenses/unity-companion-license)。保留各包自身的第三方声明 |
+| 引擎模块 | Unity 编辑器内置，音频、物理、图像、输入界面、序列化与截图 | 不单独复制或再分发包缓存。构建依赖由 Unity 解析 |
+
+岛屿、草木、装饰、角色、武器及着色器在本项目中编写，无外部模型或贴图。发布前复核实际 Player 依赖、授权与署名要求。
 
 ## 引入时记录
 

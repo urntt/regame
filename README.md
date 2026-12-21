@@ -10,7 +10,7 @@ ReGame 是一款设计中的 3D 空岛生存动作 RPG。你可以在私人岛�
 
 游戏以第一人称为主，支持切换到第三人称。首个试玩目标是在 Windows 单人模式下，用约 20–30 分钟体验从第一次采集到击败首领、带着收获回岛的完整过程。之后仍能回到同一座岛继续发展。长期计划包括浏览器、移动端、多人合作和对抗。
 
-**当前处于设计阶段。** 仓库包含设计和开发文档，尚无 Unity 工程、可安装版本或试玩下载。参与设计请先读[协作指南](AGENTS.md)和[待确认事项](docs/decisions/review.md)。
+**首个桌面原型正在开发。** 用[工程指定的 Unity 版本](ProjectSettings/ProjectVersion.txt)打开仓库根目录，在 `Assets/ReGame/Windrest.unity` 中按 Play。当前可体验移动和双视角，完整成长路线仍在开发。参与开发请先读[协作指南](AGENTS.md)和[待确认事项](docs/decisions/review.md)。
 
 ## English
 
@@ -22,4 +22,4 @@ ReGame is a planned 3D action RPG with light survival mechanics. Build a home fr
 
 The game will default to first-person play with a third-person option. The first Windows playtest aims to take a solo player from gathering their first materials to defeating a boss and returning home in roughly 20–30 minutes. Players can keep developing the same island afterward. Longer-term plans include browser and mobile versions, cooperative play and PvP.
 
-**ReGame is in design.** The repository contains design and development documents. There is no Unity project, installer or playable build yet. To contribute, start with the [collaboration guide](AGENTS.md) and [open questions](docs/decisions/review.md). The design documents are primarily in Simplified Chinese.
+**The desktop prototype is in development.** Open the repository root in the [specified version of Unity](ProjectSettings/ProjectVersion.txt) and play `Assets/ReGame/Windrest.unity`. Movement and both cameras are available. The progression systems are still being developed. To contribute, start with the [collaboration guide](AGENTS.md) and [open questions](docs/decisions/review.md). The design documents are primarily in Simplified Chinese.

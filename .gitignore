@@ -10,6 +10,9 @@
 /[Rr]ecordings/
 /TestResults/
 /Artifacts/
+/ProjectSettings/PackageManager.policy
+/tests/**/bin/
+/tests/**/obj/
 
 # Generated IDE projects and local preferences.
 /.vs/
