@@ -12,7 +12,7 @@ namespace ReGame
         private float mana => life.Mana;
         private float eatTimer => life.EatDelay;
         private float redFlash, whiteFlash, hitStop, burstBuffer;
-        private readonly System.Random rolls = new System.Random();
+        private System.Random rolls = new System.Random();
         private Encounter encounter;
         private int wave;
         private bool fell;

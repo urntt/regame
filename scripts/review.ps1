@@ -14,7 +14,11 @@ $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "..")).Path
 $player = Join-Path $root "Builds\Review\ReGame.exe"
 $target = Join-Path $root "Artifacts\$Run"
 New-Item -ItemType Directory -Path $target -Force | Out-Null
-$log = Join-Path $target "Player.log"
+$logName = if ($Scene -eq "resume") { "Resume.log" } else { "Player.log" }
+$log = Join-Path $target $logName
+if ($Scene -eq "resume" -and -not (Test-Path -LiteralPath (Join-Path $target "journey.txt") -PathType Leaf)) {
+    throw "Run the journey scene first, with the same -Run identifier."
+}
 $argsForPlayer = "-screen-width $Width -screen-height $Height -screen-fullscreen 0 -force-d3d11 " +
     "-logFile ""$log"" -windrestReview ""$target"" -reviewScene $Scene"
 # This is the actual game window. Hidden and minimized players skip the entire URP camera pass.

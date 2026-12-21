@@ -62,6 +62,19 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/unity.ps1 -Task 
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/review.ps1 -Run tour -Scene tour -Width 1366 -Height 768
 ```
 
+### 在窗口中复验
+
+每次先构建 Review。建议每轮使用新名称，方便比较截图和日志。单项参数可选 `tour`、`ui`、`field`、`build`、`battle` 和 `port`，分别检查运动、菜单与语言、采集与背包、建造、战斗和港口。`build`、`battle` 会预置部分材料。`port` 先验证新档交易，最后用单独的星核验证稀有物品出售。
+
+从空档完整游玩与重进使用相同的 `-Run`。第二条命令按第一条命令留下的标识找到测试档，模拟离开一段时间，不修改电脑时钟。不要把旧场景的截图误当作最新证据。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/review.ps1 -Run expedition -Scene journey -Width 1366 -Height 768
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/review.ps1 -Run expedition -Scene resume -Width 1366 -Height 768
+```
+
+[首次旅程用例](../../Assets/ReGame/Runtime/Review.Journey.cs)用角色移动、准星、建造操作、战斗和菜单完成目标。它知道资源坐标和敌人蓄力时机，以固定步长执行输入。结果能验证资源预算、控制逻辑和路线连通性。真人探索耗时、难度及操作体验需要独立观察。两个进程的日志分别是 `Artifacts/expedition/Player.log` 和 `Resume.log`。确认退出码、断言及 `ReGame: review complete.`，并查看输出的 PNG。
+
 按下表选择测试层次。
 
 | 层次 | 代表场景 | 需要保留的证据 |

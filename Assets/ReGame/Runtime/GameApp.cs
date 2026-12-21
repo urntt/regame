@@ -27,7 +27,16 @@ namespace ReGame
         private string alert;
         private Color alertColor;
         private Tool tool;
-        private long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        private long Now
+        {
+            get
+            {
+#if REGAME_QA
+                if (reviewEpoch > 0) return reviewEpoch+reviewTicks/60;
+#endif
+                return DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            }
+        }
 
         private void Awake()
         {
@@ -43,7 +52,7 @@ namespace ReGame
             string directory = Path.Combine(Application.persistentDataPath, "Islands");
 #if REGAME_QA
             StartReview();
-            if (reviewing) directory = Path.Combine(reviewFolder,"profiles-" + Guid.NewGuid().ToString("N"));
+            if (reviewing) directory = ReviewDirectory();
 #endif
             ui = new Interface();
             profiles = new Profiles(directory);

@@ -14,6 +14,27 @@ namespace ReGame
         private string reviewFolder, reviewScene;
         private bool reviewFailed;
         private int rendered;
+        private long reviewEpoch, reviewTicks;
+
+        // Only the resume scenario may open a previous run, and only a generated test slot in this run directory.
+        private string ReviewDirectory()
+        {
+            Guid id = Guid.NewGuid();
+            string marker = Path.Combine(reviewFolder,"journey.txt");
+            if (reviewScene == "resume")
+            {
+                id = Guid.ParseExact(File.ReadAllText(marker),"N");
+                rolls = new System.Random(523);
+            }
+            else if (reviewScene == "journey")
+            {
+                reviewEpoch = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                File.WriteAllText(marker,id.ToString("N"));
+                rolls = new System.Random(8371);
+            }
+            return Path.Combine(reviewFolder,"profiles-"+id.ToString("N"));
+        }
+
         private void StartReview()
         {
             string[] args = Environment.GetCommandLineArgs();
@@ -74,8 +95,17 @@ namespace ReGame
 
         private IEnumerator Review()
         {
+            if (reviewScene is not ("tour" or "ui" or "field" or "build" or "battle" or "port" or "journey" or "resume"))
+                throw new InvalidOperationException("Unknown review scene " + reviewScene);
             for (int i = 0; i < 28; i++) yield return null;
             yield return Snap("menu");
+            if (reviewScene is "journey" or "resume")
+            {
+                if (reviewScene == "journey") yield return FreshStart();
+                else yield return AwayAndBack();
+                FinishReview();
+                yield break;
+            }
             if (reviewScene == "ui")
             {
                 Require(ui.Han,"Chinese font fallback");
@@ -122,6 +152,11 @@ namespace ReGame
                 hero.Warp(V(9,0,-3), 10, -12);
                 yield return Snap("mill");
             }
+            FinishReview();
+        }
+
+        private void FinishReview()
+        {
             RenderPipelineManager.endCameraRendering -= CountFrame;
             if (reviewFailed) Debug.LogError("ReGame: review failed.");
             else Debug.Log("ReGame: review complete.");
@@ -145,6 +180,11 @@ namespace ReGame
         private void Simulate(PlayerInput input)
         {
             const float dt = 1f / 60;
+            if (reviewEpoch > 0)
+            {
+                reviewTicks++;
+                profiles.Tick(Now);
+            }
             AgeNotices(dt);
             alertTime -= dt;
             Step(input,dt);
