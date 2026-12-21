@@ -84,8 +84,8 @@ namespace ReGame.Tests
             Assert.That(first.Build && first.UseFood && first.Rotate && first.Accept && first.Nav == -1);
             var next = Frame(default,Key.F5,Key.I,Key.LeftCtrl,Key.Escape,Key.RightArrow,Key.NumpadEnter);
             Assert.That(next.ChangeView && next.Bag && next.Dodge && next.Cancel && next.Nav == 1 && next.Accept);
-            var track = Frame(default,Key.RightShift,Key.T,Key.K);
-            Assert.That(track.Run && track.Track && track.Chimes);
+            var track = Frame(default,Key.RightShift,Key.T,Key.K,Key.G,Key.F);
+            Assert.That(track.Run && track.Track && track.Chimes && track.BuildPage && track.Palette);
         }
 
         [Test]

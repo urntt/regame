@@ -106,12 +106,25 @@ namespace ReGame
             Piece.Floor => T("木地基","Foundation"),
             Piece.Wall => T("榫木墙","Wall"),
             Piece.Door => T("木门","Doorway"),
-            Piece.Roof => T("红瓦顶","Roof"),
+            Piece.Roof => T("瓦屋顶","Roof"),
             Piece.Stairs => T("台阶","Stairs"),
             Piece.Bench => T("工作台","Workbench"),
             Piece.Chest => T("储物箱","Storage chest"),
             Piece.Forester => T("伐木助手","Forester"),
-            _ => T("采矿助手","Driller")
+            Piece.Driller => T("采矿助手","Driller"),
+            Piece.Bed => T("云绒床","Cloud bed"),
+            Piece.Lantern => T("花灯","Lantern"),
+            Piece.Gardener => T("花圃助手","Gardener"),
+            Piece.Relay => T("星核台","Star relay"),
+            _ => T("栏杆","Railing")
+        };
+
+        private string NameOf(Finish style) => style switch
+        {
+            Finish.Hearth => T("炉火","Hearth"),
+            Finish.Lagoon => T("浅湾","Lagoon"),
+            Finish.Orchard => T("果园","Orchard"),
+            _ => T("暮色","Twilight")
         };
 
         private string NameOf(Beast type) => type switch

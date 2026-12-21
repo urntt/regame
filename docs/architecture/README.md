@@ -35,6 +35,8 @@ Save and clock adapters ──> interfaces defined by gameplay needs
 - Interface 管理像素对齐、文字和命中区域。Glyphs 生成带多级纹理的图标。界面只读取 Adventure 与当前场景的状态，不根据显示内容计算支付或产量。
 - [SupplyPlan](../../Assets/ReGame/Core/SupplyPlan.cs) 根据图纸与存档状态给出下一步及当前缺口。提示层解析材料所在区域与场景目标。追踪只读现有规则，付款和产出仍由 Adventure 决定。
 - Level 在换岛时重建。World 下的 Site 和 Building 负责把目标、互动坐标、碰撞体与动画映射到场景。Builder 将瞄准位置换算成格子，检查角色净空，预览与提交都调用相同的空间和规则判定。
+- Structure 用同一份位置、方向和配色描述建筑。涂装只替换视图，保留构件编号和助手计时。[Cabin](../../Assets/ReGame/Runtime/Art/Cabin.cs) 提供配色和形状。固定路灯和玩家花灯共享八个照明位置，镜头附近优先。休息仅改变日照偏移和临时战斗状态。资源依赖游玩时间，助手使用 UTC 时间。
+- 星核台以所有助手的实际库存为准。集中领取先按物品合并并核对总容量，再使用单台领取共用的取货与收集逻辑。预览、重复点击和涂装不会发放产物。
 - Profiles 管理三个独立档案。失焦、暂停、出行和重要操作触发写盘，写入错误时保持内存中的进度，提示玩家检查并重试。验证版使用独立目录，不读取正式岛屿。
 - [Chimes](../../Assets/ReGame/Core/Chimes.cs) 为每座风铃分配稳定的位编号，Adventure 校验所在区域、收集进度和伙伴状态。档案中的编号不能随地图布局或手册顺序变化。第 1 版原件的保留方式见 [RFC 0002](../rfcs/0002-save-compatibility.md)。场景只负责选中、演奏、伙伴跟随与避让。
 - [Life](../../Assets/ReGame/Core/Battle.cs) 管理一次出征的生命、冷却、技能和伤害。攻击先结算一次挥击，再由 [Enemy](../../Assets/ReGame/Runtime/World/Enemy.cs) 判定范围与视线。命中致死前调用 Adventure 的战利品操作，无法接收时保留最后一点生命。奖励不能由死亡动画触发。

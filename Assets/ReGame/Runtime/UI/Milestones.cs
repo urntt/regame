@@ -88,7 +88,7 @@ namespace ReGame
             Goal.Harbor => T("乘风前往晚霞港","Travel to Emberport"),
             Goal.Ore => T("在林地收集   ","Find in the Wilds   ") + Progress(Item.Iron,Rules.OreGoal),
             Goal.Battle => T("击败一只林地生物","Defeat a creature in the Wilds"),
-            Goal.Helper => T("放置伐木或采矿助手","Build a forester or a driller"),
+            Goal.Helper => T("放置一台生产助手","Build a production helper"),
             Goal.Forge => T("在工作台制作武器或护甲","Forge a weapon or armor"),
             Goal.Elite => T("击败林地北方的遗迹守卫","Defeat Stonewatch in the north"),
             Goal.Vault => T("战胜星坠神殿的守望者","Defeat the Astral Warden"),
@@ -139,8 +139,8 @@ namespace ReGame
                 "In the Chiming Wilds, look for orange veins beside the entrance. Mine them to earn skill XP and unlock blueprints. Bought ore only counts as materials."),
             Goal.Battle => T("先找低矮的绿色苔团兽练手。左键连续攻击，右键消耗魔力发动范围风刃。红圈即将命中时用 C 闪避。击败生物能取得灵珀。",
                 "Start with a small green Mossling. Hold LMB to attack. RMB spends mana for a sweeping burst. Dodge with C before the red area fills. Creatures drop amber."),
-            Goal.Helper => T("回岛后在建造模式选 8 或 9。杉木收集解锁伐木助手，赤铁矿解锁采矿助手。它们会在离线期间生产。靠近按 E 可以领取和升级。",
-                "Build 8 or 9 at home. Gather timber for the forester blueprint or iron for the driller. They work while you’re away. Use E to collect and upgrade."),
+            Goal.Helper => T("回岛建造时，8 和 9 是伐木、采矿助手。按 G 切到家居栏还可用 3 选花圃助手。它们在离线期间生产。按 E 领取和升级。",
+                "Build a forester (8), driller (9) or gardener (G then 3) at home. They work while you’re away. Use E to collect and upgrade."),
             Goal.Forge => T("在工作台前按 E。赤铁剑能显著提升伤害，赤铁胸甲则让你承受更多攻击。两种装备都需要灵珀，材料不足时可去晚霞港补货。",
                 "Use E near your bench. The iron blade increases damage, while iron mail helps you survive. Both use amber. Emberport sells extra materials."),
             Goal.Elite => T("遗迹守卫在鸣晶林地北部。建议先备好赤铁装备与药剂。等它抬手后离开红色预警，趁它停顿时用风刃反击。击败它可以永久开启神殿。",
@@ -193,7 +193,7 @@ namespace ReGame
             else if (goal == Goal.Forge && level.Zone == Region.Home)
                 target = level.Find(Piece.Bench)?.Position ?? default;
             else if (goal == Goal.Collect && level.Zone == Region.Home)
-                target = (level.Find(Piece.Driller) ?? level.Find(Piece.Forester))?.Position ?? default;
+                target = (level.Find(Piece.Driller) ?? level.Find(Piece.Forester) ?? level.Find(Piece.Gardener))?.Position ?? default;
             else if (Suggested(goal) != level.Zone && goal != Goal.Beyond) target = level.Gate + Y(2.5f);
             if (target != default && (target-hero.Head).magnitude > 3.6f) Marker(target,accent);
         }

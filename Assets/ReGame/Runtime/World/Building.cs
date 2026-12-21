@@ -11,6 +11,7 @@ namespace ReGame
     {
         public readonly int Id;
         public readonly Piece Kind;
+        public readonly Finish Style;
         public readonly Transform Root;
         public readonly Vector3 Focus;
         public readonly bool Interactive;
@@ -31,16 +32,18 @@ namespace ReGame
         {
             Id = part.Id;
             Kind = part.Kind;
+            Style = part.Style;
+            var kit = For(Style);
             var m = new MeshDraft();
-            Model(m,Kind);
+            kit.Model(m,Kind);
             Root = m.Spawn(parent,Kind.ToString(),mat,false,!ghost);
-            Interactive = Kind == Piece.Door || Rules.Facility(Kind);
+            Interactive = Kind == Piece.Door || (Rules.Facility(Kind) && Kind != Piece.Lantern);
             if (Kind == Piece.Door)
             {
                 Transform Half(int side)
                 {
                     var mesh = new MeshDraft();
-                    DoorLeaf(mesh,side);
+                    kit.DoorLeaf(mesh,side);
                     return mesh.Spawn(Root,"Sliding door",mat,false,!ghost);
                 }
                 left = Half(-1);
@@ -51,12 +54,34 @@ namespace ReGame
             if (Rules.Helper(Kind))
             {
                 m = new MeshDraft();
-                Automaton(m,Kind,part.Rank);
+                kit.Automaton(m,Kind,part.Rank);
                 bot = m.Spawn(Root,"Helper",mat,false,!ghost);
+                if (Kind == Piece.Gardener)
+                {
+                    Transform Wing(int side)
+                    {
+                        var wing = new MeshDraft();
+                        BeeWing(wing,side);
+                        var pivot = wing.Spawn(bot,"Wing",mat,false,!ghost);
+                        pivot.localPosition = V(side*.313f,.127f,-.053f);
+                        return pivot;
+                    }
+                    left = Wing(-1);
+                    right = Wing(1);
+                }
+                else
+                {
+                    m = new MeshDraft();
+                    kit.Rotor(m,Kind);
+                    rotor = m.Spawn(bot,"Propeller",mat,false,!ghost);
+                    rotor.localPosition = Y(.584f);
+                }
+            }
+            if (Kind == Piece.Relay)
+            {
                 m = new MeshDraft();
-                Cabin.Rotor(m,Kind);
-                rotor = m.Spawn(bot,"Propeller",mat,false,!ghost);
-                rotor.localPosition = Y(.584f);
+                kit.Star(m);
+                rotor = m.Spawn(Root,"Star heart",mat,false,!ghost);
             }
             if (ghost) { Animate(0,0); return; }
             switch (Kind)
@@ -94,6 +119,14 @@ namespace ReGame
                     Box(Root,V(0,1.37f,-.44f),V(1.82f,.69f,.18f));
                     break;
                 case Piece.Chest: Box(Root,Y(.51f),V(1.68f,1.02f,1.02f)); break;
+                case Piece.Railing: Box(Root,V(0,.48f,Edge),V(2.88f,.96f,.17f)); break;
+                case Piece.Lantern: Capsule(Root,.298f,2.32f); break;
+                case Piece.Bed:
+                    Box(Root,V(0,.36f,BedOffset),V(2.31f,.72f,1.135f));
+                    Box(Root,V(-1.093f,.881f,BedOffset),V(.133f,.31f,1.137f));
+                    break;
+                case Piece.Relay: Capsule(Root,.749f,1.73f); break;
+                case Piece.Gardener: Capsule(Root,.784f,1.58f); break;
                 default: Capsule(Root,.73f,1.75f); break;
             }
             Focus = Kind switch
@@ -101,6 +134,8 @@ namespace ReGame
                 Piece.Door => V(0,1.16f,Edge),
                 Piece.Bench => Y(1.14f),
                 Piece.Chest => Y(.68f),
+                Piece.Bed => V(0,.715f,BedOffset),
+                Piece.Relay => Y(1.32f),
                 _ => Y(1.13f)
             };
             Animate(0,0);
@@ -135,8 +170,23 @@ namespace ReGame
                 right.localPosition = V(x,0,Edge-.20f*t);
                 left.localScale = right.localScale = V(1-.15f*t,1,1);
             }
+            if (Kind == Piece.Relay)
+            {
+                rotor.localPosition = Y(1.679f+.076f*Mathf.Sin(worldTime*1.52f));
+                rotor.localRotation = Rot(0,worldTime*48,Mathf.Sin(worldTime*1.23f)*9);
+                return;
+            }
             if (!bot) return;
             float a = worldTime*2.73f+Id;
+            if (Kind == Piece.Gardener)
+            {
+                bot.localPosition = V(.153f*Mathf.Sin(a*.52f),1.208f+Mathf.Sin(a)*.129f,.063f*Mathf.Cos(a));
+                bot.localRotation = Rot(3+Mathf.Cos(a*.54f)*11,Mathf.Sin(a*.45f)*31,-5*Mathf.Cos(a*.5f));
+                float flap = 23+Mathf.Sin(a*10.2f)*31;
+                left.localRotation = Rot(0,0,-flap);
+                right.localRotation = Rot(0,0,flap);
+                return;
+            }
             bot.localPosition = Y(1.13f+Mathf.Sin(a)*.108f);
             bot.localRotation = Rot(0,Mathf.Sin(a*.51f)*22,Mathf.Cos(a*.77f)*6);
             rotor.localRotation = Turn(worldTime*446);
@@ -164,6 +214,7 @@ namespace ReGame
 
         public void ClearPlots(Adventure game)
         {
+            RefreshLamps();
             foreach (Site s in Sites)
             {
                 bool hidden = false;

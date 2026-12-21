@@ -8,7 +8,7 @@ namespace ReGame.Core
     [Serializable]
     public sealed class Profile
     {
-        public const int Version = 2;
+        public const int Version = 3;
         public int Schema;
         public int[] Bag, Storage, Collected, Xp, Defeated;
         public int Coins, HighestBlade, HighestCoat, Blade, Coat, Goals, Visited, TotalTrades, Harvested;
@@ -18,6 +18,30 @@ namespace ReGame.Core
         public Relic Equipped;
         public long Started, Saved;
         public List<Structure> Buildings;
+
+        // Migrate the detached decoded object. IslandStore validates the result before exposing it to a scene.
+        internal bool Migrate()
+        {
+            if (Schema == 1)
+            {
+                Chimes = 0;
+                RayJoined = RayResting = false;
+                Schema = 2;
+            }
+            if (Schema == 2)
+            {
+                if (Buildings == null) return false;
+                for (int i = 0; i < Buildings.Count; i++)
+                {
+                    var part = Buildings[i];
+                    if ((uint)part.Kind > (uint)Piece.Driller) return false;
+                    part.Style = Finish.Hearth;
+                    Buildings[i] = part;
+                }
+                Schema = 3;
+            }
+            return Schema == Version;
+        }
 
         internal Profile Copy()
         {

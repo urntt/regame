@@ -24,7 +24,8 @@ namespace ReGame.Core
                 case Goal.Bench: return new PlanTarget(Piece.Bench);
                 case Goal.Roof: return new PlanTarget(Piece.Roof);
                 case Goal.Helper:
-                case Goal.Collect when !game.Exists(Piece.Driller) && !game.Exists(Piece.Forester):
+                case Goal.Collect when !game.Exists(Piece.Driller) && !game.Exists(Piece.Forester)
+                    && !game.Exists(Piece.Gardener):
                     var drill = new PlanTarget(Piece.Driller);
                     var wood = new PlanTarget(Piece.Forester);
                     if (drill.Next(game).Need == SupplyNeed.None) return drill;

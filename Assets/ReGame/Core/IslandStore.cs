@@ -20,7 +20,8 @@ namespace ReGame.Core
         private bool recovering;
         private bool restorePending;
         private byte[] observed;
-        private byte[] originalV1;
+        private byte[] beforeMigration;
+        private int previousVersion;
         private long observedSize;
         public const int MaxFileBytes = 4 * 1024 * 1024;
 
@@ -52,15 +53,13 @@ namespace ReGame.Core
                 var parsed = decode(json);
                 if (parsed == null) return LoadState.Damaged;
                 if (parsed.Schema > Profile.Version) return LoadState.Newer;
-                bool legacy = parsed.Schema == 1;
-                if (legacy)
+                int source = parsed.Schema;
+                if (!parsed.Migrate() || !parsed.IsValid()) return LoadState.Damaged;
+                if (source != Profile.Version)
                 {
-                    parsed.Chimes = 0;
-                    parsed.RayJoined = parsed.RayResting = false;
-                    parsed.Schema = 2;
+                    beforeMigration = bytes;
+                    previousVersion = source;
                 }
-                if (!parsed.IsValid()) return LoadState.Damaged;
-                if (legacy) originalV1 = bytes;
                 profile = parsed;
                 return LoadState.Ready;
             }
@@ -78,7 +77,7 @@ namespace ReGame.Core
         public LoadState Load(out Profile result)
         {
             writable = recovering = restorePending = false;
-            originalV1 = null;
+            beforeMigration = null;
             LoadState state = Inspect(path, out result);
             if (state == LoadState.Ready) { writable = true; return state; }
             if (state == LoadState.Newer || state == LoadState.Inaccessible) return state;
@@ -117,15 +116,15 @@ namespace ReGame.Core
             Directory.CreateDirectory(directory);
             using var access = new FileStream(directory + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
             CheckUnchanged();
-            if (originalV1 != null)
+            if (beforeMigration != null)
             {
                 // Automatic saves rotate .bak quickly. Keep the pre-upgrade bytes separately.
-                using (var output = new FileStream(UniqueName("v1"),FileMode.CreateNew,FileAccess.Write,FileShare.None))
+                using (var output = new FileStream(UniqueName("v"+previousVersion),FileMode.CreateNew,FileAccess.Write,FileShare.None))
                 {
-                    output.Write(originalV1,0,originalV1.Length);
+                    output.Write(beforeMigration,0,beforeMigration.Length);
                     output.Flush(true);
                 }
-                originalV1 = null;
+                beforeMigration = null;
             }
             string pending = path + ".pending";
             if (restorePending)

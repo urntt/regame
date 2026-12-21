@@ -8,6 +8,7 @@ namespace ReGame
         public Vector2 Move, Look, Pointer;
         public bool Jump, Run, Dodge, ChangeView, Action, Attack, Held, Skill, Cancel, Bag, Map, Build;
         public bool UseFood, Rotate, Salvage, Guide, Accept, Inspect, HeldAction, HeldSalvage, Track, Chimes;
+        public bool BuildPage, Palette;
         public int Slot, Scroll, Nav;
 
         public static PlayerInput Read()
@@ -55,6 +56,8 @@ namespace ReGame
             Inspect = Hit(Key.J);
             Track = Hit(Key.T);
             Chimes = Hit(Key.K);
+            BuildPage = Hit(Key.G);
+            Palette = Hit(Key.F);
             for (int i = 0; i < 9; i++)
                 if (Hit((Key)((int)Key.Digit1+i)) || Hit((Key)((int)Key.Numpad1+i))) Slot = i+1;
         }

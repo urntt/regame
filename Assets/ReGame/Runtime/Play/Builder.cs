@@ -9,6 +9,12 @@ namespace ReGame
     {
         private bool building;
         private Piece part;
+        private Finish finish;
+        private const int BasicParts = (int)Piece.Bed;
+        private bool Furnishing => part >= Piece.Bed;
+        private int FirstPart => Furnishing ? BasicParts : 0;
+        private int PageParts => Furnishing ? Rules.Pieces.Count-BasicParts : BasicParts;
+        private static int PartSlot(Piece kind) => 1+(int)kind%BasicParts;
         private int orientation;
         private Structure plan;
         private Result placement;
@@ -75,7 +81,7 @@ namespace ReGame
                     best = d;
                 }
             }
-            return new Structure(part,gx,gz,orientation);
+            return new Structure(part,gx,gz,orientation,finish);
         }
 
         private Result CanPlace(Structure candidate)
@@ -90,10 +96,14 @@ namespace ReGame
             {
                 Piece.Floor => px < 1.87f && pz < 1.87f && local.y < Cabin.Deck,
                 Piece.Wall or Piece.Door => px < 1.9f && Mathf.Abs(local.z-Cabin.Edge) < .51f && local.y < Cabin.WallTop,
+                Piece.Railing => px < 1.9f && Mathf.Abs(local.z-Cabin.Edge) < .51f && local.y < 1.22f,
                 Piece.Roof => local.y + 1.85f >= Cabin.WallTop && px < 1.94f && pz < 1.94f,
                 Piece.Stairs => px < 1.44f && local.z >= 1.22f && local.z < 3.65f && local.y < Cabin.Deck-.04f,
                 Piece.Bench => px < 1.45f && pz < .97f,
                 Piece.Chest => px < 1.25f && pz < .88f,
+                Piece.Lantern => px < .708f && pz < .708f,
+                Piece.Bed => px < 1.559f && Mathf.Abs(local.z-Cabin.BedOffset) < .971f,
+                Piece.Gardener => px < 1.196f && pz < 1.196f,
                 _ => px < 1.13f && pz < 1.13f
             };
             return blocks ? Result.Blocked : Result.Ok;
@@ -102,12 +112,23 @@ namespace ReGame
         private void BuildStep(PlayerInput cmd, float dt)
         {
             if (cmd.Skill) { BuildMode(false); return; }
-            if (cmd.Slot > 0) part = (Piece)(cmd.Slot-1);
-            if (cmd.Scroll != 0) part = (Piece)(((int)part-cmd.Scroll+Rules.Pieces.Count)%Rules.Pieces.Count);
+            if (cmd.BuildPage)
+            {
+                part = Furnishing ? Piece.Floor : Piece.Bed;
+                sounds.Sound(Cue.Turn,.66f);
+            }
+            if (cmd.Slot > 0 && cmd.Slot <= PageParts) part = (Piece)(FirstPart+cmd.Slot-1);
+            if (cmd.Scroll != 0) part = (Piece)(FirstPart+((int)part-FirstPart-cmd.Scroll+PageParts)%PageParts);
+            if (cmd.Palette)
+            {
+                finish = (Finish)(((int)finish+1)%Rules.Finishes.Count);
+                sounds.Sound(Cue.Tap,.72f);
+            }
             if (cmd.Rotate) orientation = (orientation+1)%4;
             if (cmd.Track) ToggleTracking();
             Building previous = targeted;
             targeted = level.Intersect(hero.Ray,hero.Head,BuildReach);
+            if (cmd.Action && !cmd.HeldSalvage && targeted != null) Repaint();
             if (previous != targeted || !cmd.HeldSalvage) salvageProgress = 0;
             if (!cmd.HeldSalvage) salvaged = false;
             if (cmd.HeldSalvage && !salvaged)
@@ -142,7 +163,7 @@ namespace ReGame
             }
             plan = AimPart();
             placement = CanPlace(plan);
-            if (preview == null || preview.Kind != part)
+            if (preview == null || preview.Kind != part || preview.Style != finish)
             {
                 preview?.Erase();
                 preview = new Building(plan,level.Root,paint.Preview,true);
@@ -152,7 +173,7 @@ namespace ReGame
             preview.Animate(worldTime,dt);
             paint.Preview.SetColor("_Tint",placement == Result.Ok ? C(0x50fff1,68) : C(0xff5c5a,67));
             Grid();
-            if (!cmd.Attack || cmd.HeldSalvage) return;
+            if (!cmd.Attack || cmd.HeldSalvage || cmd.Action) return;
             Result check = CanPlace(plan);
             if (check != Result.Ok) { Notify(Reason(check),Sunset,1.2f); return; }
             check = game.Place(plan,Now,out var placed);
@@ -166,6 +187,21 @@ namespace ReGame
             Notice(PartIcon(placed.Kind),NameOf(placed.Kind)+T("  已建造","   Built"),Sea);
             placement = CanPlace(plan);
             RefreshStats();
+            profiles.Flush(Now);
+        }
+
+        private void Repaint()
+        {
+            if (targeted.Style == finish) return;
+            Result result = game.Paint(targeted.Id,finish);
+            if (result != Result.Ok) { Notify(Reason(result),Sunset); return; }
+            var data = game.Lookup(targeted.Id).Value;
+            level.Remove(targeted);
+            targeted = level.Install(game,data);
+            Physics.SyncTransforms();
+            sounds.Sound(Cue.Place,.76f);
+            fx.Scatter(targeted.Position,Cabin.For(finish).Tile,18);
+            Notice(PartIcon(data.Kind),NameOf(data.Kind)+"   ·   "+NameOf(finish),Sea);
             profiles.Flush(Now);
         }
 
@@ -225,7 +261,11 @@ namespace ReGame
                     Go(Page.Craft);
                     break;
                 case Piece.Chest: quantity = 1; Go(Page.Storage); break;
-                default: Go(Page.Workshop); break;
+                case Piece.Bed: Go(Page.Rest); break;
+                case Piece.Relay: Go(Page.Relay); break;
+                default:
+                    if (Rules.Helper(info.Kind)) Go(Page.Workshop);
+                    break;
             }
         }
     }

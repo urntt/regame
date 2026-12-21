@@ -137,14 +137,14 @@ namespace ReGame
             Tip("Tab / I",T("背包、装备、技能与收集","Inventory, gear and skills"));
             Tip("J    /    K",T("查看旅程目标   ·   风铃线索","Journey tips   ·   Wind chime clues"));
             Tip("M",T("航图与传送","Map and travel"));
-            Tip("B",T("开关建造模式   ·   仅限风栖岛","Toggle build mode on Windrest"));
+            Tip("B   /   G",T("风栖岛建造   ·   切换家居栏","Build on Windrest   ·   Change toolbar"));
             Tip("1–9 / R",T("选择构件   ·   旋转构件","Select part   ·   Rotate"));
             Tip(T("左键 / X","LMB / X"),T("放置   ·   长按 X 拆除并回收","Place   ·   Hold X to dismantle"));
             Tip("Esc",T("关闭界面、取消建造或暂停","Close, cancel building or pause"));
             Tip("T",T("在建造、制作或升级时追踪材料","Track building, crafting or upgrade costs"));
             ui.Fill(x+33,y+566,w-66,1,Divider);
-            ui.Para(x+43,y+592,w-86,70,T("坠落或战败会回到风栖岛，物品、装备和成长全部保留。游戏定期保存，也会在暂停、旅行和重要操作后保存。",
-                "Return home after falling or losing a fight. Keep all your items, equipment and progress. The game saves periodically, on pause, when traveling and after important changes."),17,Muted);
+            ui.Para(x+43,y+592,w-86,70,T("建造时按 F 选配色，准星对准已放好的构件按 E 上色。坠落或战败会回到风栖岛，物品、装备和成长全部保留。游戏定期保存，也会在暂停、旅行和重要操作后保存。",
+                "In build mode, press F to choose a finish and E to repaint an existing part. Falling or defeat sends you home with all items and progress. The game saves regularly, on pause, when traveling and after important changes."),17,Muted);
             CloseButton(x+w-69,y+26);
         }
     }

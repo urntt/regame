@@ -22,7 +22,8 @@ namespace ReGame
             tracking = null;
             guidingSong = false;
             readingBell = NextBell(Region.Home) ?? Chime.Mill;
-            worldClock = 0;
+            worldClock = daylightOffset = 0;
+            finish = Finish.Hearth;
             previousGoals = 0;
             for (Goal g = 0; g < Goal.Beyond; g++) if (game.Done(g)) previousGoals |= 1 << (int)g;
             for (int i = 0; i < lastLevels.Length; i++) lastLevels[i] = game.Skill((Profession)i);

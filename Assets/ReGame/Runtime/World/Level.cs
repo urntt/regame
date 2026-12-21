@@ -56,14 +56,12 @@ namespace ReGame
             Shader.SetGlobalInteger("_WindLanternCount",0);
             if (Zone == Region.Home)
             {
-                var lamps = new Vector4[8];
-                int count = 0;
                 void PlaceLamp(Vector3 position, float height = 2.1f)
                 {
                     Landmarks.Lamp(scene,position,height);
                     Vector3 light = position+Y(.84f*height);
                     float radius = height*2.72f;
-                    lamps[count++] = new Vector4(light.x,light.y,light.z,1/(radius*radius));
+                    lamps.Add(new Vector4(light.x,light.y,light.z,1/(radius*radius)));
                 }
                 var point = Land.Point(15,18.25f);
                 var mill = Node(Root, "Windmill", point - Y(0.17f), Turn(32));
@@ -88,10 +86,58 @@ namespace ReGame
                 Landmarks.Pennants(scene, V(-3,4.60f,14.1f), V(3,4.60f,14.1f), 0.56f, 8);
                 PlaceLamp(V(-1.18f,0,-4f), 1.56f);
                 PlaceLamp(V(1.18f,0,2.7f), 1.56f);
-                Shader.SetGlobalVectorArray("_WindLantern",lamps);
-                Shader.SetGlobalInteger("_WindLanternCount",count);
+                fixedLamps = lamps.Count;
+                RefreshLamps();
             }
             if (scene.Count > 0) scene.Spawn(Root, "Island furniture", paint.Surface);
+        }
+
+        // Keep the shader's eight-light budget even if a player fills every free plot with lanterns.
+        private readonly List<Vector4> lamps = new List<Vector4>();
+        private readonly Vector4[] nearest = new Vector4[8];
+        private readonly float[] scores = new float[8];
+        private int fixedLamps;
+        private Vector3 lastEye;
+        private bool lampDirty;
+
+        private void RefreshLamps()
+        {
+            if (lamps.Count > fixedLamps) lamps.RemoveRange(fixedLamps,lamps.Count-fixedLamps);
+            foreach (var b in Houses)
+            {
+                if (b.Kind != Piece.Lantern) continue;
+                Vector3 p = b.Root.position+Y(Cabin.LanternHeight);
+                const float radius = 5.15f;
+                lamps.Add(new Vector4(p.x,p.y,p.z,1/(radius*radius)));
+            }
+            lampDirty = true;
+            UpdateLamps(lastEye);
+        }
+
+        public void UpdateLamps(Vector3 eye)
+        {
+            if (Zone != Region.Home || !lampDirty &&
+                (lamps.Count <= nearest.Length || (eye-lastEye).sqrMagnitude < .144f)) return;
+            lastEye = eye;
+            lampDirty = false;
+            int count = 0;
+            foreach (var light in lamps)
+            {
+                float score = ((Vector3)light-eye).sqrMagnitude*light.w;
+                if (count == nearest.Length && scores[count-1] <= score) continue;
+                if (count < nearest.Length) count++;
+                int i = count-1;
+                while (i > 0 && scores[i-1] > score)
+                {
+                    scores[i] = scores[i-1];
+                    nearest[i] = nearest[i-1];
+                    i--;
+                }
+                scores[i] = score;
+                nearest[i] = light;
+            }
+            Shader.SetGlobalVectorArray("_WindLantern",nearest);
+            Shader.SetGlobalInteger("_WindLanternCount",count);
         }
 
         private void Grove()

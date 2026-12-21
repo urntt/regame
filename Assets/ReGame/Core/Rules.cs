@@ -8,7 +8,8 @@ namespace ReGame.Core
     public enum Profession { Woodcutting, Mining, Combat }
     public enum Gear { Blade, Coat }
     public enum Recipe { IronBlade, IronCoat, WindBlade, WindCoat, DawnBlade, DawnCoat, Tonic }
-    public enum Piece { Floor, Wall, Door, Roof, Stairs, Bench, Chest, Forester, Driller }
+    public enum Piece { Floor, Wall, Door, Roof, Stairs, Bench, Chest, Forester, Driller, Bed, Lantern, Gardener, Relay, Railing }
+    public enum Finish { Hearth, Lagoon, Orchard, Twilight }
     public enum Beast { Moss, Wisp, Guard, Warden }
     public enum Relic { None, Falcon, Turtle, Sparrow }
     public enum Goal
@@ -73,6 +74,7 @@ namespace ReGame.Core
         public static readonly IReadOnlyList<Item> Items = Array.AsReadOnly((Item[])Enum.GetValues(typeof(Item)));
         public static readonly IReadOnlyList<Recipe> Recipes = Array.AsReadOnly((Recipe[])Enum.GetValues(typeof(Recipe)));
         public static readonly IReadOnlyList<Piece> Pieces = Array.AsReadOnly((Piece[])Enum.GetValues(typeof(Piece)));
+        public static readonly IReadOnlyList<Finish> Finishes = Array.AsReadOnly((Finish[])Enum.GetValues(typeof(Finish)));
 
         private static readonly int[] Experience = { 0, 25, 63, 118, 190, 296, 450, 655, 950, 1375 };
         private static readonly int[] SellPrice = { 2, 2, 6, 12, 10, 65, 3, 13 };
@@ -84,7 +86,8 @@ namespace ReGame.Core
         private static readonly Cost[] BuildingUnlocks =
         {
             default, default, default, default, default, default, default,
-            new Cost(Item.Wood, 14), new Cost(Item.Iron, OreGoal)
+            new Cost(Item.Wood, 14), new Cost(Item.Iron, OreGoal),
+            default, default, new Cost(Item.Berry, 6), new Cost(Item.Heart, 1), default
         };
 
         private static Cost W(int n) => new Cost(Item.Wood, n);
@@ -108,7 +111,9 @@ namespace ReGame.Core
         private static readonly IReadOnlyList<Cost>[] BuildCosts =
         {
             Bill(W(3), S(2)), Bill(W(2)), Bill(W(2), S(1)), Bill(W(3)), Bill(W(2), S(1)), Bill(W(4), S(3)),
-            Bill(W(4), S(1)), Bill(W(4), S(3), I(2)), Bill(S(5), W(2), I(4))
+            Bill(W(4), S(1)), Bill(W(4), S(3), I(2)), Bill(S(5), W(2), I(4)),
+            Bill(W(5), S(2)), Bill(W(2), A(1)), Bill(W(5), I(2), new Cost(Item.Berry,3)),
+            Bill(S(6), C(3), H(1)), Bill(W(1))
         };
         private static readonly IReadOnlyList<Cost>[] UpgradeCosts =
         {
@@ -133,10 +138,17 @@ namespace ReGame.Core
         public static int Protection(int tier) => ArmorByTier[tier];
         public static int Interval(int level) => HelperTicks[level];
         public static int Capacity(int level) => HelperCaps[level];
-        public static bool Helper(Piece kind) => kind == Piece.Forester || kind == Piece.Driller;
-        public static bool Edge(Piece kind) => kind == Piece.Wall || kind == Piece.Door;
-        public static bool Facility(Piece kind) => kind >= Piece.Bench;
-        public static Item Product(Piece kind) => kind == Piece.Forester ? Item.Wood : Item.Iron;
+        public static bool Helper(Piece kind) => kind is Piece.Forester or Piece.Driller or Piece.Gardener;
+        public static bool SupportsRoof(Piece kind) => kind is Piece.Wall or Piece.Door;
+        public static bool Edge(Piece kind) => SupportsRoof(kind) || kind == Piece.Railing;
+        public static bool Facility(Piece kind) => kind is >= Piece.Bench and <= Piece.Relay;
+        public static Item Product(Piece kind) => kind switch
+        {
+            Piece.Forester => Item.Wood,
+            Piece.Driller => Item.Iron,
+            Piece.Gardener => Item.Berry,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
         public static int GoalCoins(Goal goal) => goal switch
         {
             Goal.Vault => 60, Goal.Elite => 28, Goal.Beyond => 0, _ => 12

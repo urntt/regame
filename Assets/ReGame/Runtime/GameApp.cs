@@ -256,6 +256,8 @@ namespace ReGame
                 case ActionId.Sell: Exchange(0,false); break;
                 case ActionId.Collect: Operate(false); break;
                 case ActionId.Upgrade: Operate(true); break;
+                case ActionId.RestAt: RestAt(action.Value); break;
+                case ActionId.CollectAll: ReceiveAll(); break;
                 default:
                     if (action.Id >= ActionId.Language && action.Id <= ActionId.Window || action.Id == ActionId.Hints)
                     {
@@ -281,7 +283,11 @@ namespace ReGame
             level.Step(worldTime);
             if (game != null) level.Follow(hero,worldTime,dt,game.RayFollowing && !building &&
                 encounter?.Fighting != true && page is not (Page.Down or Page.Victory));
-            if (game != null && level.Zone == Region.Home) sky.Daylight(worldClock);
+            if (game != null && level.Zone == Region.Home)
+            {
+                sky.Daylight(worldClock+daylightOffset);
+                level.UpdateLamps(eyes.transform.position);
+            }
             sounds.Tick(dt,level,hero,page,prefs.Music,encounter?.Fighting == true,level.Zone == Region.Home && sky.Night);
             foreach (var house in level.Houses) house.Animate(worldTime,dt);
             if (game == null) TitlePose();
@@ -302,7 +308,7 @@ namespace ReGame
                     else OpenJournal(4);
                     return;
                 }
-                if (input.Action && (page is Page.Craft or Page.Storage or Page.Workshop or Page.Shop ||
+                if (input.Action && (page is Page.Craft or Page.Storage or Page.Workshop or Page.Shop or Page.Rest or Page.Relay ||
                     page == Page.Journal && atNavigator))
                 { Back(); return; }
                 if ((input.Map && page == Page.Map) || ((input.Bag || input.Inspect) && page == Page.Journal)
@@ -340,6 +346,8 @@ namespace ReGame
                 case Page.Map: Map(); break;
                 case Page.Craft: Forge(); break;
                 case Page.Workshop: HelperMenu(); break;
+                case Page.Rest: RestMenu(); break;
+                case Page.Relay: RelayMenu(); break;
                 case Page.Storage:
                 case Page.Shop: Trading(); break;
                 case Page.Play: Hud(); break;

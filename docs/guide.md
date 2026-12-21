@@ -33,9 +33,22 @@
 | E | 与门、工作台、箱子、助手、商人、风门或码头罗盘交互。再次按 E 离开设施 |
 | M、Tab 或 I、J、F1 | 航图、背包、旅程、按键说明 |
 | B、1–9、R、左键、长按 X | 建造模式、选构件、旋转、放置、拆除 |
+| 建造中的 G、F、E | 切换建造和家居栏、选择配色、给准星对准的构件上色 |
 | T | 追踪所需材料或取消追踪 |
 | K | 查看风铃线索、重听旋律或召回伙伴 |
 | Esc、方向键、Enter | 返回或暂停、选择按钮、确认 |
+
+### 家居与庭院
+
+按 B 进入建造，按 G 切换工具栏，滚轮在当前栏内切换。按 F 依次选择炉火、浅湾、果园、暮色，放置时会使用当前配色。对准已放置的构件按 E 可免费换色。想操作家具，先离开建造模式。
+
+| 家居栏 | 用途 |
+| --- | --- |
+| 1 云绒床 | 把箭头转向门口，给床前留出过道。按 E 选晴昼、黄昏或星夜，恢复生命和魔力。改变天色不会让助手增产或让矿石提前再生 |
+| 2 花灯 | 夜间自动点亮，放在台阶旁或庭院里 |
+| 3 花圃助手 | 收集六颗红莓解锁。产出红莓，能给远行补充食物。三种助手共用四个名额 |
+| 4 星核台 | 击败神殿首领后，用星核和其他材料建造。按 E 集中领取全岛产物。如果背包放不下整批材料，产物全部留在助手处，可分别领取 |
+| 5 栏杆 | 围住地基边缘。给台阶留出开口，屋顶另用墙或门支撑 |
 
 ### 晚霞港
 
@@ -71,7 +84,7 @@
 
 「归档」把整个槽移到旁边的 `Island-N-archive-…` 文件夹。恢复时先关游戏，备份整个 Islands 文件夹。确认 `Island-N` 不存在后，把对应归档复制为 `Island-N`，保留原件。遇到版本过新或损坏提示时先备份，不要清空目录。
 
-第一次用新程序写入第 1 版存档时，旧档会另存成 `island.json.v1-…`。旧程序无法读取新版进度。需要回退时，请在备份的独立副本中恢复升级前的存档。
+第一次用新程序写入第 1 或第 2 版存档时，旧档会另存成 `island.json.v1-…` 或 `island.json.v2-…`。旧程序无法读取新版进度。需要回退时，请在备份的独立副本中恢复升级前的存档。
 
 ## English
 
@@ -106,9 +119,22 @@ In Settings, Master volume affects all sounds. Music controls just the four isla
 | E | Interact with doors, benches, chests, helpers, merchants, waygates or the pier compass. Press again to leave a station |
 | M, Tab or I, J, F1 | Map, inventory, journey, control guide |
 | B, 1–9, R, left click, hold X | Build, select part, rotate, place, dismantle |
+| G, F, E in build mode | Switch toolbars, select a finish, repaint the part under your crosshair |
 | T | Track supplies or clear the pin |
 | K | Find wind chimes, play the song or call your companion |
 | Esc, arrows, Enter | Go back or pause, select a button, confirm |
+
+### Furnishings and gardens
+
+Press B to build and G to switch toolbars. Scroll within the current toolbar. F cycles through Hearth, Lagoon, Orchard and Twilight. New parts use the selected finish. Aim at an existing part and press E to repaint it for free. Leave build mode to use the furniture.
+
+| Furnishings toolbar | Use |
+| --- | --- |
+| 1 Cloud bed | Point the arrow toward the door to leave an aisle. Press E and choose daylight, sunset or starlight. Rest restores health and mana. It cannot speed up helpers or regrowth |
+| 2 Lantern | Lights up at night. Try a spot beside the steps or in your garden |
+| 3 Gardener | Gather six sunberries to unlock. Grows food for your next trip. All three helper types share a four-helper limit |
+| 4 Star relay | Build with a star heart from the vault and other supplies. Use E to collect every helper’s output. If the whole batch will not fit, everything stays with the helpers. You can still collect individually |
+| 5 Railing | Enclose a foundation edge. Leave space for stairs and use a wall or doorway for roof support |
 
 ### Emberport
 
@@ -144,4 +170,4 @@ Use Esc → **Save and return to title** to end a session. You return to Windres
 
 **Archive** moves the entire slot to a sibling folder named `Island-N-archive-…`. To restore it, close the game and back up the Islands directory. Once `Island-N` is free, copy the archive to that name and retain the original. If the game reports damage or an unfamiliar version, back up the files before making changes.
 
-The first save after loading a version 1 island keeps the old file as `island.json.v1-…`. Older builds cannot read new progress. To roll back, restore the pre-upgrade file in a separate copy of your backup.
+The first save after loading a version 1 or 2 island keeps the old file as `island.json.v1-…` or `island.json.v2-…`. Older builds cannot read new progress. To roll back, restore the pre-upgrade file in a separate copy of your backup.

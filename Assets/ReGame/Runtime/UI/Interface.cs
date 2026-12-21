@@ -8,7 +8,7 @@ namespace ReGame
     internal enum Page
     {
         Title, Slots, Archive, Options, Play, Pause, Journal, Map, Craft, Shop, Storage, Workshop,
-        Manual, Down, Victory, Quit, Reset
+        Manual, Down, Victory, Quit, Reset, Rest, Relay
     }
 
     internal enum ActionId
@@ -17,7 +17,7 @@ namespace ReGame
         Quit, ConfirmQuit, Language, Volume, Music, Sensitivity, ViewAngle, Motion, Quality, Window,
         Defaults, Journal, Tab, Item, Eat, Gear, Relic, Destination, Travel, Recipe, Craft, Buy, Sell,
         Transfer, Quantity, Collect, Upgrade, Manual, GuidePage, Respawn, Retry, Track, Camera, Hints, Pin,
-        SelectChime, GuideChime, Ray, Song
+        SelectChime, GuideChime, Ray, Song, RestAt, CollectAll
     }
 
     internal readonly struct ActionKey : IEquatable<ActionKey>
@@ -217,6 +217,9 @@ namespace ReGame
         public void FromLeft(float x, float y, float w, float h, Color tint, bool strong = false) =>
             Image(x,y,w,h,strong ? darken : left,tint);
         public void FromRight(float x, float y, float w, float h, Color tint) => Image(x,y,w,h,right,tint);
+        public void Illustration(Icon type, float x, float y, float w, float h) =>
+            Image(x,y,w,h,glyphs.Get(type),Color.white,5);
+
         public void IconAt(Icon type, float cx, float cy, float size, Color tint = default)
         {
             if (type == Icon.None) return;

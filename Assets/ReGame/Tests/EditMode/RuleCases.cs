@@ -15,7 +15,8 @@ namespace ReGame.Tests
             TradeBounds, Economy, PlacementFailures, SupportAndRefund, ChestOwnership, FullInventory,
             ProductionTime, HelperUpgrade, InvalidArchives, Journey, DamageRules, StrikeTiming,
             RecoveryAndDeath, Patterns, FirstHomeSupplies, ForgeSupplies, ProductionSupplies,
-            ChimesOutOfOrder, CompanionPersistence, InvalidWindChimes
+            ChimesOutOfOrder, CompanionPersistence, InvalidWindChimes,
+            Terrace, Repaint, Garden, BulkCollection, RelayCapacity, FurnishingCosts
         };
 
         private static void Assert(bool condition, string message = "Unexpected state")
@@ -489,6 +490,147 @@ namespace ReGame.Tests
             Eq(6, b.Buildings.Count);
         }
 
+        private static void FurnishingCosts()
+        {
+            var a = new Adventure(Start);
+            Eq(Result.Locked,a.Preview(new Structure(Piece.Relay,-1,0)));
+            Eq(Result.Locked,a.Preview(new Structure(Piece.Gardener,-1,0)));
+            foreach (var kind in Pieces)
+            {
+                Assert(BuildCost(kind).Count is >= 1 and <= 3);
+                var used = new HashSet<Item>();
+                foreach (var cost in BuildCost(kind)) Assert(used.Add(cost.Item) && cost.Count > 0);
+                var island = Rich();
+                int initial = island.Bag(Item.Heart);
+                if (!Facility(kind) && kind != Piece.Floor) Build(island,Piece.Floor);
+                if (kind == Piece.Roof) Build(island,Piece.Wall);
+                var b = Build(island,kind);
+                Assert(island.Snapshot(Start).IsValid());
+                if (kind == Piece.Relay) Eq(initial-1,island.Bag(Item.Heart));
+                Eq(Result.Ok,island.Remove(b.Id));
+                Eq(initial,island.Bag(Item.Heart));
+            }
+        }
+
+        private static void Terrace()
+        {
+            var island = Rich();
+            Eq(Result.NeedsFloor,island.Preview(new Structure(Piece.Railing,1,1)));
+            Build(island,Piece.Floor);
+            var rail = Build(island,Piece.Railing);
+            Eq(Result.Occupied,island.Preview(new Structure(Piece.Door,1,1)));
+            Eq(Result.Occupied,island.Preview(new Structure(Piece.Stairs,1,1)));
+            Eq(Result.NeedsWall,island.Preview(new Structure(Piece.Roof,1,1)));
+            var wall = Build(island,Piece.Wall,1,1,2);
+            Build(island,Piece.Roof);
+            Eq(Result.Supporting,island.Remove(wall.Id));
+            Eq(Result.Ok,island.Remove(rail.Id));
+            Build(island,Piece.Stairs);
+            Eq(Result.Occupied,island.Preview(new Structure(Piece.Railing,1,1)));
+            Build(island,Piece.Floor,2,1);
+            Build(island,Piece.Railing,2,1,3);
+            Eq(Result.Occupied,island.Preview(new Structure(Piece.Railing,1,1,1)));
+            Assert(island.Snapshot(Start).IsValid());
+        }
+
+        private static void Repaint()
+        {
+            var a = Rich();
+            var dock = Build(a,Piece.Gardener);
+            Eq(Result.Ok,a.UpgradeHelper(dock.Id,Start+3));
+            Eq(2,a.Produce(Start+3+2*Interval(2)));
+            var before = a.Lookup(dock.Id).Value;
+            int revision = a.Revision;
+            Eq(Result.Invalid,a.Paint(dock.Id,(Finish)100));
+            Eq(Result.Invalid,a.Paint(100,Finish.Lagoon));
+            Eq(Result.Ok,a.Paint(dock.Id,Finish.Hearth));
+            Eq(revision,a.Revision);
+            Eq(Result.Ok,a.Paint(dock.Id,Finish.Lagoon));
+            Eq(revision+1,a.Revision);
+            var copy = a.Snapshot(Start+100);
+            var restored = new Adventure(copy).Lookup(dock.Id).Value;
+            before.Style = Finish.Lagoon;
+            Eq(before,restored);
+            before.Style = (Finish)(-1);
+            copy.Buildings[0] = before;
+            Assert(!copy.IsValid());
+            Eq(Result.Invalid,a.Preview(before));
+        }
+
+        private static void Garden()
+        {
+            var a = Rich();
+            var bed = Build(a,Piece.Bed);
+            Eq(Result.Invalid,a.Collect(bed.Id,Start,out _));
+            Eq(Result.Occupied,a.Preview(new Structure(Piece.Lantern,1,1)));
+            var garden = Build(a,Piece.Gardener,-1,2);
+            Build(a,Piece.Driller,-1,0);
+            Build(a,Piece.Gardener,-1,1);
+            Build(a,Piece.Forester,-1,3);
+            Eq(Result.Limit,a.Preview(new Structure(Piece.Gardener,-1,4)));
+            Assert(a.Done(Goal.Helper));
+            int initial = a.Bag(Item.Berry);
+            int progress = a.Collected(Item.Berry);
+            Eq(4,a.Produce(Start+Interval(1)));
+            Eq(Result.NotEmpty,a.Remove(garden.Id));
+            Eq(Result.Ok,a.Collect(garden.Id,Start+Interval(1),out int got));
+            Eq(1,got);
+            Eq(initial+got,a.Bag(Item.Berry));
+            Eq(progress+got,a.Collected(Item.Berry));
+            Eq(Result.Ok,a.Remove(garden.Id));
+        }
+
+        private static void BulkCollection()
+        {
+            var a = Rich();
+            var relay = Build(a,Piece.Relay);
+            Eq(Result.NeedHelper,a.CanCollectAll(relay.Id,out _));
+            var garden = Build(a,Piece.Gardener,2,1);
+            Build(a,Piece.Driller,3,1);
+            Build(a,Piece.Forester,4,1);
+            Eq(Result.Invalid,a.CollectAll(garden.Id,Start));
+            Eq(Result.NothingReady,a.CollectAll(relay.Id,Start));
+            long now = Start+MaxOfflineSeconds;
+            int expected = 3*Capacity(1);
+            Eq(expected,a.Produce(now));
+            Eq(Result.Ok,a.CanCollectAll(relay.Id,out int available));
+            Eq(expected,available);
+            int revision = a.Revision;
+            Eq(Result.Ok,a.CollectAll(relay.Id,now+10));
+            Eq(revision+1,a.Revision);
+            Eq(expected,a.Harvested);
+            Assert(a.Done(Goal.Collect));
+            foreach (Item item in new[] { Item.Wood, Item.Iron, Item.Berry }) Eq(110+Capacity(1),a.Collected(item));
+            Eq(Result.NothingReady,a.CollectAll(relay.Id,now+10));
+            Eq(0,a.Produce(now+Interval(1)));
+            var restored = new Adventure(a.Snapshot(now+Interval(1)));
+            Eq(3,restored.Produce(now+10+Interval(1)));
+            Eq(Result.Ok,restored.Remove(relay.Id));
+            Eq(Result.Invalid,restored.CollectAll(relay.Id,now+100));
+        }
+
+        private static void RelayCapacity()
+        {
+            var rich = Rich();
+            var relay = Build(rich,Piece.Relay);
+            Build(rich,Piece.Gardener,2,0);
+            Build(rich,Piece.Forester,2,1);
+            Build(rich,Piece.Forester,2,2);
+            rich.Produce(Start+Interval(1));
+            var data = rich.Snapshot(Start+100);
+            data.Bag[(int)Item.Wood] = Stack-1;
+            var a = new Adventure(data);
+            Eq(Result.TooFull,a.CollectAll(relay.Id,Start+100));
+            Eq(0,a.Revision);
+            Eq(0,a.Harvested);
+            Eq(data.Bag[(int)Item.Berry],a.Bag(Item.Berry));
+            foreach (var b in data.Buildings) Eq(b,a.Lookup(b.Id).Value);
+            Eq(Result.Ok,a.Trade(Item.Wood,1,false));
+            Eq(Result.Ok,a.CollectAll(relay.Id,Start+100));
+            Eq(Stack,a.Bag(Item.Wood));
+            Eq(data.Bag[(int)Item.Berry]+1,a.Bag(Item.Berry));
+        }
+
         private static void ChimesOutOfOrder()
         {
             var a = new Adventure(Start);
@@ -582,6 +724,48 @@ namespace ReGame.Tests
                 Eq(1,originals.Length);
                 Eq(v1,File.ReadAllText(originals[0]));
                 Eq(12,saved.Buildings[1].Stored);
+            }
+            finally
+            {
+                if (Directory.Exists(root)) Directory.Delete(root,true);
+            }
+        }
+
+        public static void MigrateCompanion(Func<Profile,string> encode, Func<string,Profile> decode)
+        {
+            string root = Path.Combine(Path.GetTempPath(),"Windrest-upgrade-"+Guid.NewGuid().ToString("N"));
+            string dir = Path.Combine(root,"Island-1");
+            string file = Path.Combine(dir,"island.json");
+            try
+            {
+                Directory.CreateDirectory(dir);
+                var a = Rich();
+                foreach (var id in WindChimes.All) a.Ring(id,WindChimes.Island(id));
+                a.WelcomeRay();
+                a.ToggleRay();
+                var dock = Build(a,Piece.Forester);
+                var old = a.Snapshot(Start+25);
+                old.Schema = 2;
+                string v2 = encode(old);
+                File.WriteAllText(file,v2);
+                var store = new IslandStore(dir,encode,decode);
+                Eq(LoadState.Ready,store.Load(out var migrated));
+                Eq(v2,File.ReadAllText(file));
+                var island = new Adventure(migrated);
+                Assert(island.HasRay && island.SongComplete && !island.RayFollowing);
+                Eq(Finish.Hearth,island.Lookup(dock.Id).Value.Style);
+                island.Paint(dock.Id,Finish.Twilight);
+                store.Save(island.Snapshot(Start+30));
+                Eq(LoadState.Ready,store.Load(out var saved));
+                Eq(Finish.Twilight,saved.Buildings[0].Style);
+                string[] originals = Directory.GetFiles(dir,"*.v2-*");
+                Eq(1,originals.Length);
+                Eq(v2,File.ReadAllText(originals[0]));
+                File.Delete(file+".bak");
+                dock.Kind = Piece.Relay;
+                old.Buildings[0] = dock;
+                File.WriteAllText(file,encode(old));
+                Eq(LoadState.Damaged,store.Load(out _));
             }
             finally
             {

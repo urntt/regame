@@ -103,7 +103,7 @@ namespace ReGame
                     if (plan.Step.Part.HasValue)
                     {
                         var piece = plan.Step.Part.Value;
-                        return T("B   建造","B   Build")+"    ·    "+((int)piece+1)+"   "+NameOf(piece);
+                        return T("B   建造","B   Build")+"    ·    "+ PartSlot(piece)+"   "+NameOf(piece);
                     }
                     return plan.Step.Craft.HasValue ? T("E   在工作台制作","E   Craft at the workbench") :
                         T("E   升级这台助手","E   Upgrade this helper");

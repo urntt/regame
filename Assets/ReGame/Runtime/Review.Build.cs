@@ -16,7 +16,9 @@ namespace ReGame
 
         private void SelectPart(Piece id, int face)
         {
-            Ticks(1,new PlayerInput { Slot = (int)id+1 });
+            if (Furnishing != (id >= Piece.Bed)) Ticks(1,new PlayerInput { BuildPage = true });
+            Ticks(1,new PlayerInput { Slot = PartSlot(id) });
+            Require(part == id,"select " + id);
             for (int i = 0; i < 4 && plan.Face != face; i++) Ticks(1,new PlayerInput { Rotate = true });
         }
 

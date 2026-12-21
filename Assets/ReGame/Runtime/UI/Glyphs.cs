@@ -5,36 +5,39 @@ using static ReGame.Art;
 
 namespace ReGame
 {
-    // The first eight and next nine entries follow the persisted item and building orders.
+    // Material and housing icons follow the persisted Item and Piece orders.
     internal enum Icon
     {
         Wood, Stone, Iron, Crystal, Amber, Heart, Berry, Tonic,
-        Floor, Wall, Door, Roof, Stairs, Bench, Chest, Forester, Driller,
+        Floor, Wall, Door, Roof, Stairs, Bench, Chest, Forester, Driller, Bed, Lantern, Gardener, Relay, Railing,
         Sword, Axe, Pick, Armor, Falcon, Turtle, Sparrow, Coin, Star, Life, Mana, Bolt,
         Home, Harbor, Wilds, Vault, Map, Book, Bag, Burst, Compass, Crest, Waypoint,
-        Check, Chevron, Lock, Gear, Close, Play, Wings, Leaf, Cross, Save, Chime, Ray, None
+        Check, Chevron, Lock, Gear, Close, Play, Wings, Leaf, Cross, Save, Chime, Ray, Daylight, Sunset, Starlight, None
     }
 
     /// <summary>Small original illustrations drawn once into mipmapped transparent sprites.</summary>
     internal sealed partial class Glyphs : IDisposable
     {
         private readonly Dictionary<Icon, Texture2D> images = new Dictionary<Icon, Texture2D>();
-        private int n, scale;
+        private int n, rows, scale;
         private Color32[] pixels;
         private readonly float[] cuts = new float[80];
 
         public Texture2D Get(Icon icon)
         {
             if (images.TryGetValue(icon, out var image)) return image;
-            scale = icon == Icon.Crest ? 8 : 3;
+            bool view = icon is Icon.Daylight or Icon.Sunset or Icon.Starlight;
+            scale = icon == Icon.Crest ? 8 : view ? 6 : 3;
             n = scale * 64;
-            pixels = new Color32[n * n];
+            rows = scale * (view ? 36 : 64);
+            pixels = new Color32[n * rows];
             if (icon <= Icon.Tonic) Materials(icon);
-            else if (icon <= Icon.Driller) Housing(icon);
+            else if (icon <= Icon.Railing) Housing(icon);
             else if (icon <= Icon.Sparrow) Equipment(icon);
             else if (icon >= Icon.Home && icon <= Icon.Vault) Destinations(icon);
+            else if (view) Landscape(icon);
             else DrawMark(icon);
-            image = new Texture2D(n, n, TextureFormat.RGBA32, true)
+            image = new Texture2D(n, rows, TextureFormat.RGBA32, true)
             {
                 name = "Icon " + icon, filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp
             };
@@ -49,15 +52,15 @@ namespace ReGame
         {
             int a = Mathf.Clamp(Mathf.CeilToInt(left * scale - 0.5f), 0, n);
             int b = Mathf.Clamp(Mathf.CeilToInt(right * scale - 0.5f), 0, n);
-            int start = (n - 1 - row) * n;
+            int start = (rows - 1 - row) * n;
             for (int i = a; i < b; i++) pixels[start + i] = c;
         }
 
-        // Scanline fill, including concave silhouettes. Art coordinates use a 64 unit square, top left origin.
+        // Scanline fill, including concave silhouettes. Art coordinates use 64 units of width, top left origin.
         private void Poly(int rgb, params float[] xy)
         {
             Color32 c = C(rgb);
-            for (int y = 0; y < n; y++)
+            for (int y = 0; y < rows; y++)
             {
                 float h = (y + 0.5f) / scale;
                 int count = 0;
@@ -78,7 +81,7 @@ namespace ReGame
         {
             if (ry < 0) ry = rx;
             Color32 c = C(rgb);
-            for (int i = 0; i < n; i++)
+            for (int i = 0; i < rows; i++)
             {
                 float t = ((i + 0.5f) / scale - y) / ry;
                 if (t * t >= 1) continue;
@@ -91,7 +94,7 @@ namespace ReGame
         {
             float inner = Mathf.Max(0, r - width);
             Color32 c = C(rgb);
-            for (int i = 0; i < n; i++)
+            for (int i = 0; i < rows; i++)
             {
                 float t = (i + 0.5f) / scale - y;
                 if (t * t >= r * r) continue;

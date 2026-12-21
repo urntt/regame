@@ -11,11 +11,13 @@ namespace ReGame.Core
         public int Id, X, Z, Face, Rank, Stored;
         public long Since;
         public Piece Kind;
+        public Finish Style;
         public bool Open;
 
-        public Structure(Piece kind, int x, int z, int face = 0)
+        public Structure(Piece kind, int x, int z, int face = 0, Finish style = Finish.Hearth)
         {
             Kind = kind;
+            Style = style;
             X = x;
             Z = z;
             Face = face;
@@ -44,7 +46,7 @@ namespace ReGame.Core
         public static Result Check(IReadOnlyList<Structure> all, Structure candidate)
         {
             Piece kind = candidate.Kind;
-            if ((int)kind < 0 || (int)kind >= Pieces.Count || candidate.Face < 0 || candidate.Face > 3)
+            if ((uint)kind >= Pieces.Count || (uint)candidate.Style >= Finishes.Count || (uint)candidate.Face > 3)
                 return Result.Invalid;
             if (!InBounds(candidate.X, candidate.Z)) return Result.OffGrid;
             bool stair = kind == Piece.Stairs;
@@ -63,13 +65,14 @@ namespace ReGame.Core
                 if (candidate.SharesEdge(b))
                 {
                     if (Edge(b.Kind) && Edge(kind)) return Result.Occupied;
-                    if ((stair && b.Kind == Piece.Wall) || (b.Kind == Piece.Stairs && kind == Piece.Wall))
+                    if ((stair && b.Kind is Piece.Wall or Piece.Railing) ||
+                        (b.Kind == Piece.Stairs && kind is Piece.Wall or Piece.Railing))
                         return Result.Occupied;
                 }
                 if (!b.At(candidate.X, candidate.Z)) continue;
                 if (kind == Piece.Floor) return Result.Occupied;
                 if (b.Kind == Piece.Floor) floor = true;
-                if (Edge(b.Kind)) hasWall = true;
+                if (SupportsRoof(b.Kind)) hasWall = true;
                 if (Facility(kind) && Facility(b.Kind)) return Result.Occupied;
                 if (kind == Piece.Roof && b.Kind == kind) return Result.Occupied;
             }
@@ -145,7 +148,7 @@ namespace ReGame.Core
             if (now <= 0 || data.NextId >= int.MaxValue - 1) return Result.Invalid;
             Result result = Preview(candidate);
             if (result != Result.Ok) return result;
-            var piece = new Structure(candidate.Kind, candidate.X, candidate.Z, candidate.Face)
+            var piece = new Structure(candidate.Kind, candidate.X, candidate.Z, candidate.Face, candidate.Style)
             {
                 Id = data.NextId++, Since = now
             };
@@ -174,9 +177,9 @@ namespace ReGame.Core
                 if (b.Id == id || !b.At(part.X,part.Z)) continue;
                 if (part.Kind == Piece.Floor) return Result.Supporting;
                 if (b.Kind == Piece.Roof) roof = true;
-                if (Edge(b.Kind)) wall = true;
+                if (SupportsRoof(b.Kind)) wall = true;
             }
-            if (Edge(part.Kind) && roof && !wall) return Result.Supporting;
+            if (SupportsRoof(part.Kind) && roof && !wall) return Result.Supporting;
 
             // Refund the original materials, including upgrades. Never record a refund as a new discovery.
             var refund = new int[Items.Count];
@@ -207,6 +210,19 @@ namespace ReGame.Core
             return Result.Ok;
         }
 
+        public Result Paint(int id, Finish style)
+        {
+            if ((uint)style >= Finishes.Count) return Result.Invalid;
+            int index = data.Buildings.FindIndex(b => b.Id == id);
+            if (index < 0) return Result.Invalid;
+            var s = data.Buildings[index];
+            if (s.Style == style) return Result.Ok;
+            s.Style = style;
+            data.Buildings[index] = s;
+            Revision++;
+            return Result.Ok;
+        }
+
         /// <summary>Consume elapsed production time once. A full machine has no hidden backlog.</summary>
         public int Produce(long now)
         {
@@ -232,18 +248,67 @@ namespace ReGame.Core
             count = 0;
             int index = data.Buildings.FindIndex(b => b.Id == id && Helper(b.Kind));
             if (index < 0) return Result.Invalid;
-            var s = data.Buildings[index];
-            if (s.Stored == 0) return Result.NothingReady;
-            bool full = s.Stored == Capacity(s.Rank);
-            count = Deposit(Product(s.Kind), s.Stored, true);
+            if (data.Buildings[index].Stored == 0) return Result.NothingReady;
+            count = TakeOutput(index,now);
             if (count == 0) return Result.TooFull;
+            Harvest(count);
+            return Result.Ok;
+        }
+
+        private int TakeOutput(int index, long now)
+        {
+            var s = data.Buildings[index];
+            bool full = s.Stored == Capacity(s.Rank);
+            int count = Deposit(Product(s.Kind), s.Stored, true);
+            if (count == 0) return 0;
             if (full) s.Since = Math.Max(s.Since, now);
             s.Stored -= count;
             data.Buildings[index] = s;
+            return count;
+        }
+
+        private void Harvest(int count)
+        {
             data.Harvested = Increase(data.Harvested, count);
             Complete(Goal.Collect);
             Discoveries();
             Revision++;
+        }
+
+        /// <summary>Check the combined total per item before making any changes, including duplicate helper types.</summary>
+        public Result CanCollectAll(int relayId, out int count)
+        {
+            count = 0;
+            if (Lookup(relayId)?.Kind != Piece.Relay) return Result.Invalid;
+            bool any = false;
+            Span<int> totals = stackalloc int[Items.Count];
+            totals.Clear();
+            foreach (var s in data.Buildings)
+            {
+                if (!Helper(s.Kind)) continue;
+                any = true;
+                count += s.Stored;
+                totals[(int)Product(s.Kind)] += s.Stored;
+            }
+            if (!any) return Result.NeedHelper;
+            if (count == 0) return Result.NothingReady;
+            for (int i = 0; i < totals.Length; i++)
+                if (data.Bag[i] + totals[i] > Stack) return Result.TooFull;
+            return Result.Ok;
+        }
+
+        /// <summary>Collect all settled helper output or leave every inventory intact. Does not advance the clock.</summary>
+        public Result CollectAll(int relayId, long now)
+        {
+            var result = CanCollectAll(relayId,out _);
+            if (result != Result.Ok) return result;
+            int count = 0;
+            for (int i = 0; i < data.Buildings.Count; i++)
+            {
+                var s = data.Buildings[i];
+                if (s.Stored > 0 && Helper(s.Kind)) count += TakeOutput(i,now);
+            }
+            Harvest(count);
             return Result.Ok;
         }
 

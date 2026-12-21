@@ -165,6 +165,71 @@ namespace ReGame
 
         private void Housing(Icon item)
         {
+            switch (item)
+            {
+                case Icon.Bed:
+                    Line(Timber,9,13,9,53,7);
+                    Line(Timber,56,29,56,53,7);
+                    Line(Ochre,8,44,57,44,7);
+                    Oval(Yellow,9,12,5);
+                    Oval(Yellow,56,29,4);
+                    Oval(Milk,21,29,10,6);
+                    Poly(Milk,12,32,53,32,53,40,12,40);
+                    Poly(AquaBlue,28,26,48,26,53,30,53,42,28,42);
+                    Line(Cyan,27,28,49,28,5);
+                    Jewel(Yellow,40,36,4,5);
+                    return;
+                case Icon.Lantern:
+                    Line(Ochre,32,9,32,56,6);
+                    Oval(Yellow,32,9,5);
+                    Poly(0xf5ab42,13,22,51,22,47,43,32,49,17,43);
+                    Poly(Rose,6,23,24,10,40,10,58,23);
+                    Line(Yellow,10,24,54,24,4);
+                    Line(Timber,18,25,22,44,3);
+                    Line(Timber,46,25,42,44,3);
+                    Jewel(Milk,32,34,7,10);
+                    Line(Ochre,19,45,45,45,4);
+                    Line(Timber,20,58,44,58,7);
+                    return;
+                case Icon.Gardener:
+                    Oval(Cyan,12,16,10,7);
+                    Oval(Cyan,52,16,10,7);
+                    Oval(Yellow,32,22,17,15);
+                    Line(Dark,23,21,41,21,14);
+                    Oval(Milk,25,21,3);
+                    Oval(Milk,39,21,3);
+                    Poly(Timber,9,42,55,42,48,59,16,59);
+                    Line(Yellow,9,43,55,43,5);
+                    Poly(0x85c44b,8,28,28,34,32,43,16,40);
+                    Poly(0xa8df5d,54,28,38,34,32,43,48,40);
+                    Oval(Rose,28,41,7);
+                    Oval(0xff7959,38,39,6);
+                    Oval(Milk,26,39,2);
+                    Oval(Milk,37,36,2);
+                    return;
+                case Icon.Relay:
+                    Poly(AquaBlue,16,39,48,39,41,52,48,57,16,57,23,52);
+                    Line(Yellow,13,39,51,39,4);
+                    Line(Ochre,14,57,50,57,5);
+                    Jewel(Cyan,32,49,4,6);
+                    Jewel(Yellow,32,20,14,17);
+                    Jewel(Rose,32,20,8,12);
+                    Line(Yellow,12,29,52,11,3);
+                    Oval(Cyan,12,29,4);
+                    Oval(Milk,52,11,4);
+                    return;
+                case Icon.Railing:
+                    Line(Timber,8,43,56,43,5);
+                    Line(Ochre,8,20,56,20,6);
+                    for (int i = 0; i <= 4; i++)
+                    {
+                        int x = 8+i*12;
+                        bool end = i == 0 || i == 4;
+                        Line(end ? Timber : Ochre,x,end ? 13 : 20,x,end ? 54 : 43,end ? 7 : 4);
+                        Jewel(end ? Yellow : Cyan,x,end ? 12 : 32,5,6);
+                    }
+                    return;
+            }
             if (item == Icon.Forester || item == Icon.Driller)
             {
                 int color = item == Icon.Forester ? Cyan : 0xffb75c;
