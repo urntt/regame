@@ -37,6 +37,10 @@ namespace ReGame
                 }
                 mesh.Beam(Floor(enemy.End+side),Floor(enemy.End-side),.18f,.05f,red);
             }
+            else if (enemy.Move is Pattern.Corona or Pattern.Sunburst)
+            {
+                Solar(mesh,enemy,attack,t,red,soft);
+            }
             else if (enemy.MarkCount > 0)
             {
                 for (int i = 0; i < enemy.MarkCount; i++)
@@ -90,6 +94,48 @@ namespace ReGame
                             mesh.Beam(Floor(p),Floor(p+path*.48f),.078f,.044f,red);
                         }
                     }
+                }
+            }
+        }
+
+        // Both solar attacks are cast on the flat temple floor. Each arc uses the frozen combat angles.
+        private static void Solar(MeshDraft mesh, Enemy enemy, Telegraph attack, float t, Color32 red, Color32 soft)
+        {
+            var origin = enemy.Position+Y(.118f);
+            bool ring = enemy.Move == Pattern.Corona;
+            float near = attack.Inner, far = attack.Radius;
+            float sweep = ring ? Mathf.Lerp(far,near,t) : Mathf.Lerp(near,far,t);
+            int steps = ring ? 116 : 14;
+            for (int sector = 0; sector < attack.Sectors; sector++)
+            {
+                float axis = sector*360f/attack.Sectors;
+                Vector3 At(int i) => Turn(axis+attack.HalfAngle*(2f*i/steps-1))*enemy.Direction;
+                Vector3 a = At(0);
+                if (!ring)
+                {
+                    mesh.Beam(origin,origin+a*far,.135f,.06f,red);
+                    mesh.Beam(origin,origin+At(steps)*far,.135f,.06f,red);
+                }
+                for (int i = 1; i <= steps; i++)
+                {
+                    Vector3 b = At(i);
+                    void Band(float r, float width, Color32 color, float height)
+                    {
+                        var c = origin+Y(height);
+                        mesh.Quad(c+a*r,c+b*r,c+b*(r+width),c+a*(r+width),color);
+                    }
+                    if (ring)
+                    {
+                        Band(near,far-near,soft,0);
+                        Band(near,.163f,red,.022f);
+                        if (i%4 == 0)
+                            mesh.Tri(origin+a*(near+1.24f),origin+b*(near+1.24f),
+                                origin+(a+b)*(.5f*near+.14f),Cream);
+                    }
+                    else mesh.Tri(origin,origin+a*far,origin+b*far,soft);
+                    Band(far-.16f,.16f,red,.018f);
+                    Band(Mathf.Clamp(sweep,near,far-.127f),.127f,Cream,.029f);
+                    a = b;
                 }
             }
         }

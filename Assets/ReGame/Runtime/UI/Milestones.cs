@@ -96,6 +96,7 @@ namespace ReGame
             Goal.Trade => T("与晚霞港的商人交易","Trade with the port merchant"),
             _ when !game.Has(Relic.Sparrow) => T($"收集神殿饰品   {game.Defeated(Beast.Warden)} / 3",
                 $"Vault relics   {game.Defeated(Beast.Warden)} / 3"),
+            _ when !game.Has(Relic.Eclipse) => T("通过星蚀试炼，赢取蚀日指环","Clear Eclipse to earn the ring"),
             _ when game.Owned(Gear.Blade) < Rules.MaxTier || game.Owned(Gear.Coat) < Rules.MaxTier =>
                 T("锻造破晓之锋和破晓圣铠","Forge Dawnbreaker and Dawnplate"),
             _ => T($"神殿通关 {game.Defeated(Beast.Warden)} 次   ·   自由探索",
@@ -120,6 +121,7 @@ namespace ReGame
                 Goal.Collect => T("靠近助手按 E 查看产量","E   Inspect a helper"),
                 Goal.Trade => T("与摊位前的商人按 E 交谈","E   Visit the market stall"),
                 Goal.Beyond when !game.Has(Relic.Sparrow) => T("重返神殿可获得下一枚饰品","Replay the vault for your next relic"),
+                Goal.Beyond when !game.Has(Relic.Eclipse) => T("M   神殿    ·    选择星蚀试炼","M   Vault    ·    Select Eclipse"),
                 Goal.Beyond => T("在工作台按 T 追踪制作材料","T   Track a recipe at a workbench"),
                 _ => T("J   查看旅程","J   View your journey")
             };

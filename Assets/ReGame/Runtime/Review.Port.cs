@@ -84,7 +84,7 @@ namespace ReGame
 
             // Separate fixture for the irreversible sale warning, after the fresh-slot checks.
             game.Loot(Beast.Guard,out _,out _,out _);
-            game.Loot(Beast.Warden,out _,out _,out _);
+            game.Loot(Beast.Warden,out _,out _,out _,new VaultFinish(false,4800));
             yield return Sail(Region.Harbor);
             Approach(level.MerchantTarget,2.74f,-27);
             Step(new PlayerInput { Action = true },1f/60);

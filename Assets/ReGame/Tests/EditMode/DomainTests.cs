@@ -31,5 +31,9 @@ namespace ReGame.Tests
         [Test]
         public void UnitySaveCodecMigratesAndPreservesV2() =>
             RuleCases.MigrateCompanion(profile => JsonUtility.ToJson(profile), JsonUtility.FromJson<Profile>);
+
+        [Test]
+        public void UnitySaveCodecMigratesAndPreservesV3() =>
+            RuleCases.MigrateUntimedWins(profile => JsonUtility.ToJson(profile), JsonUtility.FromJson<Profile>);
     }
 }

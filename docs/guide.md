@@ -78,6 +78,12 @@
 
 倒下或坠落会保留物品、金币和成长。离开副本会重置本轮战斗。前三次通关各有一件不同的饰品，打开背包可切换。星核可以带回家锻造破晓装备。
 
+### 星蚀试炼
+
+打通普通神殿后，回岛按 M，选「星坠神殿」→「星蚀试炼」。推荐先锻造鸣风刃和风痕铠，带几瓶药剂。在第二波先清掉两侧的晶灯灵，留出空间应对守卫的冲锋。对付蚀日守望者时，看到「裂光」就横移至两束光之间。看到「日冕」就靠近它，内圈是安全区。
+
+踏进祭坛才开始计时，打开菜单暂停。两种难度的最快纪录分开保存。星蚀每次通关给两枚星核，首次额外获得蚀日指环。按 Tab、2，点击指环佩戴。反击命中回复 16 点生命，一剑打中多个敌人只回复一次。选择「再次挑战」会保留本局难度。
+
 ### 生产与保存
 
 建造模式中 7 是共享储物箱，8 与 9 是伐木、采矿助手。采集杉木解锁伐木助手，开采赤铁矿解锁采矿助手。开航图选鸣晶林地，在入口附近寻找橙色矿脉。回岛后部署助手，靠近按 E 领取产物或升级。助手离线工作，库存满时暂停。工作台可制作装备和药剂。
@@ -86,7 +92,7 @@
 
 「归档」把整个槽移到旁边的 `Island-N-archive-…` 文件夹。恢复时先关游戏，备份整个 Islands 文件夹。确认 `Island-N` 不存在后，把对应归档复制为 `Island-N`，保留原件。遇到版本过新或损坏提示时先备份，不要清空目录。
 
-第一次用新程序写入第 1 或第 2 版存档时，旧档会另存成 `island.json.v1-…` 或 `island.json.v2-…`。旧程序无法读取新版进度。需要回退时，请在备份的独立副本中恢复升级前的存档。
+第一次用新程序写入第 1 至第 3 版存档时，会另存一份带原版本号的旧档，例如 `island.json.v3-…`。旧档已有的神殿胜场计入普通难度，新的挑战会开始记录用时。旧程序无法读取新版进度。需要回退时，请在备份的独立副本中恢复升级前的存档。
 
 ## English
 
@@ -166,6 +172,12 @@ Collect iron and amber, then forge an iron blade and mail at home. Defeat Stonew
 
 Defeat and falls preserve items, coins and progression. Leaving the vault resets the encounter. Each of the first three clears grants a different relic. Swap them in your inventory and bring star hearts back home to forge dawn gear.
 
+### Eclipse trial
+
+After clearing the normal vault, return home and press M. Select **Starfall Vault** and then **Eclipse**. Bring Windcutter, the Gale mantle and a few tonics. Try taking out the two Glimmers in the second wave so you can focus on dodging Stonewatch. When the Eclipse Warden casts Sunburst, sidestep into a gap between the beams. For Corona, move close to the Warden. The center is safe.
+
+The timer starts at the altar and pauses in menus. Each mode has its own best time. Eclipse grants two star hearts per clear, plus an Eclipse ring on your first victory. Press Tab, then 2, and click the ring to equip it. A successful riposte restores 16 HP once per swing, even if it hits several targets. **Challenge again** keeps the same difficulty.
+
 ### Production and saves
 
 In build mode, 7 selects a shared storage chest. Collect timber and iron to unlock the forester and driller on 8 and 9. Open the chart and fly to the Chiming Wilds. Look for orange veins near the entrance. Place a helper at home and use E to collect or upgrade. Helpers work offline until full. A workbench lets you craft equipment and tonics.
@@ -174,4 +186,4 @@ Use Esc → **Save and return to title** to end a session. You return to Windres
 
 **Archive** moves the entire slot to a sibling folder named `Island-N-archive-…`. To restore it, close the game and back up the Islands directory. Once `Island-N` is free, copy the archive to that name and retain the original. If the game reports damage or an unfamiliar version, back up the files before making changes.
 
-The first save after loading a version 1 or 2 island keeps the old file as `island.json.v1-…` or `island.json.v2-…`. Older builds cannot read new progress. To roll back, restore the pre-upgrade file in a separate copy of your backup.
+The first save after loading a version 1, 2 or 3 island keeps the old file with its version number, for example `island.json.v3-…`. Earlier vault wins count as untimed normal clears. Older builds cannot read new progress. To roll back, restore the pre-upgrade file in a separate copy of your backup.

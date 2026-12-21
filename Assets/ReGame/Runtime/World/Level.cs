@@ -11,6 +11,7 @@ namespace ReGame
         public readonly Vector3 Gate;
         public readonly Vector3 Entry;
         public Region Zone => Land.Zone;
+        public readonly bool Eclipse;
         public Transform Root => Land.Root;
         private readonly Palette paint;
         private Transform sails;
@@ -25,8 +26,9 @@ namespace ReGame
         }
         private readonly List<Transform> leaves = new List<Transform>();
 
-        public Level(Transform parent, Region zone, Palette palette)
+        public Level(Transform parent, Region zone, Palette palette, bool eclipse = false)
         {
+            Eclipse = zone == Region.Vault && eclipse;
             paint = palette;
             Land = new Island(zone, Node(parent, zone.ToString()), paint);
             Land.Terrain();

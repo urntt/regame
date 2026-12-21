@@ -24,6 +24,7 @@ foreach (var test in RuleCases.All) Run(test.Method.Name,test);
 Run(nameof(RuleCases.Storage),() => RuleCases.Storage(Encode,Decode));
 Run(nameof(RuleCases.Migration),() => RuleCases.Migration(Encode,Decode));
 Run(nameof(RuleCases.MigrateCompanion),() => RuleCases.MigrateCompanion(Encode,Decode));
+Run(nameof(RuleCases.MigrateUntimedWins),() => RuleCases.MigrateUntimedWins(Encode,Decode));
 
 Console.WriteLine($"{passed+failed} checks, {failed} failures");
 return failed == 0 ? 0 : 1;

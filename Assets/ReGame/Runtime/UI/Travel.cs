@@ -8,9 +8,13 @@ namespace ReGame
     public sealed partial class GameApp
     {
         private Region destination;
+        private bool chartEclipse;
+
+        private static string VaultTime(int time) => time <= 0 ? "—" : $"{time/6000:00}:{time/100%60:00}.{time%100:00}";
 
         private void OpenMap()
         {
+            chartEclipse = false;
             destination = guidingSong ? SongRegion : ActivePlan is SupplyPlan plan ? SupplyRegion(plan) : Suggested(game.CurrentGoal);
             if (destination == level.Zone) destination = level.Zone == Region.Home ? Region.Harbor : Region.Home;
             Go(Page.Map);
@@ -21,7 +25,7 @@ namespace ReGame
         private void Fly()
         {
             if (!CanTravel(destination)) return;
-            Travel(destination);
+            Travel(destination,destination == Region.Vault && chartEclipse);
             Go(Page.Play);
         }
 
@@ -98,14 +102,28 @@ namespace ReGame
             ui.Left(col,y+126,316,36,T("目的地","Destination"),16,Sea);
             ui.Left(col,y+167,317,50,NameOf(destination),30,Ivory,true);
             ui.Fill(col,y+239,339,1,Divider);
-            ui.Para(col,y+264,330,158,Description(destination),19,Pearl);
-            if (here) ui.Left(col,y+425,337,46,T("你已在这里","You are here"),17,Pale);
+            bool difficulty = destination == Region.Vault && game.EclipseOpen && !here;
+            if (!difficulty) ui.Para(col,y+264,330,158,Description(destination),19,Pearl);
+            if (difficulty) VaultOptions(col,y);
+            else if (here) ui.Left(col,y+425,337,46,T("你已在这里","You are here"),17,Pale);
             else if (!canGo) ui.Para(col,y+413,334,70,T("先在鸣晶林地击败遗迹守卫。","Defeat Stonewatch in the Wilds to open this route."),17,Sunset);
             else ui.Left(col,y+425,337,46,game.Visited(destination) ? T("曾经到访","Visited") : T("尚未探索","Unexplored"),17,Sea);
             ui.Button(col,y+491,338,53,canGo ? T("启航","Set sail") : here ? T("已抵达","Current island") :
                 T("尚未开启","Locked"),ActionId.Travel,true,Icon.None,canGo);
             ui.Mid(col,y+557,338,38,T("出发前自动保存岛屿进度","Your island saves when you travel."),15,Muted);
             CloseButton(x+w-69,y+26);
+        }
+
+        private void VaultOptions(float col, float y)
+        {
+            ui.Button(col,y+258,160,45,T("普通","Normal"),new ActionKey(ActionId.Difficulty,0),!chartEclipse);
+            ui.Button(col+170,y+258,168,45,T("星蚀试炼","Eclipse"),new ActionKey(ActionId.Difficulty,1),chartEclipse,Icon.Eclipse);
+            string info = chartEclipse
+                ? T("精英守卫，日冕与裂光。每次胜利获得两枚星核，首次获蚀日指环。建议携带鸣风刃与风痕铠。","Face Stonewatch and solar attacks. Two hearts per clear, plus a ring on your first. Bring Windcutter and the Gale mantle.")
+                : T("打退两波守卫，再挑战星冕守望者。每次获得一枚星核，前三次通关还可获得饰品。","Clear two waves and defeat the Warden for a star heart. Earn a relic on each of your first three clears.");
+            ui.Para(col,y+320,338,103,info,17,Pearl);
+            ui.Left(col,y+429,143,40,T("通关   ","Clears   ")+game.Clears(chartEclipse),17,Sea,true);
+            ui.Right(col+138,y+429,199,40,T("最快   ","Best   ")+VaultTime(game.BestTime(chartEclipse)),17,Honey,true);
         }
 
         private void Manual()

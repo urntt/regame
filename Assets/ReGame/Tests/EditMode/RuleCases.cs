@@ -17,7 +17,8 @@ namespace ReGame.Tests
             RecoveryAndDeath, Patterns, FirstHomeSupplies, ForgeSupplies, ProductionSupplies,
             ChimesOutOfOrder, CompanionPersistence, InvalidWindChimes,
             Terrace, Repaint, Garden, BulkCollection, RelayCapacity, FurnishingCosts,
-            DodgeDuringVolley, RiposteConsumption, RiposteExpiry
+            DodgeDuringVolley, RiposteConsumption, RiposteExpiry,
+            EclipsePatterns, EclipseAccess, VaultRecords, VaultCapacity, InvalidTimes, RingHealing
         };
 
         private static void Assert(bool condition, string message = "Unexpected state")
@@ -209,7 +210,7 @@ namespace ReGame.Tests
             Eq(Result.Locked, a.Wear(Relic.Turtle));
             Eq(Result.Ok, a.Loot(Beast.Guard, out _, out _, out _));
             Assert(a.VaultOpen);
-            for (int i = 0; i < 4; i++) Eq(Result.Ok, a.Loot(Beast.Warden, out _, out _, out _));
+            for (int i = 0; i < 4; i++) Eq(Result.Ok, a.Loot(Beast.Warden, out _, out _, out _,new VaultFinish(false,4500)));
             Eq(Relic.Falcon, a.Equipped);
             int hp = a.MaxHealth;
             Eq(Result.Ok, a.Wear(Relic.Turtle));
@@ -518,13 +519,151 @@ namespace ReGame.Tests
                 Assert(s.Health > 0 && s.Speed > 0 && s.Reach > s.Radius && s.Alert > s.Reach);
                 for (int i = 0; i < 24; i++)
                 {
-                    Pattern p = Combat.Next(beast,i,i >= 12);
+                    Pattern p = Combat.Next(beast,i,i%12 >= 6,i >= 12);
                     used.Add(p);
                     var warning = Combat.Attack(p);
                     Assert(warning.Delay > .5f && warning.Rest > 0 && warning.Radius > 0 && warning.Power > 0);
                 }
             }
             Eq(Enum.GetValues(typeof(Pattern)).Length,used.Count);
+        }
+
+        private static void EclipsePatterns()
+        {
+            for (int i = 0; i < 24; i++)
+            {
+                var type = Combat.Next(Beast.Warden,i,i >= 12);
+                Assert(type != Pattern.Corona && type != Pattern.Sunburst);
+            }
+            var ring = Combat.Attack(Pattern.Corona);
+            Assert(!ring.Covers(ring.Inner-.01f,0) && ring.Covers(ring.Inner,0));
+            Assert(ring.Covers(ring.Radius,-137) && !ring.Covers(ring.Radius+.01f,137));
+            var rays = Combat.Attack(Pattern.Sunburst);
+            for (int i = -rays.Sectors; i < rays.Sectors; i++)
+            {
+                float center = i*360f/rays.Sectors;
+                Assert(rays.Covers(4,center) && rays.Covers(4,center+rays.HalfAngle));
+                Assert(!rays.Covers(4,center-rays.HalfAngle-.01f) && !rays.Covers(4,center+rays.HalfAngle+.01f));
+                Assert(!rays.Covers(rays.Radius+.01f,center));
+            }
+        }
+
+        private static Result Victory(Adventure a, bool eclipse, int time) =>
+            a.Loot(Beast.Warden,out _,out _,out _,new VaultFinish(eclipse,time));
+
+        private static Adventure FirstWin()
+        {
+            var a = new Adventure(Start);
+            Eq(Result.Ok,a.Loot(Beast.Guard,out _,out _,out _));
+            Eq(Result.Ok,Victory(a,false,6088));
+            return a;
+        }
+
+        private static void EclipseAccess()
+        {
+            var a = new Adventure(Start);
+            Eq(Result.Locked,Victory(a,false,3000));
+            Eq(Result.Locked,Victory(a,true,3000));
+            Eq(Result.Ok,a.Loot(Beast.Guard,out _,out _,out _));
+            int before = a.Revision;
+            Eq(Result.Invalid,a.Loot(Beast.Warden,out _,out _,out _));
+            Eq(Result.Invalid,a.Loot(Beast.Guard,out _,out _,out _,new VaultFinish(true,500)));
+            Eq(Result.Invalid,a.Loot((Beast)(-1),out _,out _,out _));
+            Eq(Result.Locked,Victory(a,true,4522));
+            Eq(Result.Locked,a.Wear(Relic.Eclipse));
+            Eq(before,a.Revision);
+            Assert(!a.EclipseOpen && !a.Has(Relic.Eclipse) && !a.Has((Relic)32));
+        }
+
+        private static void VaultRecords()
+        {
+            var a = FirstWin();
+            Assert(a.EclipseOpen && !a.Has(Relic.Eclipse));
+            int before = a.Revision;
+            Eq(Result.Ok,Victory(a,true,8819));
+            Eq(before+1,a.Revision);
+            Eq(3,a.Bag(Item.Heart));
+            Eq(3,a.Collected(Item.Heart));
+            Assert(a.Has(Relic.Eclipse) && a.Has(Relic.Turtle));
+            Eq(Relic.Falcon,a.Equipped);
+            Eq(Result.Ok,Victory(a,true,9140));
+            Eq(8819,a.BestTime(true));
+            Eq(Result.Ok,Victory(a,false,5049));
+            Eq(Result.Ok,Victory(a,true,7000));
+            Eq(Result.Ok,a.Wear(Relic.Eclipse));
+            var b = new Adventure(a.Snapshot(Start+192));
+            Eq(7000,b.BestTime(true));
+            Eq(5049,b.BestTime(false));
+            Eq(2,b.Clears(false));
+            Eq(3,b.Clears(true));
+            Eq(8,b.Bag(Item.Heart));
+            Eq(Relic.Eclipse,b.Equipped);
+            Assert(b.Has(Relic.Sparrow));
+        }
+
+        private static void VaultCapacity()
+        {
+            var p = FirstWin().Snapshot(Start+15);
+            p.Bag[(int)Item.Heart] = Stack-1;
+            var a = new Adventure(p);
+            Eq(Result.TooFull,Victory(a,true,7400));
+            Eq(0,a.Revision);
+            Eq(1,a.Defeated(Beast.Warden));
+            Eq(0,a.BestTime(true));
+            Assert(!a.Has(Relic.Eclipse) && !a.Has(Relic.Turtle));
+            Eq(Result.Ok,Victory(a,false,4456));
+            Eq(Stack,a.Bag(Item.Heart));
+            Eq(Result.TooFull,Victory(a,false,2100));
+            Eq(4456,a.BestTime(false));
+        }
+
+        private static void InvalidTimes()
+        {
+            Eq(0,VaultFinish.Measure(double.NaN));
+            Eq(0,VaultFinish.Measure(double.PositiveInfinity));
+            Eq(0,VaultFinish.Measure(-1));
+            Eq(1,VaultFinish.Measure(.001));
+            Eq(6013,VaultFinish.Measure(60.129));
+            Eq(int.MaxValue,VaultFinish.Measure(double.MaxValue));
+            var a = FirstWin();
+            Eq(Result.Invalid,Victory(a,true,0));
+            Eq(Result.Invalid,Victory(a,true,-1));
+            var p = a.Snapshot(Start+5);
+            p.Equipped = Relic.Eclipse;
+            Assert(!p.IsValid());
+            p.Equipped = Relic.None;
+            p.BestEclipse = 3000;
+            Assert(!p.IsValid());
+            p.Eclipses = 1;
+            Assert(!p.IsValid());
+            p.Defeated[(int)Beast.Warden] = 2;
+            Assert(p.IsValid());
+            p.BestVault = -2;
+            Assert(!p.IsValid());
+        }
+
+        private static void RingHealing()
+        {
+            var a = FirstWin();
+            Victory(a,true,7000);
+            Eq(Result.Ok,a.Wear(Relic.Eclipse));
+            var life = new Life(a);
+            life.Hit(27,false);
+            int low = life.Health;
+            life.Hit(25,true);
+            life.Hit(26,true);
+            Eq(Result.Ok,life.Swing(false,42,out _));
+            Eq(low,life.Health);
+            life.Tick(.4f,false);
+            Eq(Result.Ok,life.Swing(false,42,out _,true));
+            Eq(low+Combat.EclipseHeal,life.Health);
+            life.Tick(.4f,false);
+            Eq(Result.Ok,life.Swing(false,42,out _,true));
+            Eq(low+Combat.EclipseHeal,life.Health);
+            life.Tick(.6f,false);
+            life.Hit(25,true);
+            Eq(Result.Ok,life.Swing(false,42,out _,true));
+            Eq(a.MaxHealth,life.Health);
         }
 
         private static void Journey()
@@ -544,7 +683,7 @@ namespace ReGame.Tests
             Eq(Result.Ok, a.Craft(Recipe.IronBlade));
             a.Loot(Beast.Guard, out _, out _, out _);
             a.Visit(Region.Vault);
-            a.Loot(Beast.Warden, out _, out _, out _);
+            a.Loot(Beast.Warden, out _, out _, out _,new VaultFinish(false,4500));
             a.Produce(Start + Interval(1));
             a.Collect(s.Id, Start + Interval(1), out _);
             a.Trade(Item.Iron, 1, false);
@@ -830,6 +969,41 @@ namespace ReGame.Tests
                 old.Buildings[0] = dock;
                 File.WriteAllText(file,encode(old));
                 Eq(LoadState.Damaged,store.Load(out _));
+            }
+            finally
+            {
+                if (Directory.Exists(root)) Directory.Delete(root,true);
+            }
+        }
+
+        public static void MigrateUntimedWins(Func<Profile,string> encode, Func<string,Profile> decode)
+        {
+            string root = Path.Combine(Path.GetTempPath(),"Windrest-untimed-"+Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(root);
+                var p = FirstWin().Snapshot(Start+3);
+                p.Schema = 3;
+                string before = encode(p);
+                string file = Path.Combine(root,"island.json");
+                File.WriteAllText(file,before);
+                var store = new IslandStore(root,encode,decode);
+                Eq(LoadState.Ready,store.Load(out var migrated));
+                var a = new Adventure(migrated);
+                Eq(0,a.BestTime(false));
+                Eq(1,a.Clears(false));
+                Eq(0,a.Clears(true));
+                Assert(a.EclipseOpen && !a.Has(Relic.Eclipse));
+                Eq(Result.Ok,Victory(a,true,9109));
+                Eq(Result.Ok,a.Wear(Relic.Eclipse));
+                store.Save(a.Snapshot(Start+15));
+                Eq(LoadState.Ready,store.Load(out var saved));
+                Eq(9109,saved.BestEclipse);
+                Eq(Relic.Eclipse,saved.Equipped);
+                Eq(0,saved.BestVault);
+                string[] copies = Directory.GetFiles(root,"*.v3-*");
+                Eq(1,copies.Length);
+                Eq(before,File.ReadAllText(copies[0]));
             }
             finally
             {

@@ -15,11 +15,12 @@ namespace ReGame
         private System.Random rolls = new System.Random();
         private Encounter encounter;
         private int wave;
-        private bool fell;
+        private bool fell, personalBest;
 
         private void Engage()
         {
             wave = 0;
+            personalBest = false;
             life?.ClearRiposte();
             whiteFlash = redFlash = hitStop = burstBuffer = 0;
             encounter = level.Zone is Region.Wilds or Region.Vault ? new Encounter(level,fx,Hurt,sounds.Threat) : null;
@@ -28,6 +29,7 @@ namespace ReGame
         private void Swing(bool burst)
         {
             bool inReach = !burst && encounter?.InReach(hero) == true;
+            int before = hp;
             Result state = life.Swing(burst,rolls.Next(100),out Strike attack,inReach);
             if (state != Result.Ok)
             {
@@ -52,6 +54,7 @@ namespace ReGame
                 fx.Slash(origin,hero.Facing,color,attack.Stage,2.16f+attack.Stage*.23f);
                 if (attack.Riposte)
                 {
+                    if (hp > before) Notice(Icon.Life,"+"+(hp-before)+" HP",PaleGreen);
                     sounds.Sound(Cue.Burst,.56f,0,1.24f);
                     fx.Slash(origin+Y(.16f),hero.Facing,Aqua,attack.Stage == 2 ? 1 : 2,2.94f);
                 }
@@ -65,7 +68,9 @@ namespace ReGame
                 if (amount >= e.Health)
                 {
                     int wins = game.Defeated(Beast.Warden);
-                    Result reward = game.Loot(e.Kind,out Item item,out int count,out int coins);
+                    VaultFinish finish = e.Kind == Beast.Warden ? encounter.Finish : default;
+                    int previous = game.BestTime(finish.Eclipse);
+                    Result reward = game.Loot(e.Kind,out Item item,out int count,out int coins,finish);
                     if (reward != Result.Ok)
                     {
                         // No loot may be lost to a full stack. Allow the player to leave and free space.
@@ -86,7 +91,9 @@ namespace ReGame
                         fx.Scatter(e.Center,e.Essence,32,1.67f);
                         fx.Pulse(e.Position+Y(.13f),Gold,e.Spec.Radius+1.76f);
                         RefreshStats();
-                        if (e.Kind == Beast.Guard)
+                        if (e.Kind == Beast.Warden)
+                            personalBest = previous == 0 || finish.Time < previous;
+                        if (e.Kind == Beast.Guard && !encounter.Vault && game.Defeated(Beast.Guard) == 1)
                             Notify(T("星坠神殿已开启   ·   按 M 启航","Starfall Vault unlocked   ·   M to travel"),Honey,5);
                         if (e.Kind is Beast.Guard or Beast.Warden) profiles.Flush(Now);
                     }
@@ -155,7 +162,7 @@ namespace ReGame
         private void Respawn(bool retry)
         {
             life.Restore();
-            Travel(retry ? Region.Vault : Region.Home);
+            Travel(retry ? Region.Vault : Region.Home,retry && level.Eclipse);
             Go(Page.Play);
         }
     }

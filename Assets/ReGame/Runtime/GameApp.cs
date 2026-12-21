@@ -66,8 +66,9 @@ namespace ReGame
             Application.wantsToQuit += CanQuit;
         }
 
-        private void Travel(Region zone)
+        private void Travel(Region zone, bool eclipse = false)
         {
+            if (eclipse && (zone != Region.Vault || game?.EclipseOpen != true)) return;
             site = null;
             chime = null;
             atGate = atMerchant = atPier = atNavigator = false;
@@ -80,8 +81,8 @@ namespace ReGame
                 level.Root.gameObject.SetActive(false);
                 Destroy(level.Root.gameObject);
             }
-            sky.Set(zone);
-            level = new Level(transform, zone, paint);
+            sky.Set(zone,eclipse);
+            level = new Level(transform,zone,paint,eclipse);
             if (game != null)
             {
                 level.RestoreHarvest(regrowth,worldClock);
@@ -232,6 +233,7 @@ namespace ReGame
                 case ActionId.Respawn: Respawn(false); break;
                 case ActionId.Retry: Respawn(true); break;
                 case ActionId.Destination: destination = (Region)action.Value; break;
+                case ActionId.Difficulty: chartEclipse = action.Value == 1 && game.EclipseOpen; break;
                 case ActionId.Travel: Fly(); break;
                 case ActionId.Journal: OpenJournal(action.Value); break;
                 case ActionId.Tab: journalTab = action.Value; break;

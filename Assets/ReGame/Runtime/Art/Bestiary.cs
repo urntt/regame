@@ -11,14 +11,14 @@ namespace ReGame
             Night = C(0x28203e), Amethyst = C(0x7f57be), Lilac = C(0xdb9fff),
             Rune = C(0x50fbea), Basalt = C(0x495369), Obsidian = C(0x31364f);
 
-        public static void Body(MeshDraft m, Beast kind)
+        public static void Body(MeshDraft m, Beast kind, bool eclipse)
         {
             switch (kind)
             {
                 case Beast.Moss: Mossling(m); break;
                 case Beast.Wisp: Glimmer(m); break;
                 case Beast.Guard: Stonewatch(m); break;
-                case Beast.Warden: Warden(m); break;
+                case Beast.Warden: Warden(m,eclipse); break;
             }
         }
 
@@ -103,22 +103,26 @@ namespace ReGame
             m.Glow = 0;
         }
 
-        private static void Warden(MeshDraft m)
+        private static readonly Color32 Garnet = C(0xad2347), Fire = C(0xff7531);
+
+        private static void Warden(MeshDraft m, bool eclipse)
         {
+            Color32 jewels = eclipse ? Fire : Lilac;
             // Robe assembled from individually trimmed folds, with a split mantle and an open crown.
             m.Cone(Y(.476f),Y(2.037f),1.114f,.497f,Night,12);
             for (int i = 0; i < 12; i++)
             {
                 Color32 cloth = i%2 == 0 ? C(0x514095) : C(0x393476);
+                if (eclipse) cloth = i%2 == 0 ? Garnet : C(0x530e35);
                 m.Push(Vector3.zero,Turn(i*30));
                 var low = .308f+.184f*Mathf.Cos(i*3.1416f);
                 m.Tri(V(-.295f,.57f,1.103f),V(0,low,1.196f),V(.295f,.57f,1.103f),Gold);
                 m.Quad(V(-.298f,.566f,1.107f),V(.298f,.566f,1.107f),V(.16f,1.95f,.584f),V(-.16f,1.95f,.584f),cloth);
                 m.Beam(V(.29f,.559f,1.114f),V(.159f,1.94f,.589f),.037f,.038f,Brass);
-                m.Block(V(0,.735f,1.056f),V(.177f,.177f,.064f),i%2 == 0 ? Lilac : Gold,Rot(-21,0,45));
+                m.Block(V(0,.735f,1.056f),V(.177f,.177f,.064f),i%2 == 0 ? jewels : Gold,Rot(-21,0,45));
                 m.Pop();
             }
-            m.Cone(Y(1.72f),Y(2.831f),.563f,.93f,Amethyst,9);
+            m.Cone(Y(1.72f),Y(2.831f),.563f,.93f,eclipse ? Garnet : Amethyst,9);
             m.Pipe(Y(1.703f),Y(1.866f),.673f,Brass,9);
             m.Cone(Y(2.331f),Y(2.922f),.837f,1.04f,Obsidian,8);
             m.Gem(Y(3.156f),V(.665f,.848f,.681f),Night,8,5);
@@ -131,7 +135,7 @@ namespace ReGame
                 m.Cone(V(j*.929f,2.683f,0),V(j*1.73f,3.414f,-.383f),.346f,.024f,Gold,6);
                 m.Gem(V(j*.929f,2.617f,0),V(.514f,.437f,.556f),Metal,7,4);
                 m.Glow = 2.46f;
-                m.Block(V(j*.227f,3.204f,.773f),V(.236f,.076f,.096f),Aqua,Rot(0,0,j*16));
+                m.Block(V(j*.227f,3.204f,.773f),V(.236f,.076f,.096f),eclipse ? Fire : Aqua,Rot(0,0,j*16));
                 m.Glow = 0;
                 m.Beam(V(j*.523f,3.486f,.542f),V(j*.38f,2.776f,.655f),.178f,.169f,Brass);
             }
@@ -142,18 +146,18 @@ namespace ReGame
                 float h = i == 0 ? .839f : .495f + Mathf.Cos(i*2.81f)*.213f;
                 m.Cone(V(0,3.687f,.672f),V(0,3.75f+h,.833f),.183f,0,Gold,5);
                 m.Glow = .98f;
-                m.Gem(V(0,3.686f,.796f),V(.104f,.182f,.088f),Lilac,5,2);
+                m.Gem(V(0,3.686f,.796f),V(.104f,.182f,.088f),jewels,5,2);
                 m.Glow = 0;
                 m.Pop();
             }
             m.Block(V(0,2.35f,.965f),V(.836f,.836f,.206f),Gold,Rot(0,0,45));
             m.Block(V(0,2.35f,1.09f),V(.65f,.65f,.134f),Night,Rot(0,0,45));
             m.Glow = 1.9f;
-            m.Gem(V(0,2.35f,1.21f),V(.378f,.528f,.213f),Lilac,5,2);
+            m.Gem(V(0,2.35f,1.21f),V(.378f,.528f,.213f),jewels,5,2);
             m.Glow = 0;
         }
 
-        public static void Arm(MeshDraft m, Beast kind, int side)
+        public static void Arm(MeshDraft m, Beast kind, int side, bool eclipse)
         {
             if (kind == Beast.Moss)
             {
@@ -191,7 +195,7 @@ namespace ReGame
             else
             {
                 m.Pipe(Vector3.zero,V(.198f*side,-.584f,.143f),.153f,Brass);
-                m.Cone(V(.171f*side,-.438f,.068f),V(.234f*side,-.986f,.596f),.317f,.428f,Amethyst,7);
+                m.Cone(V(.171f*side,-.438f,.068f),V(.234f*side,-.986f,.596f),.317f,.428f,eclipse ? Garnet : Amethyst,7);
                 m.Pipe(V(.226f*side,-.915f,.534f),V(.234f*side,-.995f,.612f),.434f,Gold,7);
                 m.Gem(V(.234f*side,-1.066f,.74f),V(.293f,.283f,.267f),Steel);
                 if (side == 1)
@@ -200,7 +204,7 @@ namespace ReGame
                     m.Pipe(h-Y(1.445f),h+Y(2.07f),.079f,Brass);
                     m.Glow = .65f;
                     m.Ring(h+Y(2.528f),Vector3.back,.611f,.092f,Gold,9);
-                    m.Gem(h+Y(2.528f),V(.29f,.441f,.278f),Aqua,5,2);
+                    m.Gem(h+Y(2.528f),V(.29f,.441f,.278f),eclipse ? Fire : Aqua,5,2);
                     m.Glow = 0;
                 }
             }
@@ -215,7 +219,7 @@ namespace ReGame
             m.Block(V(0,-.56f,.669f),V(.199f,.199f,.063f),Gold,Rot(0,0,45));
         }
 
-        public static void Wing(MeshDraft m, int side)
+        public static void Wing(MeshDraft m, int side, bool eclipse)
         {
             for (int i = 0; i < 5; i++)
             {
@@ -223,15 +227,17 @@ namespace ReGame
                 var tip = V((2.68f-i*.277f)*side,2.411f-i*1.012f,-.942f);
                 var axis = tip-from;
                 var mid = from+axis*.55f;
-                m.Cone(from,mid,.092f,.345f,Amethyst,5);
+                m.Cone(from,mid,.092f,.345f,eclipse ? Garnet : Amethyst,5);
                 m.Glow = .44f;
-                m.Cone(mid,tip,.347f,.016f,i%2 == 0 ? Lilac : C(0x8774ff),5);
+                Color32 color = eclipse ? (i%2 == 0 ? Fire : C(0xe03c56)) :
+                    (i%2 == 0 ? Lilac : C(0x8774ff));
+                m.Cone(mid,tip,.347f,.016f,color,5);
                 m.Glow = 0;
                 m.Beam(mid+V(0,.156f,.247f),tip,.082f,.131f,Gold);
             }
         }
 
-        public static void Halo(MeshDraft m)
+        public static void Halo(MeshDraft m, bool eclipse)
         {
             m.Glow = .60f;
             m.Ring(Vector3.zero,Vector3.forward,1.869f,.058f,Gold,64);
@@ -239,7 +245,12 @@ namespace ReGame
             for (int i = 0; i < 12; i++)
             {
                 m.Push(Vector3.zero,Rot(0,0,i*30));
-                m.Gem(Y(1.858f),V(.134f,i%3 == 0 ? .454f : .223f,.073f),i%3 == 0 ? Aqua : Gold,4,2);
+                m.Gem(Y(1.858f),V(.134f,i%3 == 0 ? .454f : .223f,.073f),i%3 == 0 && !eclipse ? Aqua : Gold,4,2);
+                if (eclipse)
+                {
+                    m.Cone(Y(2.05f),Y(i%2 == 0 ? 2.75f : 2.35f),.141f,.005f,Fire,5);
+                    m.Ring(Y(2.24f),Vector3.forward,.167f,.037f,Gold,12);
+                }
                 m.Pop();
             }
             m.Glow = 0;

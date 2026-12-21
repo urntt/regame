@@ -34,6 +34,13 @@ namespace ReGame
         public float Intermission { get; private set; }
         public int Remaining => alive;
         public bool Fighting { get; private set; }
+        private double elapsed;
+        public VaultFinish Finish => new VaultFinish(level.Eclipse,VaultFinish.Measure(elapsed));
+
+        public void Advance(float seconds)
+        {
+            if (Vault && Wave > 0 && !Won) elapsed += seconds;
+        }
 
         public Encounter(Level level, Effects effects, Action<int> hurt, Action<Enemy,Hero,bool> threat)
         {
@@ -88,15 +95,28 @@ namespace ReGame
         {
             foreach (Enemy enemy in Enemies) UnityEngine.Object.Destroy(enemy.Model.Root.gameObject);
             Enemies.Clear();
+            Boss = null;
             Wave++;
             cleared = false;
             Intermission = 0;
+            if (level.Eclipse && Wave == 2)
+            {
+                Add(Beast.Guard,0,3);
+                Add(Beast.Wisp,10,-3);
+                Add(Beast.Wisp,-10,-3);
+                return;
+            }
             switch (Wave)
             {
                 case 1:
                     Add(Beast.Moss,-4,-1);
                     Add(Beast.Moss,4,2);
                     Add(Beast.Wisp,0,9);
+                    if (level.Eclipse)
+                    {
+                        Add(Beast.Moss,7,-6);
+                        Add(Beast.Wisp,-8,5);
+                    }
                     break;
                 case 2:
                     Add(Beast.Moss,-8,8);
@@ -160,6 +180,11 @@ namespace ReGame
                     Nova(echoPoint,0,power);
                     if (e.Angry) firstPulse = .49f;
                     break;
+                case Pattern.Corona:
+                case Pattern.Sunburst:
+                    SolarImpact(e);
+                    if (e.Covers(player.Position)) hurt(power);
+                    break;
                 case Pattern.Rush:
                     for (int i = 0; i < 10; i++)
                     {
@@ -177,6 +202,31 @@ namespace ReGame
                     }
                     if (e.Covers(player.Position)) hurt(power);
                     break;
+            }
+        }
+
+        private void SolarImpact(Enemy e)
+        {
+            var hit = e.Attack;
+            if (e.Move == Pattern.Corona)
+            {
+                for (int i = 0; i < 26; i++)
+                {
+                    Vector3 center = e.Position+Polar(Mathf.PI*2*i/26,hit.Inner+.47f);
+                    fx.Scatter(center+Y(.25f),e.Essence,4,1.46f,9);
+                }
+                fx.Pulse(e.Position+Y(.19f),Gold,hit.Radius,.31f);
+                fx.Pulse(e.Position+Y(.27f),e.Essence,hit.Radius,.48f);
+                return;
+            }
+            for (int sector = 0; sector < hit.Sectors; sector++)
+            {
+                var d = Turn(sector*360f/hit.Sectors)*e.Direction;
+                for (int j = 1; j <= 9; j++)
+                {
+                    Vector3 p = e.Position+d*(j*hit.Radius/9);
+                    fx.Scatter(p+Y(.19f),j%2 == 0 ? Gold : e.Essence,4,1.32f,11);
+                }
             }
         }
 

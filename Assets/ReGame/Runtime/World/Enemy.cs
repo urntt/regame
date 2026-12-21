@@ -14,7 +14,7 @@ namespace ReGame
         public readonly Monster Model;
         public readonly Vector3 Spawn;
         public readonly float Phase;
-        public readonly bool Arena;
+        public readonly bool Arena, Eclipse;
         public readonly Vector3[] Marks = new Vector3[5];
         public int MarkCount { get; private set; }
         public int Health { get; private set; }
@@ -41,7 +41,7 @@ namespace ReGame
         public Vector3 Center => Position + Y(Kind == Beast.Moss ? .72f : Kind == Beast.Wisp ? 1.47f : 1.89f);
         public Color32 Essence => Kind switch
         {
-            Beast.Moss => Mint, Beast.Guard => Aqua, _ => C(0xeb8bff)
+            Beast.Moss => Mint, Beast.Guard => Aqua, Beast.Warden when Eclipse => C(0xff6f3b), _ => C(0xeb8bff)
         };
         private readonly Island land;
         private float warning, cooldown, snap, speed, unhurt;
@@ -53,8 +53,9 @@ namespace ReGame
             Phase = phase;
             land = level.Land;
             Arena = level.Zone == Region.Vault;
-            Spec = Combat.Stats(kind);
-            Model = new Monster(level.Root,land.Paint,kind);
+            Eclipse = level.Eclipse;
+            Spec = Combat.Stats(kind,Eclipse);
+            Model = new Monster(level.Root,land.Paint,kind,Eclipse);
             Spawn = land.Point(x,z);
             Reset();
         }
@@ -168,6 +169,8 @@ namespace ReGame
                     break;
                 case Pattern.Quake:
                 case Pattern.Cleave:
+                case Pattern.Sunburst:
+                case Pattern.Corona:
                     Marks[MarkCount++] = Position;
                     break;
                 case Pattern.Stars:
@@ -193,6 +196,11 @@ namespace ReGame
                 float along = Vector3.Dot(delta,line);
                 return along >= 0 && along <= lengthSquared &&
                     (delta-line*(along/lengthSquared)).sqrMagnitude <= radius*radius;
+            }
+            if (Move is Pattern.Corona or Pattern.Sunburst)
+            {
+                Vector3 offset = (point-Position).Flat();
+                return Attack.Covers(offset.magnitude,Vector3.SignedAngle(Direction,offset,Vector3.up));
             }
             for (int i = 0; i < MarkCount; i++)
                 if ((point-Marks[i]).Flat().sqrMagnitude <= radius*radius) return true;
@@ -257,9 +265,10 @@ namespace ReGame
             else if (State == Behavior.Pursue)
             {
                 Face(delta,dt);
-                Pattern move = Combat.Next(Kind,turns,Angry);
+                Pattern move = Combat.Next(Kind,turns,Angry,Eclipse);
                 bool ranged = move is Pattern.Orb or Pattern.Shards or Pattern.Stars or Pattern.Storm or Pattern.Spiral;
-                float range = ranged ? (Arena ? 27 : Spec.Reach+3) : move == Pattern.Rush ? 10.86f : Spec.Reach;
+                float range = move is Pattern.Sunburst or Pattern.Corona ? 10.3f :
+                    ranged ? (Arena ? 27 : Spec.Reach+3) : move == Pattern.Rush ? 10.86f : Spec.Reach;
                 bool clear = Arena || Sight.Visible(Center,target.Head,null);
                 if (cooldown <= 0 && distance <= range && clear)
                     Prepare(move,target);

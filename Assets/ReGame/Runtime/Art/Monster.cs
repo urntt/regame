@@ -14,18 +14,18 @@ namespace ReGame
         private readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         private float previousFlash, stride;
 
-        public Monster(Transform parent, Palette paint, Beast kind)
+        public Monster(Transform parent, Palette paint, Beast kind, bool eclipse = false)
         {
             this.kind = kind;
             Root = Node(parent,kind.ToString());
             var m = new MeshDraft();
-            Bestiary.Body(m,kind);
+            Bestiary.Body(m,kind,eclipse);
             body = m.Spawn(Root,"Body",paint.Surface);
             for (int i = 0; i < 2; i++)
             {
                 int side = i*2-1;
                 m = new MeshDraft();
-                Bestiary.Arm(m,kind,side);
+                Bestiary.Arm(m,kind,side,eclipse);
                 Transform limb = m.Spawn(body,"Limb",paint.Surface);
                 arms[i] = limb;
                 limb.localPosition = kind switch
@@ -45,7 +45,7 @@ namespace ReGame
                 if (kind == Beast.Warden)
                 {
                     m = new MeshDraft();
-                    Bestiary.Wing(m,side);
+                    Bestiary.Wing(m,side,eclipse);
                     wings[i] = m.Spawn(body,"Wing",paint.Surface);
                     wings[i].localPosition = V(.68f*side,2.559f,-.451f);
                 }
@@ -53,7 +53,7 @@ namespace ReGame
             if (kind == Beast.Warden)
             {
                 m = new MeshDraft();
-                Bestiary.Halo(m);
+                Bestiary.Halo(m,eclipse);
                 halo = m.Spawn(body,"Halo",paint.Surface,false,false);
                 halo.localPosition = V(0,3.088f,-1.194f);
             }

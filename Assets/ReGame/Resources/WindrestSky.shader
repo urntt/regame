@@ -12,6 +12,7 @@ Shader "Windrest/Sky"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             float4 _WindHaze, _WindSky, _WindSun, _WindLight, _WindCloud;
+            float _WindEclipse;
             struct V { float4 p : POSITION; };
             struct P { float4 p : SV_POSITION; float3 dir : TEXCOORD0; };
             P vert(V v)
@@ -76,7 +77,18 @@ Shader "Windrest/Sky"
                     float curtain = (d.y-ripple) * 6.9;
                     float light = smoothstep(-0.26,0.10,curtain)*exp(-abs(curtain)*1.35);
                     float3 hue = lerp(float3(.07,.47,.54),float3(.41,.091,.60),saturate(curtain+.18));
+                    hue = lerp(hue,float3(.95,.21,.08),_WindEclipse);
                     col += light*shimmer*hue*(1-dense*.61)*saturate(_WindSky.a/3.5);
+                }
+                if (_WindEclipse > .5)
+                {
+                    float angle = atan2(d.y-_WindSun.y,d.x-_WindSun.x);
+                    float plumes = .16 + .047*sin(angle*7+_Time.y*.25) + .023*cos(angle*13-_Time.y*.41);
+                    float rim = abs(ds-.109);
+                    float3 flame = float3(1.0,.264,.031)*exp(-rim*7.6/plumes);
+                    float visible = smoothstep(.106,.111,ds);
+                    col = lerp(float3(.019,.003,.032),col+flame*2.83,visible);
+                    col += float3(1.19,.87,.39)*exp(-rim*442);
                 }
                 return half4(col,1);
             }

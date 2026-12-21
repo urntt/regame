@@ -2,7 +2,7 @@ using System;
 
 namespace ReGame.Core
 {
-    public enum Pattern { Pounce, Orb, Quake, Rush, Shards, Cleave, Stars, Spiral, Storm }
+    public enum Pattern { Pounce, Orb, Quake, Rush, Shards, Cleave, Stars, Spiral, Storm, Corona, Sunburst }
 
     public readonly struct BeastSpec
     {
@@ -21,15 +21,28 @@ namespace ReGame.Core
 
     public readonly struct Telegraph
     {
-        public readonly float Delay, Radius, Rest;
-        public readonly int Power;
+        public readonly float Delay, Radius, Rest, Inner, HalfAngle;
+        public readonly int Power, Sectors;
 
-        public Telegraph(float delay, float radius, float rest, int power)
+        public Telegraph(float delay, float radius, float rest, int power,
+            float inner = 0, int sectors = 1, float halfAngle = 180)
         {
             Delay = delay;
             Radius = radius;
             Rest = rest;
             Power = power;
+            Inner = inner;
+            Sectors = sectors;
+            HalfAngle = halfAngle;
+        }
+
+        /// <summary>Polar test for a ground effect. Angles are in degrees relative to the frozen facing.</summary>
+        public bool Covers(float distance, float degrees)
+        {
+            if (distance < Inner || distance > Radius) return false;
+            float step = 360f/Sectors;
+            float angle = Math.Abs(degrees % step);
+            return Math.Min(angle,step-angle) <= HalfAngle;
         }
     }
 
@@ -68,19 +81,20 @@ namespace ReGame.Core
         public const int TurtleHealth = 40;
         public const int ManaPerSecond = 6;
         public const int RelicMana = 4;
+        public const int EclipseHeal = 16;
         public const int NovaRays = 15;
         public const int ShardsPerSide = 2;
         public const float ShardAngle = 16;
 
-        public static BeastSpec Stats(Beast beast) => beast switch
+        public static BeastSpec Stats(Beast beast, bool eclipse = false) => beast switch
         {
             Beast.Moss => new BeastSpec(59,2.62f,.63f,9.6f,2.65f),
             Beast.Wisp => new BeastSpec(76,3.32f,.54f,12.3f,8.8f),
             Beast.Guard => new BeastSpec(526,2.91f,1.06f,15.3f,3.15f),
-            _ => new BeastSpec(1440,3.48f,1.27f,60,3.6f)
+            _ => eclipse ? new BeastSpec(2890,4.47f,1.27f,60,3.6f) : new BeastSpec(1440,3.48f,1.27f,60,3.6f)
         };
 
-        public static Pattern Next(Beast kind, int attacks, bool enraged)
+        public static Pattern Next(Beast kind, int attacks, bool enraged, bool eclipse = false)
         {
             switch (kind)
             {
@@ -90,6 +104,13 @@ namespace ReGame.Core
                     return (attacks % 4) switch
                     {
                         0 => Pattern.Quake, 1 => Pattern.Rush, 2 => Pattern.Quake, _ => Pattern.Shards
+                    };
+                case Beast.Warden when eclipse:
+                    return (attacks % 7) switch
+                    {
+                        0 => Pattern.Sunburst, 1 => Pattern.Corona, 2 => Pattern.Cleave,
+                        3 => enraged ? Pattern.Storm : Pattern.Stars, 4 => Pattern.Rush,
+                        5 => enraged ? Pattern.Sunburst : Pattern.Corona, _ => Pattern.Spiral
                     };
                 default:
                     return (attacks % 6) switch
@@ -112,6 +133,8 @@ namespace ReGame.Core
             Pattern.Cleave => new Telegraph(1.07f,4.45f,1.30f,31),
             Pattern.Stars => new Telegraph(1.31f,2.46f,1.04f,30),
             Pattern.Spiral => new Telegraph(1.07f,.32f,1.39f,22),
+            Pattern.Corona => new Telegraph(1.64f,14.7f,.78f,42,inner:3.94f),
+            Pattern.Sunburst => new Telegraph(1.32f,17.7f,.84f,38,sectors:6,halfAngle:15),
             _ => new Telegraph(1.24f,3.02f,1.14f,34)
         };
 
@@ -230,6 +253,8 @@ namespace ReGame.Core
             }
             bool crit = roll < player.CritPercent;
             bool counter = !burst && meleeInReach && Riposte > 0;
+            if (counter && player.Equipped == Relic.Eclipse)
+                hp = Math.Min(player.MaxHealth,hp+Combat.EclipseHeal);
             if (counter) Riposte = 0;
             strike = new Strike(Combat.Damage(player.Attack,crit,Combo,burst,counter),crit,burst,Combo,counter);
             return Result.Ok;

@@ -8,12 +8,13 @@ namespace ReGame.Core
     [Serializable]
     public sealed class Profile
     {
-        public const int Version = 3;
+        public const int Version = 4;
         public int Schema;
         public int[] Bag, Storage, Collected, Xp, Defeated;
         public int Coins, HighestBlade, HighestCoat, Blade, Coat, Goals, Visited, TotalTrades, Harvested;
         public int Relics, NextId;
         public int Chimes;
+        public int Eclipses, BestVault, BestEclipse;
         public bool RayJoined, RayResting;
         public Relic Equipped;
         public long Started, Saved;
@@ -40,6 +41,11 @@ namespace ReGame.Core
                 }
                 Schema = 3;
             }
+            if (Schema == 3)
+            {
+                Eclipses = BestVault = BestEclipse = 0;
+                Schema = 4;
+            }
             return Schema == Version;
         }
 
@@ -62,6 +68,18 @@ namespace ReGame.Core
             return true;
         }
 
+        internal bool Owns(Relic relic) => relic == Relic.Eclipse ? Eclipses > 0 :
+            (uint)relic <= (uint)Relic.Sparrow && (Relics & (1 << (int)relic)) != 0;
+
+        private bool ValidRecords()
+        {
+            int total = Defeated[(int)Beast.Warden];
+            // A pre-timer clear has no recorded best time. Eclipse has always used the timer.
+            return Eclipses >= 0 && BestVault >= 0 && BestEclipse >= 0 &&
+                (Eclipses == 0 || Eclipses < total) && (Eclipses > 0) == (BestEclipse > 0) &&
+                (BestVault == 0 || total > Eclipses);
+        }
+
         /// <summary>Checks the persisted shape and references before loading any state into a live scene.</summary>
         public bool IsValid()
         {
@@ -70,10 +88,10 @@ namespace ReGame.Core
                 !WindChimes.Valid(Chimes,RayJoined,RayResting) ||
                 Blade < 0 || HighestBlade < Blade || HighestBlade > MaxTier ||
                 Coat < 0 || HighestCoat < Coat || HighestCoat > MaxTier ||
-                (int)Equipped < 0 || (int)Equipped > (int)Relic.Sparrow || (Relics & (1 << (int)Equipped)) == 0 ||
+                !Owns(Equipped) || (Relics & 1) == 0 || (uint)Relics >= (1u << (int)Relic.Eclipse) ||
                 !ListValid(Bag, Items.Count, Stack) || !ListValid(Storage, Items.Count, Stack) ||
                 !ListValid(Collected, Items.Count, int.MaxValue) || !ListValid(Defeated, 4, int.MaxValue) ||
-                !ListValid(Xp, 3, SkillXp(MaxSkill)) || Buildings == null ||
+                !ValidRecords() || !ListValid(Xp, 3, SkillXp(MaxSkill)) || Buildings == null ||
                 Buildings.Count > 1024) return false;
             return Construction.ValidLayout(Buildings, NextId, Storage);
         }
@@ -126,7 +144,7 @@ namespace ReGame.Core
         public bool Done(Goal goal) => (data.Goals & (1 << (int)goal)) != 0;
         public bool VaultOpen => Defeated(Beast.Guard) > 0;
         public Relic Equipped => data.Equipped;
-        public bool Has(Relic relic) => (data.Relics & (1 << (int)relic)) != 0;
+        public bool Has(Relic relic) => data.Owns(relic);
         public int MaxHealth => 100 + 4 * (Skill(Profession.Combat) - 1) + Coat * 12
             + (Equipped == Relic.Turtle ? Combat.TurtleHealth : 0);
         public int Defense => Protection(Coat);
@@ -209,11 +227,24 @@ namespace ReGame.Core
             return Result.Ok;
         }
 
-        /// <summary>Apply a single confirmed defeat. The scene owns the monster's death transition.</summary>
-        public Result Loot(Beast beast, out Item item, out int quantity, out int coins)
+        /// <summary>Apply one defeat, including rewards and the timer together. Only a Warden needs
+        /// a positive finish time. Invalid, locked or over-capacity claims leave all counters untouched.</summary>
+        public Result Loot(Beast beast, out Item item, out int quantity, out int coins, VaultFinish finish = default)
         {
             item = beast == Beast.Warden ? Item.Heart : Item.Amber;
-            quantity = beast == Beast.Guard ? 3 : beast == Beast.Wisp ? 2 : 1;
+            coins = quantity = 0;
+            if ((uint)beast > (uint)Beast.Warden) return Result.Invalid;
+            if (beast == Beast.Warden)
+            {
+                if (!VaultOpen || finish.Eclipse && !EclipseOpen) return Result.Locked;
+                if (finish.Time <= 0) return Result.Invalid;
+                if (Defeated(beast) == int.MaxValue) return Result.TooFull;
+            }
+            else if (finish.Eclipse || finish.Time != 0) return Result.Invalid;
+            quantity = beast switch
+            {
+                Beast.Guard => 3, Beast.Wisp => 2, Beast.Warden => finish.Hearts, _ => 1
+            };
             coins = beast switch { Beast.Moss => 4, Beast.Wisp => 7, Beast.Guard => 20, _ => 64 };
             if (Bag(item) > Stack - quantity || Coins > MaxCoins - coins) return Result.TooFull;
             Deposit(item, quantity, true);
@@ -227,6 +258,7 @@ namespace ReGame.Core
             if (beast == Beast.Guard) Complete(Goal.Elite);
             if (beast == Beast.Warden)
             {
+                RecordWin(finish);
                 // Rotate the first three relics. Repeated clears always yield another Heart.
                 Relic treasure = DropForClear(Defeated(Beast.Warden));
                 data.Relics |= 1 << (int)treasure;

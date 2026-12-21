@@ -15,7 +15,7 @@ namespace ReGame
     {
         None, Begin, Slots, EnterSlot, Archive, ConfirmArchive, Options, Resume, Back, Home, ReturnToTitle,
         Quit, ConfirmQuit, Language, Volume, Music, Sensitivity, ViewAngle, Motion, Quality, Window,
-        Defaults, Journal, Tab, Item, Eat, Gear, Relic, Destination, Travel, Recipe, Craft, Buy, Sell,
+        Defaults, Journal, Tab, Item, Eat, Gear, Relic, Destination, Difficulty, Travel, Recipe, Craft, Buy, Sell,
         Transfer, Quantity, Collect, Upgrade, Manual, GuidePage, Respawn, Retry, Track, Camera, Hints, Pin,
         SelectChime, GuideChime, Ray, Song, RestAt, CollectAll
     }
@@ -364,7 +364,8 @@ namespace ReGame
             Border(x,y,w,h,!enabled ? Divider : hot ? Pale : main ? Edge : Fade(Pearl,.32f),1,7);
             if (hot && main) Border(x-3,y-3,w+6,h+6,Edge,1,9);
             float offset = icon == Icon.None ? 0 : h * .66f;
-            if (offset > 0) IconAt(icon,x+offset*.67f,y+h*.5f,h*.47f,accent);
+            if (offset > 0) IconAt(icon,x+offset*.67f,y+h*.5f,h*.55f,
+                icon <= Icon.Eclipse && enabled ? Color.white : accent);
             Mid(x+8+offset,y,w-16-offset,h,text,h < 40 ? 16 : 19,accent,main || hot);
         }
 

@@ -63,12 +63,38 @@ namespace ReGame
             Ticks(95,new PlayerInput { Move = Vector2.up });
             Require(encounter.Wave == 1,"cross the threshold");
             bool bossPhoto = false, ragePhoto = false, warning = false, mid = false;
+            bool rays = false, ring = false, elite = false;
             for (int i = 0; i < 9000 && page == Page.Play; i++)
             {
                 var e = encounter.Nearest(hero.Position);
                 Simulate(Duel(e));
                 if (i%100 == 0) yield return null;
                 if (!takePhotos || e == null) continue;
+                if (level.Eclipse && e.Alive && e.Charging && e.Charge > .47f)
+                {
+                    if (e.Kind == Beast.Guard && !elite)
+                    {
+                        yield return Snap("elite");
+                        elite = true;
+                    }
+                    if (e.Move == Pattern.Sunburst && !rays)
+                    {
+                        CheckSolar(e);
+                        yield return Snap("sunburst");
+                        hero.Third = false;
+                        hero.Pose(0);
+                        yield return Snap("sunburst-first");
+                        hero.Third = true;
+                        hero.Pose(0);
+                        rays = true;
+                    }
+                    if (e.Move == Pattern.Corona && !ring)
+                    {
+                        CheckSolar(e);
+                        yield return Snap("corona");
+                        ring = true;
+                    }
+                }
                 if (i > 25 && encounter.Wave == 1 && !mid)
                 {
                     yield return Snap("defenders");
@@ -93,6 +119,7 @@ namespace ReGame
                 }
             }
             Require(page == Page.Victory && game.Defeated(Beast.Warden) > 0,"clear vault");
+            if (takePhotos && level.Eclipse) Require(rays && ring,"both solar hazards cast");
             if (takePhotos) yield return Snap(page == Page.Victory ? "victory" : "lost");
         }
 

@@ -11,7 +11,7 @@ namespace ReGame.Core
     public enum Piece { Floor, Wall, Door, Roof, Stairs, Bench, Chest, Forester, Driller, Bed, Lantern, Gardener, Relay, Railing }
     public enum Finish { Hearth, Lagoon, Orchard, Twilight }
     public enum Beast { Moss, Wisp, Guard, Warden }
-    public enum Relic { None, Falcon, Turtle, Sparrow }
+    public enum Relic { None, Falcon, Turtle, Sparrow, Eclipse }
     public enum Goal
     {
         Gather, Bench, Roof, Harbor, Ore, Battle, Helper, Forge, Elite, Vault, Collect, Trade, Beyond

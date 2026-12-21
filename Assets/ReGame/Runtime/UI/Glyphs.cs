@@ -10,7 +10,7 @@ namespace ReGame
     {
         Wood, Stone, Iron, Crystal, Amber, Heart, Berry, Tonic,
         Floor, Wall, Door, Roof, Stairs, Bench, Chest, Forester, Driller, Bed, Lantern, Gardener, Relay, Railing,
-        Sword, Axe, Pick, Armor, Falcon, Turtle, Sparrow, Coin, Star, Life, Mana, Bolt,
+        Sword, Axe, Pick, Armor, Falcon, Turtle, Sparrow, Eclipse, Coin, Star, Life, Mana, Bolt,
         Home, Harbor, Wilds, Vault, Map, Book, Bag, Burst, Compass, Crest, Waypoint,
         Check, Chevron, Lock, Gear, Close, Play, Wings, Leaf, Cross, Save, Chime, Ray, Daylight, Sunset, Starlight, None
     }
@@ -33,7 +33,7 @@ namespace ReGame
             pixels = new Color32[n * rows];
             if (icon <= Icon.Tonic) Materials(icon);
             else if (icon <= Icon.Railing) Housing(icon);
-            else if (icon <= Icon.Sparrow) Equipment(icon);
+            else if (icon <= Icon.Eclipse) Equipment(icon);
             else if (icon >= Icon.Home && icon <= Icon.Vault) Destinations(icon);
             else if (view) Landscape(icon);
             else DrawMark(icon);

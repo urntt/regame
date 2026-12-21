@@ -14,7 +14,8 @@ namespace ReGame
             Supply();
             game.Gather(Item.Berry);
             game.Gather(Item.Berry);
-            game.Loot(Beast.Warden,out _,out _,out _);
+            game.Loot(Beast.Guard,out _,out _,out _);
+            game.Loot(Beast.Warden,out _,out _,out _,new VaultFinish(false,4800));
             FacePlot(2,0);
             Simulate(new PlayerInput { Palette = true });
             Require(finish == Finish.Lagoon,"choose lagoon");

@@ -63,8 +63,9 @@ namespace ReGame
 
         private readonly Tonemapping gradeTone;
 
-        public void Set(Region region)
+        public void Set(Region region, bool eclipse = false)
         {
+            Shader.SetGlobalFloat("_WindEclipse",eclipse ? 1 : 0);
             switch (region)
             {
                 case Region.Home:
@@ -78,6 +79,10 @@ namespace ReGame
                 case Region.Wilds:
                     LightScene(0x428ac0, 0xfff3cd, 0xffefc9, 0x90abc3, 0xb8eddf,
                         V(-0.54f, 0.83f, -0.40f), 1.21f, 0.010f);
+                    break;
+                case Region.Vault when eclipse:
+                    LightScene(0x1d0e38,0xd87a7f,0xffc395,0x9c78ac,0xb44a62,
+                        V(.435f,.277f,.842f),1.08f,.011f,true);
                     break;
                 default:
                     LightScene(0x111445, 0x7461a8, 0xfcd7ff, 0x8985c8, 0x5a4c94,

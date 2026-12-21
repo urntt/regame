@@ -171,6 +171,7 @@ namespace ReGame
             Relic.Falcon => T("隼羽","Falcon plume"),
             Relic.Turtle => T("玄甲","Shell ward"),
             Relic.Sparrow => T("云雀","Skylark"),
+            Relic.Eclipse => T("蚀日指环","Eclipse ring"),
             _ => T("未佩戴","Unequipped")
         };
 

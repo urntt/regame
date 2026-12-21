@@ -17,6 +17,8 @@ namespace ReGame
             Pattern.Cleave => T("裂空斩","Star cleave"),
             Pattern.Stars => T("落星","Falling stars"),
             Pattern.Spiral => T("星环","Nova"),
+            Pattern.Sunburst => T("裂光","Sunburst"),
+            Pattern.Corona => T("日冕","Corona"),
             _ => T("陨星风暴","Starstorm")
         };
 
@@ -63,8 +65,12 @@ namespace ReGame
                             $"Wave {encounter.Wave} / 2    ·    {encounter.Remaining} left")
                 };
                 float x = ui.W-368;
-                ui.FromRight(x,24,368,66,ShadeColor);
-                ui.Right(x+14,32,324,49,status,19,Pale,true,true);
+                ui.FromRight(x,19,368,76,ShadeColor);
+                ui.Right(x+20,24,318,35,status,18,Pale,true,true);
+                bool hard = level.Eclipse;
+                string mode = hard ? T("星蚀试炼","Eclipse") : T("普通","Normal");
+                string clock = encounter.Wave == 0 ? T("尚未开始","Ready") : VaultTime(encounter.Finish.Time);
+                ui.Right(x+24,58,314,29,mode+"    ·    "+clock,16,hard ? Sunset : Sea,true,true);
                 if (encounter.Wave == 0) Marker(V(0,1.15f,-9),Honey);
             }
             Enemy danger = encounter.WarningAt(hero.Position);
@@ -107,8 +113,13 @@ namespace ReGame
                 float y = ui.H-167;
                 ui.Fill(ui.X-151,y,302,48,C(0x3d171e,229),8);
                 ui.Border(ui.X-151,y,302,48,C(0xff8259,214),1,8);
-                ui.Mid(ui.X-143,y+1,286,35,AttackName(p) + "    ·    " +
-                    (inArea ? T("C  闪避","C   Dodge") : T("侧移躲避","Sidestep")),18,Sunset,true);
+                string response = p switch
+                {
+                    Pattern.Corona => T("贴近首领","Close in"),
+                    Pattern.Sunburst => T("横移到空隙","Find a gap"),
+                    _ => inArea ? T("C  闪避","C   Dodge") : T("侧移躲避","Sidestep")
+                };
+                ui.Mid(ui.X-143,y+1,286,35,AttackName(p)+"    ·    "+response,18,Sunset,true);
                 ui.Bar(ui.X-135,y+35,270,7,danger.Charge,Honey);
             }
         }
@@ -121,14 +132,17 @@ namespace ReGame
             ui.Fill(x,78,452,70,ShadeColor,10);
             ui.Border(x,78,452,70,Edge,1,10);
             ui.IconAt(Icon.Star,x+22,100,22,boss.Angry ? Sunset : Honey);
-            string title = NameOf(boss.Kind) + (boss.Angry ? T("   ·   狂怒","   ·   Enraged") : "");
+            string title = (boss.Kind == Beast.Warden && level.Eclipse ? T("蚀日守望者","Eclipse Warden") :
+                NameOf(boss.Kind)) + (boss.Angry ? T("   ·   狂怒","   ·   Enraged") : "");
             ui.Left(x+41,84,290,30,title,18,boss.Angry ? Sunset : Pale,true);
             ui.Right(x+306,84,125,30,$"{boss.Health} / {boss.Spec.Health}",15,Ivory,true);
             ui.Bar(x+20,118,412,14,(float)boss.Health/boss.Spec.Health,boss.Angry ? C(0xff4a51) : C(0xdb687f));
             if (boss.Charging)
             {
+                bool safe = boss.Move is Pattern.Sunburst or Pattern.Corona && !boss.Covers(hero.Position);
                 ui.Fill(ui.X-118,151,236,35,ShadeColor,17);
-                ui.Mid(ui.X-104,151,208,35,AttackName(boss.Move),16,Sunset,true);
+                ui.Mid(ui.X-104,151,208,35,AttackName(boss.Move)+(safe ? T("   ·   安全区","   ·   Safe") : ""),
+                    16,safe ? Sea : Sunset,true);
             }
         }
 
@@ -136,27 +150,16 @@ namespace ReGame
         {
             bool win = page == Page.Victory;
             Dim(.61f);
-            float w = 603, h = win ? 508 : 433, x = ui.X-w/2, y = ui.Y-h/2;
+            float w = 603, h = win ? 572 : 433, x = ui.X-w/2, y = ui.Y-h/2;
             ui.Sheet(x,y,w,h);
-            ui.IconAt(Icon.Crest,ui.X,y+79,123,win ? Honey : Pearl);
+            ui.IconAt(win && level.Eclipse ? Icon.Eclipse : Icon.Crest,ui.X,y+79,123,
+                win ? level.Eclipse ? Color.white : Honey : Pearl);
             ui.Mid(x+30,y+143,w-60,56,win ? T("群星为你而鸣","The stars sing for you") :
                 fell ? T("坠入云海","Lost in the clouds") : T("冒险暂歇","A moment to recover"),32,Ivory,true);
             ui.Rule(ui.X,y+212,213,Edge);
             if (win)
             {
-                int clears = game.Defeated(Beast.Warden);
-                Relic reward = Adventure.DropForClear(clears);
-                ui.Mid(x+30,y+228,w-60,37,T($"星坠神殿   ·   第 {clears} 次通关",$"Starfall Vault    /    Clear {clears}"),18,Sea,true);
-                ui.IconAt(Icon.Heart,x+136,y+309,54);
-                ui.Left(x+176,y+283,205,52,NameOf(Item.Heart)+"  ×1",18,Pale,true);
-                if (clears <= 3)
-                {
-                    ui.IconAt((Icon)((int)Icon.Falcon+(int)reward-1),x+336,y+309,54);
-                    ui.Left(x+371,y+283,191,52,NameOf(reward),18,Pale,true);
-                }
-                else ui.Left(x+324,y+283,222,52,T("饰品已集齐","Relic set complete"),18,Pale,true);
-                ui.Mid(x+31,y+352,w-62,36,clears == 1 ? T("已佩戴隼羽。带星核回家，开启破晓锻造。","Falcon plume equipped. Forge dawn gear at home.") :
-                    T("战利品已收入背包，可继续挑战。","Loot secured. The vault awaits your return."),16,Pearl);
+                VaultRewards(x,y,w);
             }
             else
             {
@@ -167,6 +170,39 @@ namespace ReGame
             bool repeat = win || level.Zone == Region.Vault;
             ui.Button(repeat ? x+54 : ui.X-132,y+h-91,repeat ? 237 : 264,53,T("返回风栖岛","Return home"),ActionId.Respawn,true);
             if (repeat) ui.Button(x+311,y+h-91,237,53,T("再次挑战","Challenge again"),ActionId.Retry);
+        }
+
+        private void VaultRewards(float x, float y, float width)
+        {
+            VaultFinish finish = encounter.Finish;
+            int all = game.Defeated(Beast.Warden);
+            int clears = game.Clears(finish.Eclipse);
+            bool ring = finish.Eclipse && clears == 1;
+            bool relic = all <= 3;
+            string mode = finish.Eclipse ? T("星蚀试炼","Eclipse") : T("星坠神殿","Starfall Vault");
+            ui.Mid(x+28,y+224,width-56,36,mode+T($"   ·   第 {clears} 次通关",$"    /    Clear {clears}"),19,Sea,true);
+            string best = personalBest ? T("个人新纪录","Personal best!") :
+                T("最快   ","Best   ")+VaultTime(game.BestTime(finish.Eclipse));
+            ui.Mid(x+25,y+264,width-50,38,VaultTime(finish.Time)+"    ·    "+best,20,Honey,true);
+            int count = 1 + (ring ? 1 : 0) + (relic ? 1 : 0);
+            float cx = ui.X-86*(count-1);
+            void Reward(Icon icon, string title)
+            {
+                ui.IconAt(icon,cx,y+345,60);
+                ui.Mid(cx-84,y+378,168,31,title,17,Ivory,true);
+                cx += 172;
+            }
+            Reward(Icon.Heart,NameOf(Item.Heart)+"  ×"+finish.Hearts);
+            if (relic)
+            {
+                Relic item = Adventure.DropForClear(all);
+                Reward((Icon)((int)Icon.Falcon+(int)item-1),NameOf(item));
+            }
+            if (ring) Reward(Icon.Eclipse,NameOf(Relic.Eclipse));
+            string note = all == 1 ? T("已佩戴隼羽。航图现已开放星蚀试炼。","Falcon plume equipped. Eclipse unlocked on the chart.") :
+                ring ? T("在背包佩戴蚀日指环，反击时恢复生命。","Equip the Eclipse ring to heal on ripostes.") :
+                T("战利品已收入背包，可继续挑战。","Loot secured. The vault awaits your return.");
+            ui.Mid(x+23,y+417,width-46,36,note,16,Pearl);
         }
     }
 }

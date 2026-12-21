@@ -186,7 +186,7 @@ namespace ReGame
                 }
             }
             ui.Left(x+684,y,284,33,T("神殿饰品","Vault relics"),20,Pale,true);
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < (int)Relic.Eclipse; i++)
             {
                 Relic relic = (Relic)(i+1);
                 float row = y+42+82*i, col = x+680;
@@ -196,19 +196,20 @@ namespace ReGame
                 ui.Fill(col,row,298,73,hot ? Hover : selected ? Active : Glass,8);
                 ui.IconAt((Icon)((int)Icon.Falcon+i),col+36,row+36,48,Fade(Color.white,owned ? 1 : .38f));
                 ui.Left(col+76,row+7,166,31,NameOf(relic),18,owned ? Ivory : Muted,true);
-                ui.Left(col+76,row+37,192,26,RelicPower(relic),15,owned ? Pearl : Muted);
+                string hint = !owned && relic == Relic.Eclipse ? T("首次通关星蚀试炼","Clear Eclipse mode") : RelicPower(relic);
+                ui.Left(col+76,row+37,192,26,hint,15,owned ? Pearl : Muted);
                 if (selected || !owned) ui.IconAt(owned ? Icon.Check : Icon.Lock,col+270,row+36,22,owned ? Honey : Faint);
             }
-            ui.Para(x+690,y+303,280,66,T("挑战神殿，依次解锁三枚饰品。点击佩戴，再次点击取下。",
-                "Clear the vault to unlock each relic. Click to wear or remove it."),16,Pearl);
+            ui.Mid(x+676,y+361,301,19,T("点击佩戴，再次点击取下。","Click a relic to wear or remove it."),14,Pearl);
             ui.Fill(x,y+380,980,1,Divider);
             Stats(x,y+394,980);
         }
 
         private string RelicPower(Relic r) => r switch
         {
-            Relic.Falcon => T("攻击 +8","Attack +8"),
-            Relic.Turtle => T("生命上限 +40","Max HP +40"),
+            Relic.Falcon => T("攻击 +","Attack +")+Combat.FalconPower,
+            Relic.Turtle => T("生命上限 +","Max HP +")+Combat.TurtleHealth,
+            Relic.Eclipse => T($"反击恢复 {Combat.EclipseHeal} 生命",$"Riposte heals {Combat.EclipseHeal} HP"),
             _ => T("魔力恢复加快","Faster mana recovery")
         };
 

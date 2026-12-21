@@ -219,6 +219,7 @@ namespace ReGame
             }
             bannerTime -= dt;
             worldClock += dt;
+            encounter?.Advance(dt);
             attackTimer = Mathf.Max(0,attackTimer-dt);
             life.Tick(dt,level.Zone == Region.Home || level.Zone == Region.Harbor);
             bool grounded = hero.Grounded;

@@ -117,6 +117,18 @@ namespace ReGame
                 Jewel(0xfff6b8,32,31,4,7);
                 return;
             }
+            if (icon == Icon.Eclipse)
+            {
+                Spark(0xd94327,32,32,31);
+                Oval(0xff8635,32,32,23);
+                Circle(Yellow,32,32,22,4);
+                Oval(0x3c193a,29,29,17);
+                Circle(0x952447,29,29,15,2);
+                Spark(Milk,46,18,10);
+                Jewel(Yellow,32,51,6,12);
+                Jewel(0xea3825,32,51,3,7);
+                return;
+            }
             if (icon > Icon.Armor)
             {
                 int color = icon == Icon.Falcon ? 0xf67347 : icon == Icon.Turtle ? Cyan : 0xdea7fc;
