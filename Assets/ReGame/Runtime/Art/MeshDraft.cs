@@ -222,9 +222,12 @@ namespace ReGame
             bool shadow = true)
         {
             var mesh = Bake(name);
-            var root = Node(parent, name);
+            // Initialize the owner while active. An unseen model under an inactive parent would
+            // otherwise miss OnDestroy and leak its native mesh when the player changes tools.
+            var root = Node(null, name);
             var go = root.gameObject;
             go.AddComponent<RuntimeMesh>().Value = mesh;
+            if (parent) root.SetParent(parent,false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = go.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;

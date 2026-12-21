@@ -29,5 +29,6 @@
 - 反击接入后 .NET 和 EditMode 各 38 项，PlayMode 20 项通过。Windows Review 在 1280×720 通过 `battle`，验证闪过猛扑、增伤、连击三段、首领血条和重试。在 1366×768 再次通过 `chimes`、`journey` 和 `resume`。
 - 星蚀接入后 .NET 和 EditMode 各 45 项，PlayMode 20 项通过。Windows Review 分别在 1366×768、1280×720、1024×768 跑过 `trial`，检查解锁、暂停、战败重试、两类招式边界、胜场纪录和指环。复验 `battle`、`home`、`port`、`journey`、`resume`。第 1、2、3 版独立测试档迁入第 4 版，旧档副本与原件散列一致。四轮模拟离线产量仅领取一次。
 - 拍照接入后 PlayMode 23 项通过。Windows Review 的 `photo` 在 1280×720 和 1024×768 核对取景、无界面原图、解码、翻页、异常和战斗恢复。窗口失焦通过调用同一暂停处理函数检查。复验 `ui` 和 `home`。
+- PlayMode 中先复现了第一人称换工具和隐藏父对象下的网格泄漏。调整 RuntimeMesh 的初始化顺序后，两项回归测试均通过，PlayMode 共 25 项。
 - 内容规模、离线收益、存档周期和性能数字仍需实际试玩。按[待确认事项](decisions/review.md)逐项核对。
 - 仓库未配置自动化 CI。Git 远端状态以当前分支和远端记录为准。后续交接按阶段更新本文，历史理由保留在决策记录中。
