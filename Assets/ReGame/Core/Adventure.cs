@@ -1,0 +1,324 @@
+using System;
+using System.Collections.Generic;
+using static ReGame.Core.Rules;
+
+namespace ReGame.Core
+{
+    /// <summary>Serialized copy of a single island. Scenes never write directly to this object.</summary>
+    [Serializable]
+    public sealed class Profile
+    {
+        public const int Version = 1;
+        public int Schema;
+        public int[] Bag, Storage, Collected, Xp, Defeated;
+        public int Coins, HighestBlade, HighestCoat, Blade, Coat, Goals, Visited, TotalTrades, Harvested;
+        public int Relics, NextId;
+        public Relic Equipped;
+        public long Started, Saved;
+        public List<Structure> Buildings;
+
+        internal Profile Copy()
+        {
+            var result = (Profile)MemberwiseClone();
+            result.Bag = (int[])Bag.Clone();
+            result.Storage = (int[])Storage.Clone();
+            result.Collected = (int[])Collected.Clone();
+            result.Xp = (int[])Xp.Clone();
+            result.Defeated = (int[])Defeated.Clone();
+            result.Buildings = new List<Structure>(Buildings);
+            return result;
+        }
+
+        private static bool ListValid(int[] a, int length, int limit)
+        {
+            if (a == null || a.Length != length) return false;
+            foreach (int x in a) if (x < 0 || x > limit) return false;
+            return true;
+        }
+
+        /// <summary>Checks the persisted shape and references before loading any state into a live scene.</summary>
+        public bool IsValid()
+        {
+            if (Schema != Version || Started < 1 || Saved < Started || NextId < 1 || NextId == int.MaxValue ||
+                Coins < 0 || Coins > MaxCoins || Harvested < 0 || TotalTrades < 0 || Goals < 0 || Visited < 0 ||
+                Blade < 0 || HighestBlade < Blade || HighestBlade > MaxTier ||
+                Coat < 0 || HighestCoat < Coat || HighestCoat > MaxTier ||
+                (int)Equipped < 0 || (int)Equipped > (int)Relic.Sparrow || (Relics & (1 << (int)Equipped)) == 0 ||
+                !ListValid(Bag, Items.Count, Stack) || !ListValid(Storage, Items.Count, Stack) ||
+                !ListValid(Collected, Items.Count, int.MaxValue) || !ListValid(Defeated, 4, int.MaxValue) ||
+                !ListValid(Xp, 3, SkillXp(MaxSkill)) || Buildings == null ||
+                Buildings.Count > 1024) return false;
+            return Construction.ValidLayout(Buildings, NextId, Storage);
+        }
+    }
+
+    /// <summary>Permanent changes for one save. Only successful operations advance the revision.</summary>
+    public sealed partial class Adventure
+    {
+        private readonly Profile data;
+
+        public Adventure(long now)
+        {
+            if (now < 1) throw new ArgumentOutOfRangeException(nameof(now));
+            data = new Profile
+            {
+                Schema = Profile.Version, Started = now, Saved = now, NextId = 1,
+                Coins = 20, Relics = 1, Visited = 1, Buildings = new List<Structure>(),
+                Bag = new int[Items.Count], Storage = new int[Items.Count], Collected = new int[Items.Count],
+                Defeated = new int[4], Xp = new int[3]
+            };
+            data.Bag[(int)Item.Berry] = 5;
+        }
+
+        public Adventure(Profile snapshot)
+        {
+            if (snapshot == null || !snapshot.IsValid()) throw new ArgumentException("Invalid island profile.");
+            data = snapshot.Copy();
+        }
+
+        public Profile Snapshot(long now)
+        {
+            data.Saved = Math.Max(now, data.Saved);
+            return data.Copy();
+        }
+
+        public int Revision { get; private set; }
+        public int Coins => data.Coins;
+        public long Started => data.Started;
+        public long Saved => data.Saved;
+        public int Blade => data.Blade;
+        public int Coat => data.Coat;
+        public int Owned(Gear gear) => gear == Gear.Blade ? data.HighestBlade : data.HighestCoat;
+        public int Bag(Item item) => data.Bag[(int)item];
+        public int InChest(Item item) => data.Storage[(int)item];
+        public int Collected(Item item) => data.Collected[(int)item];
+        public int Xp(Profession skill) => data.Xp[(int)skill];
+        public int Skill(Profession skill) => Level(Xp(skill));
+        public int Defeated(Beast beast) => data.Defeated[(int)beast];
+        public bool Visited(Region zone) => (data.Visited & (1 << (int)zone)) != 0;
+        public bool Done(Goal goal) => (data.Goals & (1 << (int)goal)) != 0;
+        public bool VaultOpen => Defeated(Beast.Guard) > 0;
+        public Relic Equipped => data.Equipped;
+        public bool Has(Relic relic) => (data.Relics & (1 << (int)relic)) != 0;
+        public int MaxHealth => 100 + 4 * (Skill(Profession.Combat) - 1) + Coat * 12
+            + (Equipped == Relic.Turtle ? 40 : 0);
+        public int Defense => Protection(Coat);
+        public int Attack => WeaponPower(Blade) + 2 * (Skill(Profession.Combat) - 1)
+            + (Equipped == Relic.Falcon ? 8 : 0);
+        public int CritPercent => 8 + Skill(Profession.Combat) + Blade * 3;
+        public int TotalTrades => data.TotalTrades;
+        public int Harvested => data.Harvested;
+
+        public Goal CurrentGoal
+        {
+            get
+            {
+                for (Goal goal = 0; goal < Goal.Beyond; goal++)
+                    if (!Done(goal)) return goal;
+                return Goal.Beyond;
+            }
+        }
+
+        // Record milestones when they happen, even if the player explores out of journal order.
+        private void Complete(Goal goal)
+        {
+            if (Done(goal)) return;
+            data.Goals |= 1 << (int)goal;
+            data.Coins = Math.Min(MaxCoins, data.Coins + GoalCoins(goal));
+        }
+
+        public void Visit(Region zone)
+        {
+            if (Visited(zone)) return;
+            data.Visited |= 1 << (int)zone;
+            if (zone == Region.Harbor) Complete(Goal.Harbor);
+            Revision++;
+        }
+
+        private static int Increase(int current, int count) => (int)Math.Min(int.MaxValue, (long)current + count);
+
+        private int Deposit(Item item, int count, bool found)
+        {
+            int index = (int)item;
+            count = Math.Min(Stack - data.Bag[index], count);
+            data.Bag[index] += count;
+            if (found) data.Collected[index] = Increase(data.Collected[index], count);
+            return count;
+        }
+
+        private void Discoveries()
+        {
+            if (Collected(Item.Wood) >= WoodGoal && Collected(Item.Stone) >= StoneGoal) Complete(Goal.Gather);
+            if (Collected(Item.Iron) >= OreGoal) Complete(Goal.Ore);
+        }
+
+        private void Practice(Profession skill, int amount)
+        {
+            data.Xp[(int)skill] = Math.Min(SkillXp(MaxSkill), Xp(skill) + amount);
+        }
+
+        public static Profession TradeSkill(Item item) =>
+            item == Item.Wood || item == Item.Berry ? Profession.Woodcutting : Profession.Mining;
+
+        /// <summary>Returns the harvest at this skill level. Every three levels grant an extra unit.</summary>
+        public int Yield(Item item)
+        {
+            int basic = item switch
+            {
+                Item.Wood => 5, Item.Stone => 4, Item.Iron => 4, Item.Crystal => 2, Item.Berry => 3, _ => 0
+            };
+            return basic == 0 ? 0 : basic + (Skill(TradeSkill(item)) - 1) / 3;
+        }
+
+        public Result Gather(Item item)
+        {
+            int count = Yield(item);
+            if (count == 0) return Result.Invalid;
+            if (Bag(item) > Stack - count) return Result.TooFull;
+            Deposit(item, count, true);
+            Practice(TradeSkill(item), count * (item == Item.Crystal ? 8 : 3));
+            Discoveries();
+            Revision++;
+            return Result.Ok;
+        }
+
+        /// <summary>Apply a single confirmed defeat. The scene owns the monster's death transition.</summary>
+        public Result Loot(Beast beast, out Item item, out int quantity, out int coins)
+        {
+            item = beast == Beast.Warden ? Item.Heart : Item.Amber;
+            quantity = beast == Beast.Guard ? 3 : beast == Beast.Wisp ? 2 : 1;
+            coins = beast switch { Beast.Moss => 4, Beast.Wisp => 7, Beast.Guard => 20, _ => 64 };
+            if (Bag(item) > Stack - quantity || Coins > MaxCoins - coins) return Result.TooFull;
+            Deposit(item, quantity, true);
+            data.Coins += coins;
+            data.Defeated[(int)beast] = Increase(Defeated(beast), 1);
+            Practice(Profession.Combat, beast switch
+            {
+                Beast.Moss => 12, Beast.Wisp => 18, Beast.Guard => 42, _ => 85
+            });
+            Complete(Goal.Battle);
+            if (beast == Beast.Guard) Complete(Goal.Elite);
+            if (beast == Beast.Warden)
+            {
+                // Rotate the first three relics. Repeated clears always yield another Heart.
+                Relic treasure = DropForClear(Defeated(Beast.Warden));
+                data.Relics |= 1 << (int)treasure;
+                if (Defeated(beast) == 1) data.Equipped = treasure;
+                Complete(Goal.Vault);
+            }
+            Revision++;
+            return Result.Ok;
+        }
+
+        public static Relic DropForClear(int wins) => (Relic)(1 + (Math.Max(wins, 1) - 1) % 3);
+
+        public Result Wear(Relic relic)
+        {
+            if (!Enum.IsDefined(typeof(Relic), relic) || !Has(relic)) return Result.Locked;
+            data.Equipped = relic;
+            Revision++;
+            return Result.Ok;
+        }
+
+        public Result Equip(Gear gear, int tier)
+        {
+            if (tier < 0 || tier > Owned(gear)) return Result.Locked;
+            if (gear == Gear.Blade) data.Blade = tier;
+            else data.Coat = tier;
+            Revision++;
+            return Result.Ok;
+        }
+
+        public bool Discovered(Cost condition) => Collected(condition.Item) >= condition.Count;
+
+        private Result CanAfford(IReadOnlyList<Cost> costs, int fee = 0)
+        {
+            if (Coins < fee) return Result.NeedsCoins;
+            for (int i = 0; i < costs.Count; i++)
+                if (Bag(costs[i].Item) < costs[i].Count) return Result.NeedItems;
+            return Result.Ok;
+        }
+
+        private void Pay(IReadOnlyList<Cost> costs, int fee = 0)
+        {
+            for (int i = 0; i < costs.Count; i++) data.Bag[(int)costs[i].Item] -= costs[i].Count;
+            data.Coins -= fee;
+        }
+
+        public Result CanCraft(Recipe recipe)
+        {
+            var plan = Plan(recipe);
+            if (!Discovered(plan.Discovery)) return Result.Locked;
+            if (recipe == Recipe.Tonic)
+            {
+                if (Bag(Item.Tonic) >= Stack) return Result.TooFull;
+            }
+            else
+            {
+                if (Owned(plan.Slot) >= plan.Tier) return Result.AlreadyOwned;
+                if (Owned(plan.Slot) + 1 != plan.Tier) return Result.Locked;
+            }
+            if (!Exists(Piece.Bench)) return Result.NeedBench;
+            return CanAfford(plan.Cost, plan.Coins);
+        }
+
+        public Result Craft(Recipe recipe)
+        {
+            var result = CanCraft(recipe);
+            if (result != Result.Ok) return result;
+            var plan = Plan(recipe);
+            Pay(plan.Cost, plan.Coins);
+            if (recipe == Recipe.Tonic) Deposit(Item.Tonic, 1, false);
+            else
+            {
+                if (plan.Slot == Gear.Blade) data.HighestBlade = data.Blade = plan.Tier;
+                else data.HighestCoat = data.Coat = plan.Tier;
+                Complete(Goal.Forge);
+            }
+            Revision++;
+            return Result.Ok;
+        }
+
+        public Result Trade(Item item, int quantity, bool buy)
+        {
+            if (quantity <= 0 || quantity > Stack) return Result.Invalid;
+            int price = Value(item, buy);
+            if (price == 0) return Result.Locked;
+            int payment = price * quantity;
+            if (buy && Coins < payment) return Result.NeedsCoins;
+            if (!buy && Bag(item) < quantity) return Result.NeedItems;
+            if (buy ? Bag(item) + quantity > Stack : Coins > MaxCoins - payment) return Result.TooFull;
+            data.Bag[(int)item] += buy ? quantity : -quantity;
+            data.Coins += buy ? -payment : payment;
+            data.TotalTrades = Increase(data.TotalTrades, 1);
+            Complete(Goal.Trade);
+            Revision++;
+            return Result.Ok;
+        }
+
+        public Result Transfer(Item item, int quantity, bool store)
+        {
+            if (quantity <= 0 || quantity > Stack) return Result.Invalid;
+            if (!Exists(Piece.Chest)) return Result.Locked;
+            int[] source = store ? data.Bag : data.Storage, dest = store ? data.Storage : data.Bag;
+            int i = (int)item;
+            if (source[i] < quantity) return Result.NeedItems;
+            if (dest[i] + quantity > Stack) return Result.TooFull;
+            source[i] -= quantity;
+            dest[i] += quantity;
+            Revision++;
+            return Result.Ok;
+        }
+
+        public Result Eat(Item food, ref int hp)
+        {
+            if (food != Item.Berry && food != Item.Tonic) return Result.Invalid;
+            if (hp <= 0 || hp >= MaxHealth) return Result.FullHealth;
+            if (Bag(food) < 1) return Result.NeedItems;
+            hp = Math.Min(MaxHealth, hp + (food == Item.Berry ? BerryHeal : TonicHeal));
+            data.Bag[(int)food]--;
+            Revision++;
+            return Result.Ok;
+        }
+    }
+}

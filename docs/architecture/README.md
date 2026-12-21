@@ -1,6 +1,6 @@
 # 架构说明
 
-**M1 工程已经建立。** [入口场景](../../Assets/ReGame/Windrest.unity) 挂载 GameApp，运行时创建角色、镜头和浮岛。ReGame.Core 不依赖引擎，ReGame.Runtime 负责输入、运动、空间与渲染。ReGame.Editor 只负责编辑器构建。后续玩法按下面的边界逐步实现。
+[入口场景](../../Assets/ReGame/Windrest.unity) 挂载 GameApp，运行时创建角色、镜头和浮岛。ReGame.Core 不依赖引擎，ReGame.Runtime 负责输入、运动、空间与渲染。ReGame.Editor 只负责编辑器构建。
 
 ## 从一次制造看职责
 
@@ -16,7 +16,7 @@ UI / camera / animation <── read models and action results
 Save and clock adapters ──> interfaces defined by gameplay needs
 ```
 
-由 Unity 入口装配依赖。程序集按已经出现的依赖边界拆分，先有实际调用和测试，再决定是否单独拆包。核心逻辑不引用场景、UI、具体设备或文件路径。
+由 Unity 入口装配依赖。[Adventure](../../Assets/ReGame/Core/Adventure.cs) 独占角色的持久状态，通过深拷贝导入和导出 Profile。实例公开只读值和操作结果。建筑与生产操作在 [Construction.cs](../../Assets/ReGame/Core/Construction.cs) 内。单人文件适配器 [IslandStore](../../Assets/ReGame/Core/IslandStore.cs) 接收平台提供的目录与编解码函数，独立运行，不引用场景、UI 或 Unity API。
 
 | 责任 | 持有或提供的内容 | 边界 |
 | --- | --- | --- |

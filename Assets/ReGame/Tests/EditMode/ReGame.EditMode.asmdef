@@ -1,0 +1,7 @@
+{
+    "name": "ReGame.EditMode",
+    "rootNamespace": "ReGame.Tests",
+    "references": ["ReGame.Core"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

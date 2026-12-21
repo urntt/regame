@@ -1,0 +1,27 @@
+using System;
+using System.Collections;
+using NUnit.Framework;
+using ReGame.Core;
+using UnityEngine;
+
+namespace ReGame.Tests
+{
+    public class DomainTests
+    {
+        public static IEnumerable Cases
+        {
+            get
+            {
+                foreach (Action test in RuleCases.All)
+                    yield return new TestCaseData(test).SetName(test.Method.Name);
+            }
+        }
+
+        [TestCaseSource(nameof(Cases))]
+        public void Gameplay(Action run) => run();
+
+        [Test]
+        public void UnitySaveCodecRecoversTheLastGoodRevision() =>
+            RuleCases.Storage(profile => JsonUtility.ToJson(profile), JsonUtility.FromJson<Profile>);
+    }
+}

@@ -49,9 +49,20 @@ git ls-files --eol
 - **资源**。从 Git 差异核对新增、移动和删除的资产及目录。检查 GUID、场景和 Prefab 引用。记录第三方依赖与素材的[来源及授权](../third-party.md)。
 - **本地与 CI**。在实际工程中验证编辑器路径、项目路径、目标平台、返回码和测试报告位置。将可复现命令写回本页，让本地和 CI 调用同一套检查。单独记录需要许可证和图形设备的任务。
 
-## 验证计划
+## 规则与验证
 
-下表用于选择测试层次，尚无对应的运行结果。
+[共享规则用例](../../Assets/ReGame/Tests/EditMode/RuleCases.cs) 分别由 Unity EditMode 和 [.NET 10 控制台](../../tests/Rules/Rules.csproj) 执行。运行时使用两种 JSON 编解码器，各自在独立临时目录验证实际写盘和恢复。结果见[项目交接](../handoff.md)。
+
+以下命令从仓库根目录运行。第一条需要 .NET 10 SDK。Unity 项目不依赖系统安装的 .NET SDK。
+
+```powershell
+dotnet run --project tests/Rules -c Release
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/unity.ps1 -Task EditMode
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/unity.ps1 -Task Review
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/review.ps1 -Run tour -Scene tour -Width 1366 -Height 768
+```
+
+按下表选择测试层次。
 
 | 层次 | 代表场景 | 需要保留的证据 |
 | --- | --- | --- |

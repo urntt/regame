@@ -1,0 +1,377 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using ReGame.Core;
+using static ReGame.Core.Rules;
+
+namespace ReGame.Tests
+{
+    internal static class RuleCases
+    {
+        private const long Start = 1800000000;
+        public static readonly Action[] All =
+        {
+            NewIsland, IndependentSnapshots, StockAndDiscovery, OneTimeReward, RecipeOrder, DefeatAndRelics,
+            TradeBounds, Economy, PlacementFailures, SupportAndRefund, ChestOwnership, FullInventory,
+            ProductionTime, HelperUpgrade, InvalidArchives, Journey
+        };
+
+        private static void Assert(bool condition, string message = "Unexpected state")
+        {
+            if (!condition) throw new InvalidOperationException(message);
+        }
+
+        private static void Eq<T>(T expected, T actual)
+        {
+            if (!EqualityComparer<T>.Default.Equals(expected, actual))
+                throw new InvalidOperationException($"Expected {expected}, got {actual}");
+        }
+
+        private static Adventure Rich()
+        {
+            var p = new Adventure(Start).Snapshot(Start);
+            foreach (Item item in Items) p.Bag[(int)item] = p.Collected[(int)item] = 110;
+            p.Coins = 350;
+            return new Adventure(p);
+        }
+
+        private static Structure Build(Adventure a, Piece kind, int x = 1, int z = 1, int face = 0)
+        {
+            Eq(Result.Ok, a.Place(new Structure(kind, x, z, face), Start, out var building));
+            return building;
+        }
+
+        private static void NewIsland()
+        {
+            var a = new Adventure(Start);
+            Eq(Goal.Gather, a.CurrentGoal);
+            Eq(100, a.MaxHealth);
+            Eq(5, a.Bag(Item.Berry));
+            Eq(0, a.Collected(Item.Berry));
+            Assert(a.Snapshot(Start).IsValid());
+            Eq(Result.NeedItems, a.Preview(new Structure(Piece.Bench, 2, 0)));
+            int hp = a.MaxHealth;
+            Eq(Result.FullHealth, a.Eat(Item.Berry, ref hp));
+            hp = 10;
+            Eq(Result.Ok, a.Eat(Item.Berry, ref hp));
+            Eq(10 + BerryHeal, hp);
+            Eq(4, a.Bag(Item.Berry));
+        }
+
+        private static void IndependentSnapshots()
+        {
+            var a = Rich();
+            var snapshot = a.Snapshot(Start);
+            var b = new Adventure(snapshot);
+            snapshot.Bag[0] = 0;
+            snapshot.Buildings.Add(default);
+            Eq(110, b.Bag(Item.Wood));
+            Eq(110, a.Bag(Item.Wood));
+            Eq(0, b.Buildings.Count);
+        }
+
+        private static void StockAndDiscovery()
+        {
+            var a = new Adventure(Start);
+            Eq(Result.Ok, a.Trade(Item.Wood, 1, true));
+            Eq(0, a.Collected(Item.Wood));
+            Eq(Result.Ok, a.Gather(Item.Wood));
+            int total = a.Collected(Item.Wood);
+            Eq(Result.Ok, a.Trade(Item.Wood, 2, false));
+            Eq(total, a.Collected(Item.Wood));
+            Eq(Result.Locked, a.Preview(new Structure(Piece.Forester, 1, 1)));
+            for (int i = 0; i < 100; i++) a.Gather(Item.Wood);
+            Eq(MaxSkill, a.Skill(Profession.Woodcutting));
+            Assert(a.Yield(Item.Wood) > total);
+        }
+
+        private static void OneTimeReward()
+        {
+            var a = new Adventure(Start);
+            int before = a.Coins;
+            for (int i = 0; i < 12; i++) { a.Gather(Item.Wood); a.Gather(Item.Stone); }
+            Eq(before + GoalCoins(Goal.Gather), a.Coins);
+            Eq(Goal.Bench, a.CurrentGoal);
+            int left = Build(a, Piece.Bench).Id;
+            Eq(Result.Ok, a.Remove(left));
+            Build(a, Piece.Bench);
+            Eq(before + GoalCoins(Goal.Gather) + GoalCoins(Goal.Bench), a.Coins);
+            a.Visit(Region.Harbor);
+            a.Visit(Region.Harbor);
+            Assert(a.Done(Goal.Harbor));
+            Eq(Goal.Roof, a.CurrentGoal);
+        }
+
+        private static void RecipeOrder()
+        {
+            var a = Rich();
+            Eq(Result.NeedBench, a.Craft(Recipe.IronBlade));
+            Build(a, Piece.Bench);
+            Eq(Result.Locked, a.Craft(Recipe.WindBlade));
+            int before = a.Bag(Item.Iron);
+            Eq(Result.Ok, a.Craft(Recipe.IronBlade));
+            Eq(Result.AlreadyOwned, a.Craft(Recipe.IronBlade));
+            Eq(before - 5, a.Bag(Item.Iron));
+            Eq(1, a.Blade);
+            Eq(Result.Ok, a.Craft(Recipe.WindBlade));
+            Eq(Result.Ok, a.Craft(Recipe.DawnBlade));
+            Eq(Result.Ok, a.Equip(Gear.Blade, 0));
+            Eq(0, a.Blade);
+            Eq(3, a.Owned(Gear.Blade));
+            Eq(Result.Locked, a.Equip(Gear.Coat, 2));
+            Eq(Result.Ok, a.Craft(Recipe.IronCoat));
+            Assert(a.MaxHealth > 100 && a.Defense > 0);
+        }
+
+        private static void DefeatAndRelics()
+        {
+            var a = new Adventure(Start);
+            Assert(!a.VaultOpen);
+            Eq(Result.Locked, a.Wear(Relic.Turtle));
+            Eq(Result.Ok, a.Loot(Beast.Guard, out _, out _, out _));
+            Assert(a.VaultOpen);
+            for (int i = 0; i < 4; i++) Eq(Result.Ok, a.Loot(Beast.Warden, out _, out _, out _));
+            Eq(Relic.Falcon, a.Equipped);
+            int hp = a.MaxHealth;
+            Eq(Result.Ok, a.Wear(Relic.Turtle));
+            Eq(hp + 40, a.MaxHealth);
+            Eq(4, a.Bag(Item.Heart));
+            Assert(a.Has(Relic.Sparrow));
+        }
+
+        private static void TradeBounds()
+        {
+            var a = new Adventure(Start);
+            Eq(Result.Invalid, a.Trade(Item.Wood, -1, true));
+            Eq(Result.Invalid, a.Trade(Item.Amber, int.MaxValue, true));
+            Eq(Result.Locked, a.Trade(Item.Heart, 1, true));
+            Eq(Result.NeedsCoins, a.Trade(Item.Iron, 9, true));
+            Eq(Result.NeedItems, a.Trade(Item.Iron, 1, false));
+            Eq(20, a.Coins);
+            Eq(0, a.Revision);
+        }
+
+        private static void Economy()
+        {
+            foreach (var item in Items)
+                Assert(Value(item, true) == 0 || Value(item, true) > Value(item, false));
+            Assert(Value(Item.Berry, true) * 2 > Value(Item.Tonic, false));
+            for (int i = 1; i <= MaxSkill; i++) Eq(i, Level(SkillXp(i)));
+            foreach (var recipe in Recipes)
+            {
+                var used = new HashSet<Item>();
+                foreach (var c in Plan(recipe).Cost) Assert(used.Add(c.Item) && c.Count > 0);
+            }
+        }
+
+        private static void PlacementFailures()
+        {
+            var a = Rich();
+            Eq(Result.OffGrid, a.Preview(new Structure(Piece.Floor, 0, 2)));
+            Eq(Result.NeedsFloor, a.Preview(new Structure(Piece.Wall, -2, 0)));
+            Build(a, Piece.Floor);
+            Eq(Result.NeedsWall, a.Preview(new Structure(Piece.Roof, 1, 1)));
+            Build(a, Piece.Wall);
+            Build(a, Piece.Floor, 1, 2);
+            Eq(Result.Occupied, a.Preview(new Structure(Piece.Door, 1, 2, 2)));
+            Eq(Result.Occupied, a.Preview(new Structure(Piece.Stairs, 1, 1)));
+            Build(a, Piece.Stairs, 1, 1, 1);
+            Eq(Result.Occupied, a.Preview(new Structure(Piece.Bench, 2, 1)));
+            Eq(Result.OffGrid, a.Preview(new Structure(Piece.Stairs, 1, 1, 3)));
+        }
+
+        private static void SupportAndRefund()
+        {
+            var a = Rich();
+            var floor = Build(a, Piece.Floor);
+            var wall = Build(a, Piece.Wall);
+            var roof = Build(a, Piece.Roof);
+            Eq(Result.Supporting, a.Remove(floor.Id));
+            Eq(Result.Supporting, a.Remove(wall.Id));
+            var door = Build(a, Piece.Door, 1, 1, 2);
+            Eq(Result.Ok, a.Remove(wall.Id));
+            Eq(Result.Ok, a.Toggle(door.Id));
+            var restored = new Adventure(a.Snapshot(Start));
+            Assert(restored.Lookup(door.Id).Value.Open);
+            Eq(Result.Ok, restored.Remove(roof.Id));
+            Eq(Result.Ok, restored.Remove(door.Id));
+            Eq(Result.Ok, restored.Remove(floor.Id));
+            Eq(110, restored.Bag(Item.Wood));
+            Eq(110, restored.Collected(Item.Wood));
+        }
+
+        private static void ChestOwnership()
+        {
+            var a = Rich();
+            var chest = Build(a, Piece.Chest);
+            Eq(Result.Ok, a.Transfer(Item.Iron, 20, true));
+            Eq(Result.NotEmpty, a.Remove(chest.Id));
+            var second = Build(a, Piece.Chest, 2);
+            Eq(Result.Ok, a.Remove(chest.Id));
+            Eq(Result.Ok, a.Transfer(Item.Iron, 20, false));
+            Eq(Result.Ok, a.Remove(second.Id));
+            Eq(110, a.Bag(Item.Iron));
+            Eq(110, a.Collected(Item.Iron));
+        }
+
+        private static void FullInventory()
+        {
+            var a = Rich();
+            var bench = Build(a, Piece.Bench);
+            var p = a.Snapshot(Start);
+            p.Bag[(int)Item.Wood] = p.Bag[(int)Item.Tonic] = p.Bag[(int)Item.Amber] = Stack;
+            var b = new Adventure(p);
+            Eq(Result.TooFull, b.Gather(Item.Wood));
+            Eq(Result.TooFull, b.Craft(Recipe.Tonic));
+            Eq(Result.TooFull, b.Remove(bench.Id));
+            Eq(Result.TooFull, b.Loot(Beast.Guard, out _, out _, out _));
+            Eq(p.Coins, b.Coins);
+            Eq(0, b.Revision);
+            Assert(!b.VaultOpen);
+        }
+
+        private static void ProductionTime()
+        {
+            var a = Rich();
+            var s = Build(a, Piece.Driller);
+            int t = Interval(1);
+            Eq(0, a.Produce(Start - 80));
+            Eq(0, a.Produce(Start + t - 1));
+            Eq(1, a.Produce(Start + t));
+            Eq(1, a.Produce(Start + t * 2 + 5));
+            var b = new Adventure(a.Snapshot(Start + 2 * t + 5));
+            Eq(0, b.Produce(Start + 2 * t + 5));
+            Eq(1, b.Produce(Start + 3 * t));
+            long now = Start + 6L * MaxOfflineSeconds;
+            Eq(Capacity(1) - 3, b.Produce(now));
+            Eq(0, b.Produce(now + 300));
+            Eq(Result.Ok, b.Collect(s.Id, now + 300, out int got));
+            Eq(Capacity(1), got);
+            Eq(0, b.Produce(now + 300));
+            Eq(Result.NothingReady, b.Collect(s.Id, now + 300, out _));
+            Eq(1, b.Produce(now + 300 + t));
+            Eq(Result.NotEmpty, b.Remove(s.Id));
+        }
+
+        private static void HelperUpgrade()
+        {
+            var a = Rich();
+            var helper = Build(a, Piece.Forester);
+            int coins = a.Coins;
+            Eq(Result.Ok, a.UpgradeHelper(helper.Id, Start));
+            Eq(Result.Ok, a.UpgradeHelper(helper.Id, Start));
+            Eq(Result.Limit, a.UpgradeHelper(helper.Id, Start));
+            Eq(1, a.Produce(Start + Interval(3)));
+            Eq(Result.Ok, a.Collect(helper.Id, Start + Interval(3), out _));
+            Eq(Result.Ok, a.Remove(helper.Id));
+            Eq(110, a.Bag(Item.Iron));
+            Eq(111, a.Bag(Item.Wood));
+            Eq(coins + GoalCoins(Goal.Collect) + GoalCoins(Goal.Gather) + GoalCoins(Goal.Ore), a.Coins);
+        }
+
+        private static void InvalidArchives()
+        {
+            var a = Rich();
+            Build(a, Piece.Bench);
+            var p = a.Snapshot(Start);
+            Assert(p.IsValid());
+            p.Buildings.Add(p.Buildings[0]);
+            Assert(!p.IsValid());
+            p = a.Snapshot(Start);
+            p.Bag[2] = -1;
+            Assert(!p.IsValid());
+            p = a.Snapshot(Start);
+            p.Xp = null;
+            Assert(!p.IsValid());
+        }
+
+        private static void Journey()
+        {
+            var a = new Adventure(Start);
+            for (int i = 0; i < 5; i++) { a.Gather(Item.Wood); a.Gather(Item.Stone); }
+            Build(a, Piece.Floor);
+            Build(a, Piece.Wall);
+            Build(a, Piece.Roof);
+            Build(a, Piece.Door, 1, 1, 2);
+            Build(a, Piece.Bench);
+            a.Visit(Region.Harbor);
+            a.Visit(Region.Wilds);
+            for (int i = 0; i < 4; i++) a.Gather(Item.Iron);
+            a.Loot(Beast.Moss, out _, out _, out _);
+            var s = Build(a, Piece.Driller, -1, 1);
+            Eq(Result.Ok, a.Craft(Recipe.IronBlade));
+            a.Loot(Beast.Guard, out _, out _, out _);
+            a.Visit(Region.Vault);
+            a.Loot(Beast.Warden, out _, out _, out _);
+            a.Produce(Start + Interval(1));
+            a.Collect(s.Id, Start + Interval(1), out _);
+            a.Trade(Item.Iron, 1, false);
+            var b = new Adventure(a.Snapshot(Start + 900));
+            Eq(Goal.Beyond, b.CurrentGoal);
+            Eq(1, b.Bag(Item.Heart));
+            Eq(6, b.Buildings.Count);
+        }
+
+        public static void Storage(Func<Profile, string> encode, Func<string, Profile> decode)
+        {
+            string root = Path.Combine(Path.GetTempPath(), "Windrest-test-" + Guid.NewGuid().ToString("N"));
+            string dir = Path.Combine(root, "island-1");
+            var store = new IslandStore(dir, encode, decode);
+            string file = Path.Combine(dir, "island.json");
+            try
+            {
+                Eq(LoadState.Empty, store.Load(out _));
+                var a = Rich();
+                Build(a, Piece.Driller);
+                a.Produce(Start + Interval(1));
+                store.Save(a.Snapshot(Start + Interval(1)));
+                a.Gather(Item.Stone);
+                store.Save(a.Snapshot(Start + 90));
+                Eq(LoadState.Ready, store.Load(out var p));
+                Eq(a.Bag(Item.Stone), p.Bag[(int)Item.Stone]);
+                Eq(1, p.Buildings[0].Stored);
+                File.WriteAllText(file, "{");
+                Eq(LoadState.Recovered, store.Load(out p));
+                Eq(110 - 5, p.Bag[(int)Item.Stone]);
+                store.Save(p);
+                Assert(Directory.GetFiles(dir, "*.previous-*").Length == 1);
+                p.Schema++;
+                File.WriteAllText(file, encode(p));
+                Eq(LoadState.Newer, store.Load(out _));
+                bool blocked = false;
+                try { store.Save(a.Snapshot(Start + 120)); }
+                catch (InvalidOperationException) { blocked = true; }
+                Assert(blocked);
+
+                // An interrupted initial rename leaves the only valid copy in the pending file.
+                store.Archive();
+                Eq(LoadState.Empty, store.Load(out _));
+                Directory.CreateDirectory(dir);
+                File.WriteAllText(file + ".pending", encode(a.Snapshot(Start + 140)));
+                Eq(LoadState.Recovered, store.Load(out var pending));
+                store.Save(pending);
+                File.WriteAllText(file, "{}");
+                Eq(LoadState.Recovered, store.Load(out var backup));
+                Eq(pending.Coins, backup.Coins);
+                store.Save(backup);
+                Eq(LoadState.Ready, store.Load(out _));
+
+                // A second process that loaded an earlier revision may not clobber newer progress.
+                var other = new IslandStore(dir, encode, decode);
+                Eq(LoadState.Ready, other.Load(out var stale));
+                a.Gather(Item.Iron);
+                store.Save(a.Snapshot(Start + 145));
+                blocked = false;
+                try { other.Save(stale); }
+                catch (IOException) { blocked = true; }
+                Assert(blocked);
+                Eq(LoadState.Ready, store.Load(out var updated));
+                Eq(a.Bag(Item.Iron), updated.Bag[(int)Item.Iron]);
+            }
+            finally
+            {
+                if (Directory.Exists(root)) Directory.Delete(root, true);
+            }
+        }
+    }
+}
