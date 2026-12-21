@@ -67,6 +67,8 @@ PlayMode 在独立的虚拟输入运行时注入键盘和鼠标状态。空间�
 
 ### 在窗口中复验
 
+用 [Windows 运行测量](performance.md)复现帧间隔、进程内存和切岛耗时。日常功能检查与性能测量分开运行。
+
 每次先构建 Review。建议每轮使用新名称，方便比较截图和日志。单项参数可选 `tour`、`ui`、`field`、`build`、`battle` 和 `port`，分别检查运动、菜单与语言、采集与背包、建造、战斗和港口。`build`、`battle` 会预置部分材料。`port` 先验证新档交易，最后用单独的星核验证稀有物品出售。
 
 `battle` 会分别验证站在预警内、跑出范围和闪避迎击。检查 `riposte-ready.png` 的倒计时、`riposte.png` 的增伤反馈和 `blade-1.png` 至 `blade-3.png` 的连击动作。

@@ -11,6 +11,8 @@ namespace ReGame
     [DisallowMultipleComponent]
     public sealed partial class GameApp : MonoBehaviour
     {
+        private const int TargetFrameRate = 120;
+        private const float MaximumStep = .05f;
         private Palette paint;
         private Camera eyes;
         private Hero hero;
@@ -42,7 +44,7 @@ namespace ReGame
         private void Awake()
         {
             useGUILayout = false;
-            Application.targetFrameRate = 120;
+            Application.targetFrameRate = TargetFrameRate;
             QualitySettings.vSyncCount = 0;
             paint = new Palette();
             eyes = Node(transform, "Eyes").gameObject.AddComponent<Camera>();
@@ -280,7 +282,7 @@ namespace ReGame
 
         private void Update()
         {
-            float dt = Mathf.Min(.05f, Time.unscaledDeltaTime);
+            float dt = Mathf.Min(MaximumStep,Time.unscaledDeltaTime);
             worldTime += dt;
             pageTime += dt;
             alertTime -= dt;
