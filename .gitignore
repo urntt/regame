@@ -1,0 +1,45 @@
+# Unity regenerates these directories at the project root.
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/TestResults/
+/Artifacts/
+
+# Generated IDE projects and local preferences.
+/.vs/
+/.idea/
+/.vscode/
+/*.csproj
+/*.sln
+/*.slnx
+/*.user
+/*.userprefs
+/*.pidb
+/*.booproj
+/*.unityproj
+*.suo
+*.csproj.user
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Developer-local credentials, signing material and play data.
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.mobileprovision
+/LocalSaves/
+/LocalSettings/
+/Unity_lic.ulf
+
+# Keep Assets (including .meta), Packages and ProjectSettings under version control.

@@ -1,0 +1,34 @@
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.cs text eol=lf
+*.asmdef text eol=lf
+*.asmref text eol=lf
+*.meta text eol=lf
+*.unity text eol=lf
+*.prefab text eol=lf
+
+# Keep binary source assets intact. Unity .asset files can be text or binary.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.psd binary
+*.tga binary
+*.exr binary
+*.hdr binary
+*.fbx binary
+*.blend binary
+*.glb binary
+*.ttf binary
+*.otf binary
+*.woff2 binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.flac binary
+*.mp4 binary
+*.webm binary
+*.unitypackage binary
+*.zip binary
