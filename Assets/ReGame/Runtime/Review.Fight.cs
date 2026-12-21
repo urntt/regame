@@ -123,10 +123,19 @@ namespace ReGame
             Ticks(1,new PlayerInput { Dodge = true, Move = Vector2.right });
             Ticks(5);
             Require(hero.Dodging && !moss.Charging && hp == wounded,"dodge avoids impact inside warning");
+            Require(life.Riposte > 0 && life.Riposte <= Combat.RiposteWindow,"overlap arms riposte");
+            yield return Snap("riposte-ready");
             Ticks(30);
             Ticks(1,new PlayerInput { UseFood = true });
             Require(hp > wounded && game.Bag(Item.Berry) == 4,"food heals and consumes berries");
             Approach(moss.Center,2.46f);
+            int prior = moss.Health;
+            Ticks(1,new PlayerInput { Attack = true });
+            int hit = prior-moss.Health;
+            Require(life.Riposte == 0 && (hit == Combat.Damage(game.Attack,false,1,false,true) ||
+                hit == Combat.Damage(game.Attack,true,1,false,true)),"riposte damage on a real target");
+            Ticks(6);
+            yield return Snap("riposte");
             WaitForAttack(moss,.72f);
             before = hp;
             Ticks(58,new PlayerInput { Move = Vector2.left,Run = true });
@@ -147,6 +156,15 @@ namespace ReGame
             Require(level.Zone == Region.Home && hp == game.MaxHealth && amber == game.Bag(Item.Amber),"safe after fall");
             Travel(Region.Wilds);
             Approach(encounter.Boss.Center,2.63f);
+            for (int stage = 1; stage <= Combat.BladesPerCombo; stage++)
+            {
+                for (int tick = 0; tick < 60 && life.AttackDelay > 0; tick++) Ticks(1);
+                Require(life.AttackDelay <= 0,"blade recovered");
+                Simulate(new PlayerInput { Attack = true });
+                Require(life.Combo == stage,"blade sequence stage "+stage);
+                Ticks(6);
+                yield return Snap("blade-"+stage);
+            }
             WaitForAttack(encounter.Boss,.63f);
             Require(encounter.WarningAt(hero.Position) == encounter.Boss,"prioritize quake over incoming bolts");
             for (int frame = 0; frame < 360 && life.Alive; frame++)

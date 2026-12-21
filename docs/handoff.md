@@ -26,5 +26,6 @@
 - 材料引导接入后 .NET 与 EditMode 各 24 项，PlayMode 20 项通过。Windows Review 通过 1024×768 的 `plans`、1366×768 的 `build`、1440×900 的 `journey` 与 `resume`。核对了两棵树和两块石头建工作台后的缺口，检查了屋顶支撑、追踪前置配方、助手和航图。
 - 风铃与伙伴接入后 .NET 和 EditMode 各 28 项，PlayMode 20 项通过。Windows Review 通过 1366×768、1280×720、1024×768 的 `chimes`，从空档徒步敲响八座风铃、回港领养、休息和重开召回。用上一版实际产生的独立测试档复验了 `resume`，保留的第 1 版与原件散列相同。再次通过 `battle`、`port`、`audio`、`journey` 和 `resume`。
 - 家具接入后 .NET 和 EditMode 各 35 项，PlayMode 20 项通过。Windows Review 的 `home` 在 1366×768、1440×900、1024×768 验证了两栏、床、台阶和室内、照明、种植、换色、升级、星核台及存档。复验了 `build`、`plans`、`chimes`、`journey` 与 `resume`。第 1 版及第 2 版实际产生的测试档独立迁入第 3 版，原件与保留副本散列相同，离线四轮产量不重复。
+- 反击接入后 .NET 和 EditMode 各 38 项，PlayMode 20 项通过。Windows Review 在 1280×720 通过 `battle`，验证闪过猛扑、增伤、连击三段、首领血条和重试。在 1366×768 再次通过 `chimes`、`journey` 和 `resume`。
 - 内容规模、离线收益、存档周期和性能数字仍需实际试玩。按[待确认事项](decisions/review.md)逐项核对。
 - 仓库未配置自动化 CI。Git 远端状态以当前分支和远端记录为准。后续交接按阶段更新本文，历史理由保留在决策记录中。

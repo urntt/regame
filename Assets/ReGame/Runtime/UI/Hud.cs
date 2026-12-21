@@ -25,7 +25,7 @@ namespace ReGame
                 BattleHud();
             }
             DrawNotices();
-            fx.DrawNumbers(ui);
+            fx.DrawNumbers(ui,encounter?.Boss is { Alive: true, Aggressive: true } ? 207 : 107);
             ExplorationLabels();
             if (level.Merchant) MerchantLabel();
             if (chime != null)

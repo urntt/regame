@@ -93,13 +93,15 @@ namespace ReGame
             });
         }
 
-        public void Slash(Vector3 point, Vector3 facing, Color32 color, float size = 2.25f)
+        public void Slash(Vector3 point, Vector3 facing, Color32 color, int stage, float size)
         {
             float angle = Mathf.Atan2(facing.x,facing.z);
+            float bank = stage == 2 ? -.48f : stage == 3 ? .12f : .36f;
+            float arc = stage == 2 ? -2.46f : stage == 3 ? 3.01f : 2.26f;
             waves.Add(new Wave
             {
-                Point = point, Normal = (Vector3.up + Polar(angle + Mathf.PI/2,.36f)).normalized,
-                Start = angle - 1.13f, Arc = 2.26f, Size = size, Color = color, Span = .26f
+                Point = point, Normal = (Vector3.up+Polar(angle+Mathf.PI/2,bank)).normalized,
+                Start = angle-arc*.5f, Arc = arc, Size = size, Color = color, Span = stage == 3 ? .341f : .26f
             });
         }
 
@@ -112,7 +114,7 @@ namespace ReGame
             });
         }
 
-        public void DrawNumbers(Interface ui)
+        public void DrawNumbers(Interface ui, float clearAbove)
         {
             foreach (var label in labels)
             {
@@ -120,7 +122,12 @@ namespace ReGame
                 if (point.z < .1f) continue;
                 float x = point.x / ui.Scale, y = ui.H - point.y / ui.Scale;
                 float size = label.Size * (1 + .32f * Mathf.Sin(Mathf.Clamp01(label.Time * 6)*Mathf.PI));
-                ui.Alpha = Mathf.Clamp01((.9f-label.Time)*4);
+                // Compress the last part of the rise before a hit would cover the compass or a boss bar.
+                float visibility = Mathf.Clamp01((y+52)/98);
+                float room = y-clearAbove;
+                if (room < 120)
+                    y = clearAbove + 120*Mathf.Exp((room-120)/120);
+                ui.Alpha = visibility*Mathf.Clamp01((.9f-label.Time)*4);
                 ui.Mid(x-100,y-24,200,48,label.Text,size,label.Color,true,true);
             }
             ui.Alpha = 1;
@@ -164,9 +171,9 @@ namespace ReGame
                 float width = Mathf.Min(radius*.5f,(slash ? .31f : .24f)*(1-t));
                 var color = s.Color;
                 color.a = (byte)(color.a * (1-t));
-                float a = s.Start + (slash ? t * 1.63f : 0);
+                float a = s.Start + (slash ? t*s.Arc*.72f : 0);
                 drawing.Ring(s.Point,s.Normal,radius,width,color,48,a,s.Arc*(slash ? (1-t*.74f) : 1));
-                drawing.Ring(s.Point,s.Normal,radius*.86f,width*.27f,color,48,a-.15f,s.Arc*(slash ? .55f : 1));
+                drawing.Ring(s.Point,s.Normal,radius*.86f,width*.27f,color,48,a-.15f*Mathf.Sign(s.Arc),s.Arc*(slash ? .55f : 1));
             }
             drawing.Write(sparks);
             empty = drawing.Count == 0;

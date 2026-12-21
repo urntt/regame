@@ -44,6 +44,13 @@ namespace ReGame
                     ui.Line(ui.X+i*d,ui.Y+j*d,ui.X+i*(d+7),ui.Y+j*(d+7),Ivory,2.5f);
             }
             if (encounter == null) return;
+            if (life.Riposte > 0)
+            {
+                ui.Fill(29,147,249,52,ShadeColor,8);
+                ui.IconAt(Icon.Sword,54,170,34);
+                ui.Left(79,151,189,32,T($"左键反击   +{Combat.RiposteBonus}%", $"LMB Riposte   +{Combat.RiposteBonus}%"),17,Honey,true);
+                ui.Bar(42,184,222,7,life.Riposte/Combat.RiposteWindow,Honey);
+            }
             if (encounter.Boss is { Alive: true, Aggressive: true } boss) BossBar(boss);
             if (encounter.Vault && !encounter.Won)
             {

@@ -1,3 +1,4 @@
+using ReGame.Core;
 using UnityEngine;
 using static ReGame.Art;
 
@@ -15,6 +16,7 @@ namespace ReGame
         private float stride, air, grace, jumpBuffer, sprint, boom, swipe, swipeLength, impact, sway;
         private Vector3 planar, dashDir;
         private bool heavy;
+        private int stroke;
         private Tool shown;
         private int armor = -1, sword = -1;
         public float Yaw, Pitch;
@@ -127,10 +129,11 @@ namespace ReGame
             hand.gameObject.SetActive(show && !Third);
         }
 
-        public void Strike(bool power)
+        public void Strike(bool power, int stage = 1)
         {
             heavy = power;
-            swipeLength = power ? 0.55f : 0.345f;
+            stroke = stage;
+            swipeLength = power ? .535f : stage == 3 ? .5f : .345f;
             swipe = swipeLength;
         }
 
@@ -156,8 +159,8 @@ namespace ReGame
             Jumped = Dodged = Stepped = false;
             if (cmd.Dodge && DodgeCooldown <= 0 && Stamina >= 25)
             {
-                DashTime = 0.245f;
-                DodgeCooldown = 0.62f;
+                DashTime = Combat.DodgeDuration;
+                DodgeCooldown = Combat.DodgeCooldown;
                 dashDir = move.sqrMagnitude > 0.1f ? move.normalized : -Facing;
                 Stamina -= 25;
                 Dodged = true;
@@ -192,8 +195,11 @@ namespace ReGame
         {
             float gait = Mathf.Sin(stride) * sway;
             float bob = Mathf.Sin(Time.time * 2.45f) * 0.003f + Mathf.Cos(stride * 2) * sway * 0.024f;
-            float cut = swipe <= 0 ? 0 : Mathf.Sin(Mathf.PI * Mathf.Pow(1f - swipe / swipeLength, 0.71f));
-            float roll = Motion * (impact * 1.8f + DashTime * 11 + gait * 0.49f - cut * 1.7f);
+            float progress = swipe <= 0 ? 1 : 1f-swipe/swipeLength;
+            float cut = swipe <= 0 ? 0 : Mathf.Sin(Mathf.PI*Mathf.Pow(progress,.71f));
+            float reverse = stroke == 2 ? -1 : 1;
+            float finish = stroke == 3 ? cut : 0;
+            float roll = Motion * (impact * 1.8f + DashTime * 11 + gait * 0.49f - reverse*cut*1.7f);
             Vector3 eye = Head + Y(Motion * (bob - DashTime * 0.61f + impact * 0.046f));
             var aim = Rot(Pitch - impact * 2.5f * Motion, Yaw, roll);
             if (Third)
@@ -219,18 +225,21 @@ namespace ReGame
                 float leg = Grounded ? gait * 35 : -22;
                 leftFoot.localRotation = Rot(leg,0,0);
                 rightFoot.localRotation = Rot(-leg,0,0);
-                leftArm.localRotation = Rot(-leg * 0.62f,0,6);
-                rightArm.localRotation = Rot(-21 + leg * 0.46f - cut * 78, 0, -8 + cut * 21);
+                leftArm.localRotation = Rot(-leg*.62f+cut*22,0,6+cut*16);
+                rightArm.localRotation = Rot(-21+leg*.46f-cut*73-finish*9,
+                    reverse*cut*(progress*130-41),-8+reverse*cut*29-finish*42);
                 body.localPosition = Y(Mathf.Abs(gait) * 0.062f - DashTime * 0.47f);
-                body.localRotation = Rot(DashTime * 65 + sprint * 6, -cut * 42, -DashTime * 26);
+                body.localRotation = Rot(DashTime*65+sprint*6+finish*15,-cut*reverse*39,-DashTime*26+cut*reverse*6);
             }
             if (!showHand) return;
             float t = Mathf.Tan(eyes.fieldOfView * Mathf.Deg2Rad / 2);
-            float swing = cut * (heavy ? 1.54f : 1f);
+            float swing = cut * (heavy ? 1.54f : stroke == 2 ? .79f : stroke == 3 ? 1.31f : 1f);
             float offsetX = Mathf.Min(1.78f,eyes.aspect) * 0.58f;
+            float lift = stroke == 2 ? cut*.067f : finish*.022f;
             hand.localPosition = V(t * 0.198f * (offsetX - swing * 1.14f) + gait * Motion * 0.008f,
-                -t * (0.159f + cut * 0.024f) + bob * 0.32f * Motion, 0.202f + 0.10f * cut);
-            hand.localRotation = Rot(12 + 54 * cut + 6 * sprint, -7 - 39 * swing, -6 + 74 * swing + gait * 3);
+                -t*(.159f+cut*.024f-lift)+bob*.32f*Motion,.202f+.1f*cut+finish*.061f);
+            hand.localRotation = Rot(12+54*cut+6*sprint+finish*15,
+                -7-39*swing*reverse,-6+74*swing*reverse+gait*3-finish*39);
         }
     }
 }

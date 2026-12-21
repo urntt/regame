@@ -72,6 +72,8 @@
 
 红色外圈是受击边界。白圈接近外圈时，沿移动方向按 C 闪避，或提前跑出圈外。遇到晶灯灵时，留意地面的虚线，横移躲开法球。Q 会消耗红莓，重伤或没有红莓时优先使用药剂。食物还能暂时加快魔力恢复。
 
+如果闪避时恰好避开一次命中，左上角会亮起金色反击条。两秒内用左键打中敌人，这一击多造成 50% 伤害。挥空和使用右键技能都会保留机会，计时仍会继续。
+
 收集赤铁矿和灵珀，回岛在工作台锻造赤铁剑与胸甲。挑战林地北面的遗迹守卫后，航图会永久开放星坠神殿。走到祭坛中央迎战两波守卫，接着挑战星冕守望者。半血后它会连续放出两轮星环，留好闪避。
 
 倒下或坠落会保留物品、金币和成长。离开副本会重置本轮战斗。前三次通关各有一件不同的饰品，打开背包可切换。星核可以带回家锻造破晓装备。
@@ -157,6 +159,8 @@ At the entrance to the Chiming Wilds, look left for camp and right for the quarr
 Find a green Mossling. Move close, face it and hold the left mouse button. Every third strike hits harder. Right-click to spend mana on Windburst when surrounded. To keep mining with a creature in reach, aim at the ore and hold E.
 
 The red outline marks the danger zone. Move out early or dodge with C as the white ring reaches the edge. Watch the dashed lines and sidestep a Glimmer’s bolts. Q uses a sunberry, favoring a tonic if badly hurt or out of berries. Food also accelerates mana recovery for a few seconds.
+
+Dodge through an incoming hit to light the gold riposte bar in the top left. Land a left-click strike within two seconds for 50% extra damage. A miss or a Windburst leaves the riposte available while the timer runs.
 
 Collect iron and amber, then forge an iron blade and mail at home. Defeat Stonewatch in the north to unlock Starfall Vault on the map. Walk onto the altar, clear two waves of defenders and face the Astral Warden. Below half health its nova pulses twice. Keep a dodge in reserve.
 

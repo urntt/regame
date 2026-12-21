@@ -130,7 +130,7 @@ namespace ReGame
             Tip("V   /   F5",T("切换第一、第三人称","Switch first / third person"));
             Tip(T("左键","LMB"),T("按住攻击或采集，自动切换工具","Hold to attack or auto-gather"));
             Tip(T("右键","RMB"),T("释放范围风刃","Cast Windburst"));
-            Tip("C / Ctrl",T("朝移动方向闪避，站立时后撤","Dodge in motion or backstep"));
+            Tip("C / Ctrl",T("闪避来袭，成功后可用左键反击","Dodge a hit and riposte with LMB"));
             Tip("Q",T("吃红莓或喝药剂","Use a berry or tonic"));
             Tip("E",T("交互   ·   按住采集","Interact   ·   Hold to gather"));
             Tip(T("1–3 / 滚轮","1–3 / Scroll"),T("切换佩剑、斧头与矿镐","Select sword, axe or pick"));

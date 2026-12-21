@@ -16,7 +16,8 @@ namespace ReGame.Tests
             ProductionTime, HelperUpgrade, InvalidArchives, Journey, DamageRules, StrikeTiming,
             RecoveryAndDeath, Patterns, FirstHomeSupplies, ForgeSupplies, ProductionSupplies,
             ChimesOutOfOrder, CompanionPersistence, InvalidWindChimes,
-            Terrace, Repaint, Garden, BulkCollection, RelayCapacity, FurnishingCosts
+            Terrace, Repaint, Garden, BulkCollection, RelayCapacity, FurnishingCosts,
+            DodgeDuringVolley, RiposteConsumption, RiposteExpiry
         };
 
         private static void Assert(bool condition, string message = "Unexpected state")
@@ -417,6 +418,69 @@ namespace ReGame.Tests
             Assert(casts >= 3 && casts < 12);
             Eq(Result.LowMana,life.Swing(true,1,out _));
             Eq(0f,life.SkillDelay);
+        }
+
+        private static void DodgeDuringVolley()
+        {
+            var life = new Life(Rich());
+            Eq(0,life.Hit(0,true,out bool noAttack));
+            Assert(!noAttack);
+            Eq(0f,life.Riposte);
+            Eq(0,life.Hit(30,true,out bool first));
+            Assert(first);
+            Eq(Combat.RiposteWindow,life.Riposte);
+            life.Tick(.1f,false);
+            float remaining = life.Riposte;
+            Eq(0,life.Hit(30,true,out bool second));
+            Assert(!second);
+            Eq(remaining,life.Riposte);
+            Eq(100,life.Health);
+            life.Tick(Combat.DodgeCooldown,false);
+            life.Hit(18,true,out bool again);
+            Assert(again);
+            Eq(Combat.RiposteWindow,life.Riposte);
+        }
+
+        private static void RiposteConsumption()
+        {
+            var a = Rich();
+            var life = new Life(a);
+            life.Hit(25,true);
+            Eq(Result.Ok,life.Swing(false,99,out var missed,false));
+            Assert(!missed.Riposte && life.Riposte > 0);
+            Eq(Result.Cooldown,life.Swing(false,99,out _,true));
+            Assert(life.Riposte > 0);
+            life.Tick(.4f,false);
+            Eq(Result.Ok,life.Swing(true,0,out var burst,true));
+            Assert(!burst.Riposte && life.Riposte > 0);
+            Eq(Combat.Damage(a.Attack,true,0,true),burst.Damage);
+            life.Tick(.56f,false);
+            Eq(Result.Ok,life.Swing(false,0,out var counter,true));
+            Assert(counter.Critical && counter.Riposte);
+            Eq(32,counter.Damage);
+            Eq(0f,life.Riposte);
+            life.Tick(.4f,false);
+            Eq(Result.Ok,life.Swing(false,99,out var next,true));
+            Assert(!next.Riposte);
+            Eq(Combat.Damage(a.Attack,false,2,false),next.Damage);
+        }
+
+        private static void RiposteExpiry()
+        {
+            var a = Rich();
+            var life = new Life(a);
+            life.Hit(25,true);
+            life.Tick(Combat.RiposteWindow,false);
+            life.Swing(false,99,out var strike,true);
+            Assert(!strike.Riposte);
+            Eq(a.Attack,strike.Damage);
+            life.Hit(25,true);
+            life.Restore();
+            Eq(0f,life.Riposte);
+            life.Hit(25,true);
+            life.ClearRiposte();
+            Eq(0f,life.Riposte);
+            Eq(0,a.Revision);
         }
 
         private static void RecoveryAndDeath()

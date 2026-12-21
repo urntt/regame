@@ -36,15 +36,16 @@ namespace ReGame.Core
     public readonly struct Strike
     {
         public readonly int Damage;
-        public readonly bool Critical, Burst;
+        public readonly bool Critical, Burst, Riposte;
         public readonly int Stage;
 
-        internal Strike(int damage, bool critical, bool burst, int stage)
+        internal Strike(int damage, bool critical, bool burst, int stage, bool riposte)
         {
             Damage = damage;
             Critical = critical;
             Burst = burst;
             Stage = stage;
+            Riposte = riposte;
         }
     }
 
@@ -54,6 +55,10 @@ namespace ReGame.Core
         public const float FoodDuration = 9;
         public const float SurgeCooldown = 3.2f;
         public const float Invulnerable = .62f;
+        public const float DodgeDuration = .245f;
+        public const float DodgeCooldown = .62f;
+        public const float RiposteWindow = 2;
+        public const int RiposteBonus = 50;
         public const float BladeReach = 3.02f;
         public const float BurstRadius = 5.9f;
         public const float ChainWindow = 1.03f;
@@ -117,10 +122,12 @@ namespace ReGame.Core
             return (int)Math.Max(1, ((long)damage * (100-defense) + 50)/100);
         }
 
-        public static int Damage(int attack, bool critical, int stage, bool burst)
+        public static int Damage(int attack, bool critical, int stage, bool burst, bool riposte = false)
         {
             int factor = burst ? 245 : stage == 3 ? 164 : stage == 2 ? 111 : 100;
-            return (int)Math.Max(1,((long)attack*factor*(critical ? 100+CriticalBonus : 100)+5000)/10000);
+            int bonus = !burst && riposte ? 100+RiposteBonus : 100;
+            long scaled = (long)attack*factor*(critical ? 100+CriticalBonus : 100)*bonus;
+            return (int)Math.Max(1,(scaled+500000)/1000000);
         }
     }
 
@@ -128,7 +135,7 @@ namespace ReGame.Core
     public sealed class Life
     {
         private readonly Adventure player;
-        private float recovery, rest, comboTime;
+        private float recovery, rest, comboTime, riposteLock;
         private int hp;
         public int Health => hp;
         public float Mana { get; private set; }
@@ -138,6 +145,7 @@ namespace ReGame.Core
         public float EatDelay { get; private set; }
         public float FoodBuff { get; private set; }
         public int Combo { get; private set; }
+        public float Riposte { get; private set; }
         public bool Alive => hp > 0;
         public bool InCombat => rest > 0;
         public int ManaRate => Combat.ManaPerSecond + (FoodBuff > 0 ? 5 : 0) +
@@ -154,8 +162,11 @@ namespace ReGame.Core
             hp = player.MaxHealth;
             Mana = Rules.MaxMana;
             Immunity = rest = recovery = comboTime = EatDelay = FoodBuff = SkillDelay = AttackDelay = 0;
+            ClearRiposte();
             Combo = 0;
         }
+
+        public void ClearRiposte() => riposteLock = Riposte = 0;
 
         public void ClampHealth() => hp = Math.Min(hp,player.MaxHealth);
 
@@ -167,6 +178,8 @@ namespace ReGame.Core
             SkillDelay = Math.Max(0,SkillDelay-dt);
             EatDelay = Math.Max(0,EatDelay-dt);
             comboTime = Math.Max(0,comboTime-dt);
+            riposteLock = Math.Max(0,riposteLock-dt);
+            Riposte = Math.Max(0,Riposte-dt);
             if (comboTime <= 0) Combo = 0;
             Mana = Math.Min(Rules.MaxMana,Mana + dt * ManaRate);
             FoodBuff = Math.Max(0,FoodBuff-dt);
@@ -192,8 +205,9 @@ namespace ReGame.Core
 
         public void Engage() => rest = 5.4f;
 
-        /// <summary>Consume one action. All targets in its arc receive the same critical roll.</summary>
-        public Result Swing(bool burst, int roll, out Strike strike)
+        /// <summary>Consume one action. All targets in the arc share one critical roll and one riposte.
+        /// The scene reports whether there is an unobstructed blade target before consuming the bonus.</summary>
+        public Result Swing(bool burst, int roll, out Strike strike, bool meleeInReach = false)
         {
             strike = default;
             if (!Alive || roll < 0 || roll >= 100) return Result.Invalid;
@@ -215,14 +229,31 @@ namespace ReGame.Core
                 AttackDelay = Combo == Combat.BladesPerCombo ? .52f : .347f;
             }
             bool crit = roll < player.CritPercent;
-            strike = new Strike(Combat.Damage(player.Attack,crit,Combo,burst),crit,burst,Combo);
+            bool counter = !burst && meleeInReach && Riposte > 0;
+            if (counter) Riposte = 0;
+            strike = new Strike(Combat.Damage(player.Attack,crit,Combo,burst,counter),crit,burst,Combo,counter);
             return Result.Ok;
         }
 
         /// <summary>Returns actual hit point loss. A blocked hit consumes neither health nor grace time.</summary>
-        public int Hit(int power, bool dodging)
+        public int Hit(int power, bool dodging) => Hit(power,dodging,out _);
+
+        /// <summary>A hit that overlaps a dodge opens one counter window, even in a volley.</summary>
+        public int Hit(int power, bool dodging, out bool armed)
         {
-            if (!Alive || power <= 0 || dodging || Immunity > 0) return 0;
+            armed = false;
+            if (!Alive || power <= 0) return 0;
+            if (dodging)
+            {
+                if (riposteLock <= 0)
+                {
+                    riposteLock = Combat.DodgeDuration;
+                    Riposte = Combat.RiposteWindow;
+                    armed = true;
+                }
+                return 0;
+            }
+            if (Immunity > 0) return 0;
             int damage = Math.Min(hp,Combat.Mitigate(power,player.Defense));
             hp -= damage;
             Engage();

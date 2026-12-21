@@ -20,20 +20,22 @@ namespace ReGame
         private void Engage()
         {
             wave = 0;
+            life?.ClearRiposte();
             whiteFlash = redFlash = hitStop = burstBuffer = 0;
             encounter = level.Zone is Region.Wilds or Region.Vault ? new Encounter(level,fx,Hurt,sounds.Threat) : null;
         }
 
         private void Swing(bool burst)
         {
-            Result state = life.Swing(burst,rolls.Next(100),out Strike attack);
+            bool inReach = !burst && encounter?.InReach(hero) == true;
+            Result state = life.Swing(burst,rolls.Next(100),out Strike attack,inReach);
             if (state != Result.Ok)
             {
                 if (burst && state == Result.LowMana) Notify(Reason(state),Ice,1.24f);
                 return;
             }
-            if (burst || (encounter?.InReach(hero) ?? false)) Wield(Tool.Sword);
-            hero.Strike(burst);
+            if (burst || inReach) Wield(Tool.Sword);
+            hero.Strike(burst,attack.Stage);
             sounds.Sound(burst ? Cue.Burst : Cue.Swing,1,0,burst ? 1 : .96f+attack.Stage*.053f);
             Vector3 origin = hero.Position+Y(1.15f);
             if (burst)
@@ -45,7 +47,15 @@ namespace ReGame
                 hero.Kick(.36f);
             }
             else if (hero.Third || encounter != null)
-                fx.Slash(origin,hero.Facing,game.Blade >= 2 ? Aqua : Cream,2.16f+attack.Stage*.23f);
+            {
+                var color = attack.Riposte ? Gold : game.Blade >= 2 ? Aqua : Cream;
+                fx.Slash(origin,hero.Facing,color,attack.Stage,2.16f+attack.Stage*.23f);
+                if (attack.Riposte)
+                {
+                    sounds.Sound(Cue.Burst,.56f,0,1.24f);
+                    fx.Slash(origin+Y(.16f),hero.Facing,Aqua,attack.Stage == 2 ? 1 : 2,2.94f);
+                }
+            }
             if (encounter == null) return;
             foreach (var e in encounter.Enemies)
             {
@@ -85,9 +95,10 @@ namespace ReGame
                 if (lost <= 0) continue;
                 sounds.Sound(attack.Critical ? Cue.Critical : Cue.Impact);
                 Vector3 point = e.Center + (hero.Head-e.Center).normalized*e.Spec.Radius;
-                fx.Scatter(point,attack.Critical ? Gold : e.Essence,attack.Critical ? 19 : 11,1.03f);
-                bool strong = attack.Critical || burst;
-                fx.Number(point+Y(.38f),lost+(attack.Critical ? "!" : ""),attack.Critical ? Honey :
+                bool strong = attack.Critical || burst || attack.Riposte;
+                fx.Scatter(point,attack.Critical || attack.Riposte ? Gold : e.Essence,strong ? 19 : 11,1.03f);
+                string text = (attack.Riposte ? T("反击  ","Riposte  ") : "")+lost+(attack.Critical ? "!" : "");
+                fx.Number(point+Y(.38f),text,attack.Critical || attack.Riposte ? Honey :
                     burst ? Sea : Snow,strong ? 33 : 24);
                 whiteFlash = .23f;
                 hitStop = strong ? .059f : .029f;
@@ -97,13 +108,14 @@ namespace ReGame
 
         private void Hurt(int power)
         {
-            if (hero.Dodging)
+            int loss = life.Hit(power,hero.Dodging,out bool armed);
+            if (armed)
             {
                 sounds.Sound(Cue.Parry);
-                fx.Number(hero.Head+hero.Facing*2.41f,T("闪避","Dodged"),Sea,19);
+                fx.Pulse(hero.Position+Y(.135f),Aqua,2.67f,.37f);
+                fx.Number(hero.Head+hero.Facing*2.41f,T("闪避成功","Dodged"),Sea,19);
                 return;
             }
-            int loss = life.Hit(power,false);
             if (loss <= 0) return;
             sounds.Sound(Cue.Hurt);
             fx.Number(hero.Head+hero.Facing*2.64f-Y(.35f),"-"+loss,Sunset,24);
