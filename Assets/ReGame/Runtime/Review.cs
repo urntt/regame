@@ -242,6 +242,7 @@ namespace ReGame
             yield return Click(new ActionKey(ActionId.Tab,1));
             yield return Snap("equipment");
             yield return Click(new ActionKey(ActionId.Tab,2));
+            Require(NextUnlock(Item.Berry).Contains(NameOf(Piece.Gardener)),"gardener discovery at the berry collection threshold");
             yield return Snap("skills");
             yield return Click(new ActionKey(ActionId.Tab,3));
             yield return Snap("journey");

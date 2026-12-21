@@ -13,7 +13,7 @@
 3. 另选一格，用 1 铺地基。继续瞄准这块地基，选 2 立墙或 3 安门，用 R 转向。至少有一面墙或门就能选 4 盖屋顶。5 在地基外侧铺台阶，记得给它留空地。退出建造后对准门按 E。
 4. 想换位置时，进入建造模式，对准已有构件长按 X。先拆屋顶和墙，再拆地基。拆除退回材料，容器有存货时需要先取出。地上暂时隐藏的树木和矿石会再次出现。
 
-按 J 查看推荐目标和详细提示。允许乱序完成，奖励自动发放。按 Tab 查看背包和装备。收集进度来自采集、战利品和助手产物。消耗材料不会减少进度，买入材料也不会增加它。
+按 J 查看推荐目标和详细提示。允许乱序完成，奖励自动发放。按 Tab 查看背包和装备。「技能与收集」能看到七种资源的累计数量、下一张图纸和助手待领产量。收集进度来自采集、战利品和助手产物。消耗材料不会减少进度，买入材料也不会增加它。
 
 想做某件装备时，在工作台选中配方，按 T 追踪。建造时选中构件或查看助手升级时也可以按 T。右上角会提示还差什么、前置装备和材料来源，按 M 可以看到建议去的岛。完成目标会自动结束追踪。平时按 T 取消，退出本次旅程也会清除追踪。追踪不消耗材料。
 
@@ -99,7 +99,7 @@ Choose **Start journey** to use the first free slot. **Continue** opens your mos
 3. Use 1 to place a foundation on another plot. Aim at the foundation and choose 2 for a wall or 3 for a doorway. Rotate with R. One wall or doorway is enough to support a roof with 4. Leave a free plot outside for stairs with 5. Exit build mode and press E to open the door.
 4. In build mode, aim at a placed part and hold X to dismantle it. Remove roofs and walls before foundations. Materials are refunded. Empty containers first. Natural resources hidden by buildings reappear when the plot is cleared.
 
-Press J for the next milestone and tips. Complete milestones in any order. Rewards are automatic. Use Tab for your inventory and gear. Gathering, loot and helpers advance collections. Spending materials and buying supplies leave collection progress unchanged.
+Press J for the next milestone and tips. Complete milestones in any order. Rewards are automatic. Use Tab for your inventory and gear. **Skills & collections** shows all seven resource totals, your next blueprints and unclaimed helper output. Gathering, loot and helpers advance collections. Spending materials and buying supplies leave collection progress unchanged.
 
 Select a recipe at a workbench, a part in build mode or a helper upgrade. Press T to track the supplies. The top-right hint shows missing items, prerequisites and where to look. Press M for a suggested island. Finish the project, press T during play or leave the session to clear the pin. Tracking costs nothing.
 

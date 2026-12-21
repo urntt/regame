@@ -148,15 +148,15 @@ namespace ReGame
             Item.Stone => T("从灰色岩石中开采。坚实的地基、工作台和助手都需要青石。",
                 "Quarry gray boulders. Foundations, workbenches and helpers all need stone."),
             Item.Iron => T("从鸣晶林地的橙色矿脉获得。赤铁装备与生产助手的主要材料。",
-                "Mine orange veins in the Wilds. Used in iron gear and both production helpers."),
+                "Mine orange veins in the Wilds. Used in iron gear and production helpers."),
             Item.Crystal => T("在林地深处寻找紫色晶簇。这些会发光的晶体能强化装备与助手。",
                 "Look deeper in the Wilds for glowing purple clusters. Upgrade your gear and helpers."),
             Item.Amber => T("击败苔团兽、晶灯灵或遗迹守卫获得。用它将灵力注入锻造的装备。",
                 "Dropped by Mosslings, Glimmers and Stonewatch. Infuse your equipment with its magic."),
-            Item.Heart => T("星冕守望者留下的碎片。制作破晓装备需要星核，商人无法供应。",
-                "A fragment of the Astral Warden. Needed for dawn equipment. The merchant cannot supply it."),
-            Item.Berry => T($"红莓灌木的果实。恢复 {Rules.BerryHeal} 点生命并暂时加快魔力回复。两颗可以酿成一瓶药剂。",
-                $"Restores {Rules.BerryHeal} HP and briefly boosts mana recovery. Find red bushes or brew two berries into a tonic."),
+            Item.Heart => T("星冕守望者留下的碎片。可锻造破晓装备，或建星核台集中领取助手产物。商人无法供应。",
+                "A fragment of the Astral Warden. Forge dawn gear or build a star relay to collect all helper output. Not sold in stores."),
+            Item.Berry => T($"采摘灌木或让花圃助手种植。恢复 {Rules.BerryHeal} 点生命并暂时加快回魔。两颗可以酿成一瓶药剂。",
+                $"Restores {Rules.BerryHeal} HP and speeds mana recovery. Gather from bushes or a gardener. Brew two into a tonic."),
             _ => T($"在工作台酿造，恢复 {Rules.TonicHeal} 点生命并暂时加快魔力回复。受重伤时 Q 优先使用药剂。",
                 $"Brew at a bench. Restores {Rules.TonicHeal} HP and speeds up mana recovery. Q favors a tonic for large wounds.")
         };
@@ -233,17 +233,31 @@ namespace ReGame
             ui.Left(x,y+194,360,36,T("收集与图纸","Collections & blueprints"),20,Pale,true);
             ui.Right(x+318,y+194,660,36,T("主动采集、战利品和助手产物计入收集，交易不计入。",
                 "Gathering, loot and helpers count. Shop purchases do not."),15,Muted);
-            for (int i = 0; i < 6; i++)
+            int cell = 0;
+            foreach (var item in Rules.Items)
             {
-                Item item = (Item)i;
+                if (item == Item.Tonic) continue;
                 int total = game.Collected(item);
-                float col = x+i%2*497, row = y+244+i/2*74;
-                ui.Fill(col,row,482,65,Glass,6);
-                ui.IconAt((Icon)i,col+33,row+32,43);
-                ui.Left(col+69,row,116,65,NameOf(item),17,Ivory,true);
-                ui.Right(col+184,row,64,65,total.ToString(),19,Sea,true);
-                ui.Right(col+257,row,203,65,NextUnlock(item),15,Pearl);
+                float col = x+cell%2*497, row = y+237+cell/2*56;
+                ui.Fill(col,row,482,50,Glass,6);
+                ui.IconAt((Icon)item,col+33,row+25,37);
+                ui.Left(col+69,row,116,50,NameOf(item),17,Ivory,true);
+                ui.Right(col+184,row,64,50,total.ToString(),19,Sea,true);
+                ui.Right(col+257,row,203,50,NextUnlock(item),15,Pearl);
+                cell++;
             }
+            int helpers = 0, output = 0;
+            foreach (var machine in game.Buildings)
+            {
+                if (!Rules.Helper(machine.Kind)) continue;
+                helpers++;
+                output += machine.Stored;
+            }
+            ui.Fill(x+497,y+405,482,50,Glass,6);
+            ui.IconAt(Icon.Gardener,x+530,y+430,37);
+            ui.Left(x+566,y+405,180,50,T("助手","Helpers")+$"   {helpers} / {Rules.HelperLimit}",17,Ivory,true);
+            ui.Right(x+744,y+405,213,50,helpers == 0 ? T("B 建造   ·   G 切换家居","B Build   ·   G Furnishings") :
+                T($"回岛可领 {output} 份",$"{output} items ready at home"),15,output > 0 ? Honey : Pearl);
         }
 
         private string NextUnlock(Item item)
