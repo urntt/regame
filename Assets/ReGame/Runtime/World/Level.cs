@@ -34,17 +34,17 @@ namespace ReGame
             PaintPlaces();
             Grove();
             if (zone == Region.Vault) Starfall();
+            if (zone == Region.Harbor) Harbor();
             Air();
         }
 
         private void PaintPlaces()
         {
             var scene = new MeshDraft();
-            if (Zone == Region.Home || Zone == Region.Harbor)
+            if (Zone == Region.Home)
             {
-                var point = Land.Point(15, Zone == Region.Home ? 18.25f : 15);
+                var point = Land.Point(15,18.25f);
                 var mill = Node(Root, "Windmill", point - Y(0.17f), Turn(32));
-                if (Zone == Region.Harbor) mill.localScale = Vector3.one * 1.35f;
                 sails = Landmarks.Mill(mill, paint);
                 Landmarks.Fence(scene, Land.Point(9, 14), Land.Point(13, 13.8f), 3);
                 Landmarks.Fence(scene, Land.Point(17.65f, 13), Land.Point(21, 18), 3);
@@ -54,9 +54,6 @@ namespace ReGame
                     Vector3 p = Polar(angle, 5.5f) + point;
                     scene.Gem(p, V(2f,1.17f,1.90f), Leaf);
                 }
-            }
-            if (Zone == Region.Home)
-            {
                 for (int j = -1; j <= 1; j += 2)
                 {
                     Landmarks.Lamp(scene, Land.Point(j * 1.26f, 12.7f));
@@ -73,7 +70,7 @@ namespace ReGame
 
         private void Grove()
         {
-            if (Zone == Region.Vault) return;
+            if (Zone is Region.Vault or Region.Harbor) return;
             if (Zone == Region.Wilds) Mines();
             var random = Land.Rng;
             int count = Zone == Region.Wilds ? 105 : 31;
@@ -149,6 +146,7 @@ namespace ReGame
         public void Step(float time)
         {
             if (orrery) TurnStars(time);
+            if (Merchant) HarborStep(time);
             if (sails) sails.localRotation = Rot(0, 0, 30 + time * 13.6f);
             wheel.localRotation = Rot(0, 0, time * -7.6f);
             for (int i = 0; i < leaves.Count; i++)

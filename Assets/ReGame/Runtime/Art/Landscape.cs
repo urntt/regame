@@ -19,6 +19,8 @@ namespace ReGame
                 float angle = random.Range(0, 2 * Mathf.PI);
                 Vector3 p = Polar(angle, Mathf.Sqrt(random.Range(0.0001f, 0.984f)) * land.Rim(angle));
                 p.y = land.Height(p.x, p.z) - 0.065f;
+                if (land.Zone == Region.Harbor && (p.sqrMagnitude < 14.67f*14.67f ||
+                    p.x < -9 && Mathf.Abs(p.z-1.5f) < 4 || Mathf.Abs(p.x) < 3.1f && p.z < 0)) continue;
                 float trail = land.Trail(p.x, p.z);
                 if (trail < 1.30f)
                 {
@@ -76,6 +78,7 @@ namespace ReGame
                 float a = (float)i / count * Mathf.PI * 2;
                 if (Mathf.Abs(Mathf.Cos(a)) > 0.96f) continue;
                 Vector3 p = Polar(a, land.Rim(a) * random.Range(0.87f, 0.985f));
+                if (land.Zone == Region.Harbor && p.x < 0 && Mathf.Abs(p.z-1.5f) < 8) continue;
                 p.y = land.Height(p.x, p.z);
                 float size = random.Range(0.46f, 1.85f);
                 var stone = i % 3 == 0 ? C(0x666978) : C(0x92867e);

@@ -44,7 +44,12 @@ namespace ReGame
             if (Zone == Region.Vault) return radius < 19 ? 0 : (radius - 19) * 0.08f;
             float t = radius / Radius;
             if (Zone == Region.Home && Mathf.Abs(x) < 16.5f && Mathf.Abs(z) < 13.5f) return 0;
-            if (Zone == Region.Harbor && t < 0.62f) return 0;
+            if (Zone == Region.Harbor)
+            {
+                if (t < .69f) return 0;
+                // Level approach to the western pier.
+                if (x < 0 && Mathf.Abs(z-1.5f) < 7) return 0;
+            }
             float h = (Mathf.PerlinNoise(x * 0.074f + 51f, z * 0.074f + 37f) - 0.47f) * 1.6f
                 + (Mathf.PerlinNoise(x * 0.035f + 33f, z * 0.035f + 71f) - 0.40f) * 2.8f;
             if (Zone == Region.Wilds)
@@ -54,7 +59,7 @@ namespace ReGame
             }
             float edge = Zone == Region.Home
                 ? Mathf.Max(Mathf.Abs(x) - 16.5f, Mathf.Abs(z) - 13.5f)
-                : radius - Radius * 0.62f;
+                : Mathf.Min(radius - Radius * .69f, x < 0 ? Mathf.Abs(z-1.5f)-7 : radius);
             float rise = Mathf.Clamp01(1 - V(x - 16, 0, z - 17).magnitude / 13);
             return Mathf.SmoothStep(0, 1, edge / 7) * (h + rise * 3.2f);
         }

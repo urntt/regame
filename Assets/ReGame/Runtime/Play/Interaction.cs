@@ -11,7 +11,7 @@ namespace ReGame
         private readonly Dictionary<(Region,Vector3),float> regrowth = new Dictionary<(Region,Vector3),float>();
         private Effects fx;
         private Site site;
-        private bool atGate;
+        private bool atGate, atMerchant, atPier;
         private float attackTimer, worldClock;
         private int previousGoals;
         private readonly int[] lastLevels = new int[3];
@@ -65,6 +65,20 @@ namespace ReGame
             fixture = null;
             float best = Sight.Score(hero,level.Gate+Y(1.9f),1.65f,1.32f,3.08f,level.Portal);
             atGate = best < float.PositiveInfinity;
+            atPier = level.Boarding && Sight.Score(hero,level.Boarding.position+Y(1.22f),
+                1.47f,1.09f,3.1f,level.Boarding) < best;
+            if (atPier) atGate = true;
+            atMerchant = false;
+            if (level.Merchant)
+            {
+                float score = Sight.Score(hero,level.MerchantTarget,.78f,.976f,3.18f,level.Merchant);
+                if (score < best)
+                {
+                    atGate = false;
+                    atMerchant = true;
+                    return;
+                }
+            }
             foreach (var s in level.Sites)
             {
                 float score = s.Score(hero);
@@ -183,6 +197,13 @@ namespace ReGame
                 site = null;
             if (input.UseFood) Eat(QuickFood);
             if (atGate && input.Action) { OpenMap(); return; }
+            if (atMerchant && input.Action)
+            {
+                quantity = 1;
+                picked = Item.Berry;
+                Go(Page.Shop);
+                return;
+            }
             if (fixture != null && input.Action) { Use(fixture); return; }
             if (site != null)
             {

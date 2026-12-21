@@ -122,6 +122,7 @@ namespace ReGame
                 V(1.27f,1.86f,0.05f), cloth, Shade(cloth,0.82f), Vector3.back, true);
             m.Tri(V(0.21f,1.86f,0.05f), V(1.27f,1.86f,0.05f), V(0.76f,1.18f,0.16f), cloth, Vector3.back);
             m.Ring(V(0.73f,2.77f,-0.087f), Vector3.back, 0.31f, 0.051f, Cream, 4);
+            m.Ring(V(0.73f,2.77f,0.116f), Vector3.forward, 0.31f, 0.051f, Cream, 4);
             m.Wind = 0;
             m.Pop();
         }

@@ -7,6 +7,8 @@ namespace ReGame
     {
         private Recipe recipe;
         private int quantity = 1;
+        private float confirmSaleUntil;
+        private bool ConfirmingSale => page == Page.Shop && picked == Item.Heart && confirmSaleUntil > pageTime;
 
         private void Craft()
         {
@@ -23,9 +25,15 @@ namespace ReGame
         {
             bool forward = direction == 1;
             if (storage && (page != Page.Storage || station?.Kind != Piece.Chest)) return;
-            if (!storage && (page != Page.Shop || level.Zone != Region.Harbor)) return;
+            if (!storage && (page != Page.Shop || !atMerchant || level.Zone != Region.Harbor || quantity <= 0)) return;
             int amount = quantity > 0 ? quantity : forward ? game.Bag(picked) : game.InChest(picked);
             if (amount == 0) { Notify(Reason(Result.NeedItems),Sunset); return; }
+            if (!storage && !forward && picked == Item.Heart && !ConfirmingSale && game.Bag(picked) >= amount)
+            {
+                confirmSaleUntil = pageTime+5;
+                return;
+            }
+            confirmSaleUntil = 0;
             Result result = storage ? game.Transfer(picked,amount,forward) : game.Trade(picked,amount,forward);
             if (result != Result.Ok) { Notify(Reason(result),Sunset); return; }
             string reason = storage ? forward ? T("已存入","Stored") : T("已取出","Retrieved") :

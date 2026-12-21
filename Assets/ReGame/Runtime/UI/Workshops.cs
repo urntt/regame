@@ -174,12 +174,18 @@ namespace ReGame
                 ui.Button(col+24+j*box,ay+193,box-6,46,amount == 0 ? T("全部","All") : "× "+amount,
                     new ActionKey(ActionId.Quantity,amount),amount == quantity);
             }
-            if (!storage) ui.Mid(col+20,ay+255,370,49,T("购买的材料不增加累计收集。","Purchased items do not unlock recipes."),15,Muted);
+            if (!storage) ui.Mid(col+20,ay+255,370,49,
+                picked == Item.Heart ? T("星核用于破晓装备，售出无法回购。","Dawn gear needs star hearts. No buyback.") :
+                    T("购买的材料不增加累计收集。","Purchased items do not unlock recipes."),
+                15,picked == Item.Heart ? Sunset : Muted);
             ui.Button(col+28,ay+318,354,54,storage ? T("存入仓库","Deposit") :
-                T("买入    −","Buy    −")+quantity*value,storage ? new ActionKey(ActionId.Transfer,1) : ActionId.Buy,
+                value == 0 ? T("无法购买","Unavailable") : T("买入    −","Buy    −")+quantity*value,
+                storage ? new ActionKey(ActionId.Transfer,1) : ActionId.Buy,
                 false,Icon.None,storage || value > 0);
             ui.Button(col+28,ay+390,354,54,storage ? T("取回背包","Withdraw") :
-                T("卖出    +","Sell    +")+quantity*Rules.Value(picked,false),storage ? new ActionKey(ActionId.Transfer,0) : ActionId.Sell,true);
+                (ConfirmingSale ? T("确认出售    +","Confirm sale    +") : T("卖出    +","Sell    +")) +
+                quantity*Rules.Value(picked,false),storage ? new ActionKey(ActionId.Transfer,0) : ActionId.Sell,
+                true,danger: ConfirmingSale);
             CloseButton(x+w-69,y+26);
         }
     }

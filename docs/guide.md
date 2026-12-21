@@ -24,10 +24,16 @@
 | V 或 F5 | 第一与第三人称切换 |
 | 1–3 或滚轮 | 剑、斧头与镐 |
 | 左键、右键、Q | 按住连击或采集、释放风刃、使用红莓或药剂 |
-| E | 与准星下的门、工作台、箱子、助手或风门交互。再次按 E 离开设施 |
+| E | 与门、工作台、箱子、助手、商人、风门或码头罗盘交互。再次按 E 离开设施 |
 | M、Tab 或 I、J、F1 | 航图、背包、旅程、按键说明 |
 | B、1–9、R、左键、长按 X | 建造模式、选构件、旋转、放置、拆除 |
 | Esc、方向键、Enter | 返回或暂停、选择按钮、确认 |
+
+### 晚霞港
+
+按 M 打开航图，选晚霞港，点击「启航」。进入广场后往左前方看，红白棚顶前戴花帽的是罗茜。走近瞄准她，按 E 交易。选物品，再选数量，按钮显示整笔交易的总价。星核用于打造破晓装备，卖出后无法回购，需要在五秒内再次确认。选择其他物品或数量可以取消确认。
+
+想继续探险，按 M 或走到西边飞艇码头的罗盘前按 E 打开航图。按数字键 1–4 选择目的地，再点击「启航」。
 
 ### 第一次讨伐
 
@@ -71,10 +77,16 @@ Press J for the next milestone and tips. Complete milestones in any order. Rewar
 | V or F5 | Switch between first and third person |
 | 1–3 or scroll | Select sword, axe or pick |
 | Left click, right click, Q | Hold to chain strikes or gather, cast Windburst, use a berry or tonic |
-| E | Interact with doors, benches, chests, helpers or waygates. Press again to leave a station |
+| E | Interact with doors, benches, chests, helpers, merchants, waygates or the pier compass. Press again to leave a station |
 | M, Tab or I, J, F1 | Map, inventory, journey, control guide |
 | B, 1–9, R, left click, hold X | Build, select part, rotate, place, dismantle |
 | Esc, arrows, Enter | Go back or pause, select a button, confirm |
+
+### Emberport
+
+Press M, select Emberport, then choose **Set sail**. Look ahead and to the left for Rosie in a flowered hat by the red striped canopy. Approach, aim and press E to trade. Pick an item and quantity. The buttons show the total price. Star hearts are used for dawn gear and cannot be bought back. Confirm their sale within five seconds or change your selection to cancel.
+
+For your next voyage, press M or use E at the compass on the western pier. Press 1–4 to select your destination, then click **Set sail**.
 
 ### Your first hunt
 

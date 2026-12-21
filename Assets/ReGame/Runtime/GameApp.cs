@@ -58,7 +58,7 @@ namespace ReGame
         private void Travel(Region zone)
         {
             site = null;
-            atGate = false;
+            atGate = atMerchant = atPier = false;
             preview = targeted = fixture = station = null;
             building = false;
             attackTimer = 0;
@@ -75,7 +75,7 @@ namespace ReGame
                 level.RestoreHarvest(regrowth,worldClock);
                 level.RestoreHome(game);
             }
-            hero.Warp(level.Entry);
+            hero.Warp(level.Entry,0,zone == Region.Harbor ? -4 : 6);
             Engage();
             if (game != null)
             {
@@ -112,6 +112,7 @@ namespace ReGame
         {
             if (building && next != Page.Play) BuildMode(false);
             if (page != next) alertTime = 0;
+            confirmSaleUntil = 0;
             pageTime = 0;
             if (next == Page.Options || next == Page.Manual || next == Page.Quit) parentPage = page;
             page = next;
@@ -166,6 +167,7 @@ namespace ReGame
 
         private void Dispatch(ActionKey action)
         {
+            if (action.Id is not (ActionId.None or ActionId.Sell)) confirmSaleUntil = 0;
             switch (action.Id)
             {
                 case ActionId.None: return;

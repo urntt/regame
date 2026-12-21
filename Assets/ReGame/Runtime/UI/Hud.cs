@@ -22,9 +22,12 @@ namespace ReGame
             }
             DrawNotices();
             fx.DrawNumbers(ui);
+            if (level.Merchant) MerchantLabel();
             if (site != null)
                 Prompt(NameOf(site.Kind),T("按住采集","Hold to gather"),"E",(Icon)site.Kind,1-(float)site.Remaining/site.Hits);
-            else if (atGate) Prompt(T("风门","Waygate"),T("打开航图","Open map"),"E",Icon.Map);
+            else if (atGate) Prompt(atPier ? T("飞艇码头","Airship pier") : T("风门","Waygate"),
+                T("打开航图","Open map"),"E",Icon.Map);
+            else if (atMerchant) Prompt(T("罗茜","Rosie"),T("交易","Trade"),"E",Icon.Coin);
             else if (fixture != null) FacilityPrompt(fixture);
             ui.Fill(ui.X-3.8f,ui.Y-3.8f,7.6f,7.6f,Fade(Depth,.66f),4);
             ui.Fill(ui.X-2.3f,ui.Y-2.3f,4.6f,4.6f,Snow,3);
@@ -38,6 +41,24 @@ namespace ReGame
                 ui.Rule(ui.X,y+69,160,Honey);
                 ui.Alpha = 1;
             }
+        }
+
+        private void MerchantLabel()
+        {
+            if (atMerchant) return;
+            Vector3 head = level.Merchant.position+Y(2.44f);
+            Vector3 s = eyes.WorldToViewportPoint(head);
+            if (s.z < .1f || s.x < .06f || s.x > .94f || s.y < .19f || s.y > .8f ||
+                !Sight.Visible(eyes.transform.position,level.MerchantTarget,level.Merchant))
+            {
+                if (prefs.Hints && game.CurrentGoal == Goal.Trade) Marker(head,Honey);
+                return;
+            }
+            float x = s.x*ui.W, y = (1-s.y)*ui.H;
+            ui.Fill(x-84,y-27,168,35,ShadeColor,15);
+            ui.IconAt(Icon.Coin,x-62,y-9,23);
+            ui.Mid(x-49,y-27,125,35,T("罗茜  ·  杂货","Rosie   ·   Shop"),16,Pale,true);
+            ui.Diamond(x,y+15,5,Honey);
         }
 
         private void Prompt(string title, string hint, string key, Icon icon, float progress = -1)

@@ -114,6 +114,7 @@ namespace ReGame
             if (reviewScene == "field") yield return FieldReview();
             if (reviewScene == "build") yield return BuildingReview();
             if (reviewScene == "battle") yield return BattleReview();
+            if (reviewScene == "port") yield return HarborReview();
             if (reviewScene == "tour")
             {
                 hero.Warp(V(-5,0,0), 147, 12);
