@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using ReGame.Core;
 using UnityEngine;
 using static ReGame.Art;
@@ -8,7 +7,6 @@ namespace ReGame
 {
     public sealed partial class GameApp
     {
-        private readonly Dictionary<(Region,Vector3),float> regrowth = new Dictionary<(Region,Vector3),float>();
         private Effects fx;
         private Site site;
         private bool atGate, atMerchant, atPier;
@@ -18,7 +16,6 @@ namespace ReGame
 
         private void ResetSession()
         {
-            regrowth.Clear();
             tracking = null;
             guidingSong = false;
             readingBell = NextBell(Region.Home) ?? Chime.Mill;
@@ -172,7 +169,6 @@ namespace ReGame
             ShowDiscoveries(target.Kind,collected);
             target.Deplete(worldClock);
             sounds.Sound(Cue.Take,.83f);
-            regrowth[(level.Zone,target.Base)] = target.Deadline;
             fx.Scatter(target.Target,Chips(target.Kind),23,1.2f);
             fx.Pulse(target.Base+Y(.11f),PaleGreen,1.7f,.42f);
             Notice((Icon)target.Kind,NameOf(target.Kind) + "   +" + collected,Ivory);

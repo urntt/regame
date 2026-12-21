@@ -206,6 +206,36 @@ namespace ReGame.Tests
             Assert.That(site.Remaining,Is.EqualTo(site.Hits));
         }
 
+        [Test]
+        public void RevisitingCancelsPartialDamageButKeepsTheHarvestDeadline()
+        {
+            var model = Node(world,"Timber",origin+V(0,0,3));
+            model.localScale = Vector3.one*1.67f;
+            var renderer = model.gameObject.AddComponent<MeshRenderer>();
+            var trunk = Capsule(model,.38f,3);
+            var tree = new Site(Item.Wood,model);
+            Assert.That(tree.Strike(1),Is.False);
+            tree.Animate(Dt,18,hero.Position);
+            tree.Revisit(19);
+            Assert.That(tree.Remaining,Is.EqualTo(tree.Hits));
+            Assert.That(renderer.HasPropertyBlock(),Is.False);
+            Assert.That(model.localRotation,Is.EqualTo(Quaternion.identity));
+            tree.Strike(tree.Hits);
+            tree.Deplete(20);
+            tree.Animate(.16f,20.16f,hero.Position);
+            float due = tree.Deadline;
+            tree.Revisit(due-.1f);
+            Assert.That(tree.Deadline,Is.EqualTo(due));
+            Assert.That(tree.Available || trunk.enabled || model.gameObject.activeSelf,Is.False);
+            tree.Cover(true);
+            tree.Revisit(due);
+            Assert.That(tree.Available || model.gameObject.activeSelf,Is.False);
+            tree.Cover(false);
+            tree.Animate(1,due+1,hero.Position);
+            Assert.That(tree.Available && model.gameObject.activeSelf && trunk.enabled);
+            Assert.That(model.localScale,Is.EqualTo(Vector3.one*1.67f));
+        }
+
         [TestCase(Region.Home)]
         [TestCase(Region.Harbor)]
         [TestCase(Region.Wilds)]

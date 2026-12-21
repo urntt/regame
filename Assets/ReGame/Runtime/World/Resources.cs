@@ -51,7 +51,19 @@ namespace ReGame
             return Sight.Score(hero,Target,Radius,Kind == Item.Wood ? 1.27f : .38f,3.28f,Model);
         }
 
-        public void SetCooldown(float until)
+        // Finish the old visit's animations without carrying partial strikes or losing the cooldown.
+        public void Revisit(float now)
+        {
+            if (returnAt <= 0 && hit <= 0 && Remaining == Hits) return;
+            hit = fell = 0;
+            Remaining = Hits;
+            Model.localScale = size;
+            Model.localRotation = Quaternion.identity;
+            renderer.SetPropertyBlock(null);
+            SetCooldown(returnAt > now ? returnAt : 0);
+        }
+
+        private void SetCooldown(float until)
         {
             returnAt = until;
             Model.gameObject.SetActive(until <= 0 && !covered);
@@ -111,13 +123,6 @@ namespace ReGame
     {
         public readonly List<Site> Sites = new List<Site>();
         public Transform Portal { get; private set; }
-
-        public void RestoreHarvest(Dictionary<(Region, Vector3),float> times, float now)
-        {
-            foreach (var site in Sites)
-                if (times.TryGetValue((Zone,site.Base),out float until) && until > now)
-                    site.SetCooldown(until);
-        }
 
         public void Regrow(float dt, float time, Vector3 player)
         {

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using ReGame.Core;
 using UnityEngine;
@@ -19,6 +20,7 @@ namespace ReGame
         private Atmosphere sky;
         private Soundscape sounds;
         private Level level;
+        private readonly Dictionary<Region,Level> islands = new Dictionary<Region,Level>();
         private Interface ui;
         private Profiles profiles;
         private Preferences prefs;
@@ -74,24 +76,30 @@ namespace ReGame
             site = null;
             chime = null;
             atGate = atMerchant = atPier = atNavigator = false;
+            preview?.Erase();
             preview = targeted = fixture = station = null;
             building = false;
             attackTimer = 0;
             fx.Reset();
+            encounter?.ReleaseActors();
             if (level != null)
             {
+                level.Follow(hero,worldTime,0,false);
                 level.Root.gameObject.SetActive(false);
-                Destroy(level.Root.gameObject);
             }
-            sky.Set(zone,eclipse);
-            level = new Level(transform,zone,paint,eclipse);
-            if (game != null)
+            if (game == null)
             {
-                level.RestoreHarvest(regrowth,worldClock);
-                level.RestoreHome(game);
-                foreach (var bell in level.Bells)
-                    if (game.HasChime(bell.Id)) bell.Light(false);
+                // A closed slot must never supply scenery, colliders or cooldowns to another slot.
+                foreach (var island in islands.Values) Destroy(island.Root.gameObject);
+                islands.Clear();
             }
+            if (!islands.TryGetValue(zone,out level))
+            {
+                level = new Level(transform,zone,paint);
+                islands.Add(zone,level);
+            }
+            level.Arrive(game,worldClock,eclipse);
+            sky.Set(zone,eclipse);
             hero.Warp(level.Entry,0,zone == Region.Harbor ? -4 : 6);
             Engage();
             if (game != null)
@@ -340,6 +348,9 @@ namespace ReGame
         {
             if (Event.current.type != EventType.Repaint || ui == null) return;
             if (page == Page.Photo && takingPhoto) return;
+#if REGAME_QA
+            long paintStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
             ui.Begin();
             switch (page)
             {
@@ -369,6 +380,9 @@ namespace ReGame
                 Message(T("未能保存。请检查剩余空间、权限或其他窗口。进度仍在内存中。",
                     "Save failed. Check disk space, permissions and other windows. Progress is in memory."),
                     Sunset,ui.H-67,1);
+#if REGAME_QA
+            lastUiMs = (System.Diagnostics.Stopwatch.GetTimestamp()-paintStart)*1000d/System.Diagnostics.Stopwatch.Frequency;
+#endif
         }
 
         private void Message(string text, Color color, float y, float alpha)

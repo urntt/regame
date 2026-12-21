@@ -43,10 +43,8 @@ namespace ReGame
         public Effects(Transform parent, Camera camera, Palette paint)
         {
             this.camera = camera;
-            sparks = drawing.Spawn(parent,"Sparks",paint.Sparks,false,false).GetComponent<RuntimeMesh>().Value;
-            hints = Hints.Spawn(parent,"Interaction",paint.Mist,false,false).GetComponent<RuntimeMesh>().Value;
-            sparks.MarkDynamic();
-            hints.MarkDynamic();
+            sparks = drawing.Spawn(parent,"Sparks",paint.Sparks,false,false,mutable:true).GetComponent<RuntimeMesh>().Value;
+            hints = Hints.Spawn(parent,"Interaction",paint.Mist,false,false,mutable:true).GetComponent<RuntimeMesh>().Value;
         }
 
         public void Reset()

@@ -11,7 +11,7 @@ namespace ReGame
         public readonly Vector3 Gate;
         public readonly Vector3 Entry;
         public Region Zone => Land.Zone;
-        public readonly bool Eclipse;
+        public bool Eclipse { get; private set; }
         public Transform Root => Land.Root;
         private readonly Palette paint;
         private Transform sails;
@@ -26,9 +26,8 @@ namespace ReGame
         }
         private readonly List<Transform> leaves = new List<Transform>();
 
-        public Level(Transform parent, Region zone, Palette palette, bool eclipse = false)
+        public Level(Transform parent, Region zone, Palette palette)
         {
-            Eclipse = zone == Region.Vault && eclipse;
             paint = palette;
             Land = new Island(zone, Node(parent, zone.ToString()), paint);
             Land.Terrain();
@@ -52,10 +51,25 @@ namespace ReGame
             Air();
         }
 
+        public void Arrive(Adventure game, float now, bool eclipse)
+        {
+            Eclipse = Zone == Region.Vault && eclipse;
+            foreach (var site in Sites) site.Revisit(now);
+            if (game != null)
+            {
+                if (Zone == Region.Home && !plots) RestoreHome(game);
+                foreach (var bell in Bells)
+                    if (game.HasChime(bell.Id)) bell.Light(false);
+            }
+            Root.gameObject.SetActive(true);
+            if (Zone == Region.Home) RefreshLamps();
+            else Shader.SetGlobalInteger("_WindLanternCount",0);
+            Physics.SyncTransforms();
+        }
+
         private void PaintPlaces()
         {
             var scene = new MeshDraft();
-            Shader.SetGlobalInteger("_WindLanternCount",0);
             if (Zone == Region.Home)
             {
                 void PlaceLamp(Vector3 position, float height = 2.1f)
@@ -89,7 +103,6 @@ namespace ReGame
                 PlaceLamp(V(-1.18f,0,-4f), 1.56f);
                 PlaceLamp(V(1.18f,0,2.7f), 1.56f);
                 fixedLamps = lamps.Count;
-                RefreshLamps();
             }
             if (scene.Count > 0) scene.Spawn(Root, "Island furniture", paint.Surface);
         }

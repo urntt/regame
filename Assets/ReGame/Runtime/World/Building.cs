@@ -204,9 +204,8 @@ namespace ReGame
         public readonly List<Building> Houses = new List<Building>();
         private Transform plots;
 
-        public void RestoreHome(Adventure game)
+        private void RestoreHome(Adventure game)
         {
-            if (Zone != Region.Home) return;
             plots = Node(Root,"Homestead");
             foreach (var piece in game.Buildings) Install(game,piece);
             ClearPlots(game);

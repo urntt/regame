@@ -15,6 +15,7 @@ namespace ReGame
     public sealed partial class GameApp
     {
         private readonly List<string> timings = new List<string>();
+        private double lastUiMs;
         private static readonly CultureInfo Numbers = CultureInfo.InvariantCulture;
 
         private void Metric(FormattableString value)
@@ -43,8 +44,9 @@ namespace ReGame
             void Install(Piece piece, int x, int z, int face = 0)
             {
                 var fixture = new Structure(piece,x,z,face,(Finish)(index%Rules.Finishes.Count));
-                Result state = game.Place(fixture,Now,out _);
+                Result state = game.Place(fixture,Now,out var placed);
                 if (state != Result.Ok) throw new InvalidOperationException($"Load fixture {piece} at {x},{z}: {state}");
+                level.Install(game,placed);
             }
             for (int x = -4; x <= 4; x += 2)
             for (int z = -3; z <= 3; z += 2)
@@ -64,6 +66,7 @@ namespace ReGame
             Install(Piece.Gardener,1,-4);
             Install(Piece.Bench,-1,0);
             Install(Piece.Chest,1,0);
+            level.ClearPlots(game);
             RefreshStats();
             notices.Clear();
             Travel(Region.Home);
@@ -84,6 +87,7 @@ namespace ReGame
             int frames = 0, slow = 0, stalls = 0;
             int renderedBefore = rendered, beforeGc = GC.CollectionCount(0);
             double total = 0;
+            double peakInputMs = 0, lastInputMs = 0, peakUiMs = 0;
             long previous = Clock.GetTimestamp();
             float turn = 0;
             while (frames < samples.Length && page == Page.Play)
@@ -106,8 +110,11 @@ namespace ReGame
                 }
                 profiles.Tick(Now);
                 Step(frame,dt);
+                lastInputMs = (Clock.GetTimestamp()-previous)*1000d/Clock.Frequency;
+                peakInputMs = Math.Max(peakInputMs,lastInputMs);
                 yield return null;
                 long stamp = Clock.GetTimestamp();
+                peakUiMs = Math.Max(peakUiMs,lastUiMs);
                 double ms = (stamp-previous)*1000d/Clock.Frequency;
                 previous = stamp;
                 total += ms;
@@ -126,6 +133,7 @@ namespace ReGame
             double P(double fraction) => samples[(int)Math.Ceiling(frames*fraction)-1];
             Metric($"{name} frames={frames} rendered={draws} fps={frames*1000/total:F1} p50_ms={P(.5):F2} p95_ms={P(.95):F2} p99_ms={P(.99):F2} max_ms={P(1):F2} over_16ms67={slow} over_33ms33={stalls} collections={gcs} managed_mib={ManagedMiB:F1}");
             Require(draws >= frames-1 && frames >= 180,"sample actual frames "+name);
+            Metric($"{name} peak_simulation_ms={peakInputMs:F2} last_simulation_ms={lastInputMs:F2} peak_ui_ms={peakUiMs:F2} last_ui_ms={lastUiMs:F2}");
         }
 
         private IEnumerator MeshCycles()
@@ -134,6 +142,21 @@ namespace ReGame
             hero.Third = false;
             Ticks(12);
             for (int i = 0; i < 10; i++) yield return null;
+            int homeMeshes = level.Root.GetComponentsInChildren<RuntimeMesh>(true).Length;
+            int active = GetComponentsInChildren<RuntimeMesh>().Length;
+            foreach (var island in new[] { Region.Harbor,Region.Wilds,Region.Vault })
+            {
+                long stamp = Clock.GetTimestamp();
+                Travel(island);
+                double away = (Clock.GetTimestamp()-stamp)*1000d/Clock.Frequency;
+                for (int i = 0; i < 9; i++) yield return null;
+                stamp = Clock.GetTimestamp();
+                Travel(Region.Home);
+                double home = (Clock.GetTimestamp()-stamp)*1000d/Clock.Frequency;
+                Ticks(12);
+                for (int i = 0; i < 14; i++) yield return null;
+                Metric($"first={island} travel_ms={away:F2} home_ms={home:F2} managed_mib={ManagedMiB:F1}");
+            }
             int initial = Resources.FindObjectsOfTypeAll<Mesh>().Length;
             int owned = GetComponentsInChildren<RuntimeMesh>(true).Length;
             Metric($"start meshes={initial} owned={owned} managed_mib={ManagedMiB:F1}");
@@ -158,7 +181,9 @@ namespace ReGame
                 int tools = 0;
                 foreach (Mesh mesh in Resources.FindObjectsOfTypeAll<Mesh>()) if (mesh.name == "Weapon") tools++;
                 Metric($"trip={island} travel_ms={away:F2} home_ms={home:F2} meshes={count} owned={live} tools={tools} managed_mib={ManagedMiB:F1}");
-                Require(count == initial && live == owned && tools == 1,"reclaim geometry after "+island);
+                Require(count == initial && live == owned && tools == 1 &&
+                    level.Root.GetComponentsInChildren<RuntimeMesh>(true).Length == homeMeshes &&
+                    GetComponentsInChildren<RuntimeMesh>().Length == active,"reclaim geometry after "+island);
             }
         }
 

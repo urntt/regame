@@ -188,9 +188,10 @@ namespace ReGame
             }
         }
 
-        public Mesh Bake(string name)
+        private Mesh Bake(string name, bool mutable)
         {
             var mesh = new Mesh { name = name };
+            if (mutable) mesh.MarkDynamic();
             Write(mesh);
             return mesh;
         }
@@ -219,9 +220,9 @@ namespace ReGame
         }
 
         public Transform Spawn(Transform parent, string name, Material material, bool collision = false,
-            bool shadow = true)
+            bool shadow = true, bool mutable = false)
         {
-            var mesh = Bake(name);
+            var mesh = Bake(name,mutable);
             // Initialize the owner while active. An unseen model under an inactive parent would
             // otherwise miss OnDestroy and leak its native mesh when the player changes tools.
             var root = Node(null, name);
@@ -233,6 +234,8 @@ namespace ReGame
             renderer.sharedMaterial = material;
             if (!shadow) renderer.shadowCastingMode = ShadowCastingMode.Off;
             if (collision) go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            // Static geometry stays on the GPU. Collider cooking and animated vertices need a CPU copy.
+            else if (!mutable && Count > 0) mesh.UploadMeshData(true);
             return root;
         }
     }

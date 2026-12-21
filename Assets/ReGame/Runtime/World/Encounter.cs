@@ -91,11 +91,21 @@ namespace ReGame
 
         private static readonly Color32 Lilac = C(0xe782ff);
 
-        private void NextWave()
+        public void ReleaseActors()
         {
-            foreach (Enemy enemy in Enemies) UnityEngine.Object.Destroy(enemy.Model.Root.gameObject);
+            foreach (Enemy enemy in Enemies)
+            {
+                enemy.Model.Root.gameObject.SetActive(false);
+                UnityEngine.Object.Destroy(enemy.Model.Root.gameObject);
+            }
             Enemies.Clear();
             Boss = null;
+            alive = 0;
+        }
+
+        private void NextWave()
+        {
+            ReleaseActors();
             Wave++;
             cleared = false;
             Intermission = 0;

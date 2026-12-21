@@ -35,7 +35,8 @@ Save and clock adapters ──> interfaces defined by gameplay needs
 - [PhotoCamera](../../Assets/ReGame/Runtime/Play/PhotoCamera.cs) 在暂停时控制镜头，和旅人的位姿、视野与日照偏移分开。拍摄帧跳过界面绘制。[PhotoAlbum](../../Assets/ReGame/Runtime/Play/PhotoAlbum.cs) 只读写相册目录中的本游戏照片，按需解码当前一张，切换时释放纹理。岛屿存档和相册互不引用。
 - Interface 管理像素对齐、文字和命中区域。Glyphs 生成带多级纹理的图标。界面只读取 Adventure 与当前场景的状态，不根据显示内容计算支付或产量。
 - [SupplyPlan](../../Assets/ReGame/Core/SupplyPlan.cs) 根据图纸与存档状态给出下一步及当前缺口。提示层解析材料所在区域与场景目标。追踪只读现有规则，付款和产出仍由 Adventure 决定。
-- Level 在换岛时重建。World 下的 Site 和 Building 负责把目标、互动坐标、碰撞体与动画映射到场景。Builder 将瞄准位置换算成格子，检查角色净空，预览与提交都调用相同的空间和规则判定。
+- [Level](../../Assets/ReGame/Runtime/World/Level.cs) 在同一存档中首次到访时生成，离开后停用，关闭存档时一起释放。静态模型上传后释放 CPU 端的顶点副本，动态网格与网格碰撞体保留。访问边界见 [RFC 0003](../rfcs/0003-island-views.md)。
+- World 下的 Site 和 Building 将目标、互动坐标、碰撞体与动画映射到场景。每个采集点保存自己的恢复时刻，再次到达时取消上一次未完成的挥击。Builder 将瞄准位置换算成格子，检查角色净空，预览与提交都调用相同的空间和规则判定。
 - Structure 用同一份位置、方向和配色描述建筑。涂装只替换视图，保留构件编号和助手计时。[Cabin](../../Assets/ReGame/Runtime/Art/Cabin.cs) 提供配色和形状。固定路灯和玩家花灯共享八个照明位置，镜头附近优先。休息仅改变日照偏移和临时战斗状态。资源依赖游玩时间，助手使用 UTC 时间。
 - 星核台以所有助手的实际库存为准。集中领取先按物品合并并核对总容量，再使用单台领取共用的取货与收集逻辑。预览、重复点击和涂装不会发放产物。
 - Profiles 管理三个独立档案。失焦、暂停、出行和重要操作触发写盘，写入错误时保持内存中的进度，提示玩家检查并重试。验证版使用独立目录，不读取正式岛屿。

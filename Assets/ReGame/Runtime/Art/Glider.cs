@@ -51,9 +51,8 @@ namespace ReGame
             }
             m.Spawn(root,"Body",land.Paint.Surface,false,false);
             Draw(0);
-            var wings = fins.Spawn(root,"Wings and ribbons",land.Paint.Surface,false,false);
+            var wings = fins.Spawn(root,"Wings and ribbons",land.Paint.Surface,false,false,mutable:true);
             mesh = wings.GetComponent<MeshFilter>().sharedMesh;
-            mesh.MarkDynamic();
             if (juvenile)
             {
                 root.gameObject.SetActive(false);
