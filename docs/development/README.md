@@ -66,6 +66,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/review.ps1 -Run 
 
 每次先构建 Review。建议每轮使用新名称，方便比较截图和日志。单项参数可选 `tour`、`ui`、`field`、`build`、`battle` 和 `port`，分别检查运动、菜单与语言、采集与背包、建造、战斗和港口。`build`、`battle` 会预置部分材料。`port` 先验证新档交易，最后用单独的星核验证稀有物品出售。
 
+使用 `-Scene audio` 可以在静音状态下检查音频样本、音乐切换、方向提示与音量设置。需要可用的音频设备。它不能代替实际试听。
+
 从空档完整游玩与重进使用相同的 `-Run`。第二条命令按第一条命令留下的标识找到测试档，模拟离开一段时间，不修改电脑时钟。不要把旧场景的截图误当作最新证据。
 
 ```powershell

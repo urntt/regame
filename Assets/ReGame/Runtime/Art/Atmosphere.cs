@@ -16,6 +16,7 @@ namespace ReGame
         private readonly Camera camera;
         private readonly UniversalAdditionalCameraData options;
         public const float DayLength = 840f;
+        public bool Night { get; private set; }
         private float lastPhase = -1;
 
         public Atmosphere(Transform root, Camera camera, Palette palette)
@@ -94,6 +95,7 @@ namespace ReGame
             float dim = 1-Mathf.Abs(phase*2-1);
             float evening = Mathf.SmoothStep(0,1,(dim-.23f)/.38f);
             float darkness = Mathf.SmoothStep(0,1,(dim-.61f)/.243f);
+            Night = darkness > .5f;
             Color Blend(int day, int sunset, int night) =>
                 Color.Lerp(Color.Lerp(C(day),C(sunset),evening),C(night),darkness);
             Color light = Blend(0xffeed0,0xffbb70,0xb2c9ff);

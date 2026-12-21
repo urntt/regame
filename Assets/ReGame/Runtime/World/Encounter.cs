@@ -22,6 +22,7 @@ namespace ReGame
         private readonly Level level;
         private readonly Effects fx;
         private readonly Action<int> hurt;
+        private readonly Action<Enemy,Hero,bool> threat;
         private bool cleared;
         private int alive;
         private float firstPulse;
@@ -34,11 +35,12 @@ namespace ReGame
         public int Remaining => alive;
         public bool Fighting { get; private set; }
 
-        public Encounter(Level level, Effects effects, Action<int> hurt)
+        public Encounter(Level level, Effects effects, Action<int> hurt, Action<Enemy,Hero,bool> threat)
         {
             this.level = level;
             fx = effects;
             this.hurt = hurt;
+            this.threat = threat;
             if (level.Zone != Region.Wilds) return;
 
             Add(Beast.Moss,0,-23);
@@ -141,6 +143,7 @@ namespace ReGame
 
         public void Fire(Enemy e, Hero player)
         {
+            threat(e,player,false);
             var power = e.Attack.Power;
             var origin = e.Center;
             switch (e.Move)
@@ -247,7 +250,9 @@ namespace ReGame
             Vector3 push = Vector3.zero;
             foreach (var e in Enemies)
             {
+                bool charging = e.Charging;
                 e.Tick(this,hero,time,dt);
+                if (e.Charging && !charging) threat(e,hero,true);
                 if (!e.Alive) continue;
                 alive++;
                 if (e.Aggressive) Fighting = true;

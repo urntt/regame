@@ -37,6 +37,7 @@ Save and clock adapters ──> interfaces defined by gameplay needs
 - Profiles 管理三个独立档案。失焦、暂停、出行和重要操作触发写盘，写入错误时保持内存中的进度，提示玩家检查并重试。验证版使用独立目录，不读取正式岛屿。
 - [Life](../../Assets/ReGame/Core/Battle.cs) 管理一次出征的生命、冷却、技能和伤害。攻击先结算一次挥击，再由 [Enemy](../../Assets/ReGame/Runtime/World/Enemy.cs) 判定范围与视线。命中致死前调用 Adventure 的战利品操作，无法接收时保留最后一点生命。奖励不能由死亡动画触发。
 - [Encounter](../../Assets/ReGame/Runtime/World/Encounter.cs) 持有敌人、波次与弹道。敌人蓄力时锁定目标，地面提示和判定读取同一组坐标和半径。法球按实际飞行路径检查遮挡。离场释放本场战斗，长期解锁与战果留在 Adventure。
+- [Soundscape](../../Assets/ReGame/Runtime/Sound/Soundscape.cs) 根据实际操作结果、敌人状态和位置混音。前后台两路配乐交叉淡入淡出，音效共用有限数量的声源。[Score](../../Assets/ReGame/Runtime/Sound/Score.cs) 在后台生成立体声样本，主线程把仍然匹配当前岛屿的结果交给 Unity。切岛、静音和播放失败均不参与规则结算。
 
 ### 测试边界
 

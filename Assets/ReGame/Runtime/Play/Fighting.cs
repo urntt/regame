@@ -21,7 +21,7 @@ namespace ReGame
         {
             wave = 0;
             whiteFlash = redFlash = hitStop = burstBuffer = 0;
-            encounter = level.Zone is Region.Wilds or Region.Vault ? new Encounter(level,fx,Hurt) : null;
+            encounter = level.Zone is Region.Wilds or Region.Vault ? new Encounter(level,fx,Hurt,sounds.Threat) : null;
         }
 
         private void Swing(bool burst)
@@ -34,6 +34,7 @@ namespace ReGame
             }
             if (burst || (encounter?.InReach(hero) ?? false)) Wield(Tool.Sword);
             hero.Strike(burst);
+            sounds.Sound(burst ? Cue.Burst : Cue.Swing,1,0,burst ? 1 : .96f+attack.Stage*.053f);
             Vector3 origin = hero.Position+Y(1.15f);
             if (burst)
             {
@@ -64,6 +65,7 @@ namespace ReGame
                     else
                     {
                         Notice((Icon)item,NameOf(item)+"   +"+count,Ivory);
+                        sounds.Sound(Cue.Vanish,.84f);
                         Notice(Icon.Coin,"+"+coins,Honey);
                         if (e.Kind == Beast.Warden && wins < 3)
                         {
@@ -80,6 +82,7 @@ namespace ReGame
                 }
                 int lost = e.Damage(amount);
                 if (lost <= 0) continue;
+                sounds.Sound(attack.Critical ? Cue.Critical : Cue.Impact);
                 Vector3 point = e.Center + (hero.Head-e.Center).normalized*e.Spec.Radius;
                 fx.Scatter(point,attack.Critical ? Gold : e.Essence,attack.Critical ? 19 : 11,1.03f);
                 bool strong = attack.Critical || burst;
@@ -95,11 +98,13 @@ namespace ReGame
         {
             if (hero.Dodging)
             {
+                sounds.Sound(Cue.Parry);
                 fx.Number(hero.Head+hero.Facing*2.41f,T("闪避","Dodged"),Sea,19);
                 return;
             }
             int loss = life.Hit(power,false);
             if (loss <= 0) return;
+            sounds.Sound(Cue.Hurt);
             fx.Number(hero.Head+hero.Facing*2.64f-Y(.35f),"-"+loss,Sunset,24);
             redFlash = .42f;
             hero.Kick(.64f);

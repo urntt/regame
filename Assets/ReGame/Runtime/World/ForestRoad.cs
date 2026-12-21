@@ -10,6 +10,7 @@ namespace ReGame
         private static readonly Color32 Pillar = C(0x555672);
         private static readonly Vector3 Camp = V(-11,0,-35);
         private Transform fire, forestDial;
+        public Vector3? Campfire => fire ? fire.position : null;
 
         private static Vector3 MiningTrack(float t) => V(4.04f+24.26f*t,0,-34.4f+13.25f*t*t);
 

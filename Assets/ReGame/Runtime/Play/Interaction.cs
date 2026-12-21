@@ -43,18 +43,24 @@ namespace ReGame
                 int rank = game.Skill((Profession)i);
                 if (rank <= lastLevels[i]) continue;
                 lastLevels[i] = rank;
+                sounds.Sound(Cue.Progress,.75f);
                 Notice(i == 0 ? Icon.Axe : i == 1 ? Icon.Pick : Icon.Sword,
                     NameOf((Profession)i) + T($"  升至 {rank} 级",$"   Lv. {rank}"),Sea);
                 fx.Pulse(hero.Position+Y(.12f),Aqua,2);
                 fx.Scatter(hero.Position+Y(.43f),Gold,20,.8f,1);
             }
-            if (milestone) profiles.Flush(Now);
+            if (milestone)
+            {
+                sounds.Sound(Cue.Progress);
+                profiles.Flush(Now);
+            }
         }
 
         private void Wield(Tool value)
         {
             if (tool == value) return;
             tool = value;
+            sounds.Sound(Cue.Toggle,.52f);
             hero.Equip(tool,game.Blade);
             hero.Pose(0);
         }
@@ -109,6 +115,10 @@ namespace ReGame
             int rank = game.Skill(skill);
             int collected = game.Yield(target.Kind);
             Wield(target.Tool);
+            sounds.Sound(target.Kind switch
+            {
+                Item.Wood => Cue.Chop, Item.Stone => Cue.Chip, Item.Berry => Cue.Bush, _ => Cue.Mine
+            });
             hero.Strike(false);
             hero.Kick(.115f);
             attackTimer = .39f - .014f*rank;
@@ -134,6 +144,7 @@ namespace ReGame
                 Notice((Icon)((int)Icon.Floor+(int)p),T("解锁  ","Unlocked   ") + NameOf(p),Pale);
             }
             target.Deplete(worldClock);
+            sounds.Sound(Cue.Take,.83f);
             regrowth[(level.Zone,target.Base)] = target.Deadline;
             fx.Scatter(target.Target,Chips(target.Kind),23,1.2f);
             fx.Pulse(target.Base+Y(.11f),PaleGreen,1.7f,.42f);
@@ -156,6 +167,7 @@ namespace ReGame
             var result = life.Eat(food);
             if (result != Result.Ok) { Notify(Reason(result),Sunset); return; }
             fx.Pulse(hero.Position+Y(.18f),Mint);
+            sounds.Sound(Cue.Heal);
             fx.Scatter(hero.Position+Y(.55f),C(0x83ffb9),16,.67f,1);
             Notice((Icon)food,NameOf(food) + $"   +{hp-before} HP",PaleGreen);
         }
@@ -180,7 +192,13 @@ namespace ReGame
             worldClock += dt;
             attackTimer = Mathf.Max(0,attackTimer-dt);
             life.Tick(dt,level.Zone == Region.Home || level.Zone == Region.Harbor);
+            bool grounded = hero.Grounded;
             hero.Step(input,dt);
+            if (hero.Dodged) sounds.Sound(Cue.Dash);
+            else if (hero.Jumped) sounds.Sound(Cue.Jump);
+            else if (hero.Grounded && !grounded && pageTime > .4f) sounds.Sound(Cue.Land);
+            else if (hero.Stepped && !hero.Dodging)
+                sounds.Sound(level.Zone is Region.Harbor or Region.Vault ? Cue.Paving : Cue.Boots,.78f);
             if (hero.Position.y < -7) { Down(true); return; }
             if (hero.Dodged) fx.Scatter(hero.Position+Y(.4f),Aqua,16,.56f,0);
             level.Regrow(dt,worldClock,hero.Position);

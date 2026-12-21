@@ -27,6 +27,7 @@ namespace ReGame
                 return;
             }
             building = active;
+            sounds.Sound(Cue.Toggle,.64f);
             if (preview != null) preview.Erase();
             preview = targeted = fixture = null;
             site = null;
@@ -126,6 +127,7 @@ namespace ReGame
                         Result status = game.Remove(old.Id);
                         if (status == Result.Ok)
                         {
+                            sounds.Sound(Cue.Salvage);
                             level.Remove(targeted);
                             level.ClearPlots(game);
                             fx.Scatter(Building.Foundation(old.X,old.Z)+Y(.65f),Pine,22);
@@ -156,6 +158,7 @@ namespace ReGame
             check = game.Place(plan,Now,out var placed);
             if (check != Result.Ok) { Notify(Reason(check),Sunset); return; }
             level.Install(game,placed);
+            sounds.Sound(Cue.Place);
             level.ClearPlots(game);
             fx.Scatter(Building.Location(game,placed)+Y(.62f),Gold,28);
             fx.Pulse(Building.Location(game,placed)+Y(.13f),Aqua,2.1f);
@@ -208,6 +211,7 @@ namespace ReGame
                     if (game.Toggle(info.Id) == Result.Ok)
                     {
                         house.Open(!info.Open);
+                        sounds.Sound(Cue.Door);
                         Physics.SyncTransforms();
                         profiles.Flush(Now);
                     }

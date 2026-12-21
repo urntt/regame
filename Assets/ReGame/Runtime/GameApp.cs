@@ -15,6 +15,7 @@ namespace ReGame
         private Camera eyes;
         private Hero hero;
         private Atmosphere sky;
+        private Soundscape sounds;
         private Level level;
         private Interface ui;
         private Profiles profiles;
@@ -58,6 +59,7 @@ namespace ReGame
             profiles = new Profiles(directory);
             prefs = new Preferences(reviewing,ui.Han);
             prefs.Apply(hero, sky);
+            sounds = new Soundscape(transform);
             fx = new Effects(transform,eyes,paint);
             Travel(Region.Home);
             Go(Page.Title);
@@ -89,6 +91,7 @@ namespace ReGame
             if (game != null)
             {
                 game.Visit(zone);
+                sounds.Sound(Cue.Travel,.82f);
                 RefreshStats();
                 profiles.Flush(Now);
             }
@@ -119,6 +122,12 @@ namespace ReGame
 
         private void Go(Page next)
         {
+            if (page != next && next != Page.Title)
+            {
+                if (next == Page.Victory) sounds.Sound(Cue.Win);
+                else if (next == Page.Down) sounds.Sound(Cue.Down);
+                else if (next != Page.Play) sounds.Sound(Cue.Turn,.72f);
+            }
             if (building && next != Page.Play) BuildMode(false);
             if (page != next) alertTime = 0;
             confirmSaleUntil = 0;
@@ -145,6 +154,7 @@ namespace ReGame
 
         private void Notify(string message, Color color = default, float seconds = 2.5f)
         {
+            if (color == Sunset) sounds.Sound(Cue.Denied);
             alert = message;
             alertColor = color == default ? Ivory : color;
             alertTime = seconds;
@@ -176,6 +186,7 @@ namespace ReGame
 
         private void Dispatch(ActionKey action)
         {
+            if (action.Id != ActionId.None) sounds.Sound(Cue.Tap,.71f);
             if (action.Id is not (ActionId.None or ActionId.Sell)) confirmSaleUntil = 0;
             switch (action.Id)
             {
@@ -253,6 +264,7 @@ namespace ReGame
             AgeNotices(dt);
             level.Step(worldTime);
             if (game != null && level.Zone == Region.Home) sky.Daylight(worldClock);
+            sounds.Tick(dt,level,hero,page,prefs.Music,encounter?.Fighting == true,level.Zone == Region.Home && sky.Night);
             foreach (var house in level.Houses) house.Animate(worldTime,dt);
             if (game == null) TitlePose();
             if (reviewing) return;
@@ -342,6 +354,7 @@ namespace ReGame
         {
             Application.wantsToQuit -= CanQuit;
             ui?.Dispose();
+            sounds?.Dispose();
             paint?.Dispose();
         }
     }

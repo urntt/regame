@@ -7,6 +7,7 @@ namespace ReGame
     {
         public Transform Merchant { get; private set; }
         public Transform Boarding { get; private set; }
+        public Vector3? FountainCenter => spray ? spray.position : null;
         public Vector3 MerchantTarget => Merchant.position+Y(1.27f);
         private Transform hand, ship, rotor, spray, compassStar;
         private static readonly Vector3 Mooring = V(-40.25f,.85f,1.56f);

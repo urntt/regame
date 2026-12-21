@@ -17,6 +17,8 @@
 
 岛上的路灯会在入夜后照亮小路。天黑时照常采集和建造。菜单会暂停日夜变化，助手仍继续工作。
 
+设置里的「主音量」调节全部声音。「音乐」只调节四座岛的配乐。敌人蓄力时音乐会短暂变轻，预警声能提示左右方向。关闭声音也可以看地面预警。
+
 ### 操作
 
 | 按键 | 动作 |
@@ -73,6 +75,8 @@ Choose **Start journey** to use the first free slot. **Continue** opens your mos
 Press J for the next milestone and tips. Complete milestones in any order. Rewards are automatic. Use Tab for your inventory and gear. Gathering, loot and helpers advance collections. Spending materials and buying supplies leave collection progress unchanged.
 
 Lanterns light the path after sunset. Keep gathering and building in the dark. Opening a menu pauses the day and night cycle. Helpers keep working.
+
+In Settings, Master volume affects all sounds. Music controls just the four island themes. The music dips when enemies charge. Listen for which side the warning comes from, or watch the marks on the ground with sound off.
 
 ### Controls
 

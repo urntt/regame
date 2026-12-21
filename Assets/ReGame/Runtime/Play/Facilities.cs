@@ -16,6 +16,7 @@ namespace ReGame
             Result result = game.Craft(recipe);
             if (result != Result.Ok) { Notify(Reason(result),Sunset); return; }
             OutfitChanged();
+            sounds.Sound(recipe == Recipe.Tonic ? Cue.Heal : Cue.Forge);
             RefreshStats();
             Notify(NameOf(recipe) + (recipe == Recipe.Tonic ? T("  已入包","   Added") :
                 T("  已制作并装备","   Crafted and equipped")),Sea);
@@ -38,6 +39,7 @@ namespace ReGame
             if (result != Result.Ok) { Notify(Reason(result),Sunset); return; }
             string reason = storage ? forward ? T("已存入","Stored") : T("已取出","Retrieved") :
                 forward ? T("已购入","Bought") : T("已售出","Sold");
+            sounds.Sound(storage ? Cue.Take : Cue.Exchange);
             Notify(reason + "   " + NameOf(picked) + " ×" + amount,Sea,1.6f);
             RefreshStats();
             profiles.Flush(Now);
@@ -51,6 +53,7 @@ namespace ReGame
             int got = 0;
             Result result = upgrade ? game.UpgradeHelper(station.Id,now) : game.Collect(station.Id,now,out got);
             if (result != Result.Ok) { Notify(Reason(result),Sunset); return; }
+            sounds.Sound(upgrade ? Cue.Upgrade : Cue.Take);
             if (upgrade)
             {
                 var data = game.Lookup(station.Id).Value;
