@@ -4,6 +4,7 @@ Shader "Windrest/Mist"
     {
         _Tint ("Tint", Color) = (1,1,1,1)
         _Glow ("Glow", Float) = 1
+        _Outline ("Preview tint", Range(0,1)) = 0
     }
     SubShader
     {
@@ -19,6 +20,7 @@ Shader "Windrest/Mist"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Tint;
                 half _Glow;
+                half _Outline;
             CBUFFER_END
             struct V { float4 p : POSITION; half4 color : COLOR; };
             struct P { float4 p : SV_POSITION; half4 color : COLOR; };
@@ -31,7 +33,8 @@ Shader "Windrest/Mist"
             }
             half4 frag(P i) : SV_Target
             {
-                return half4(i.color.rgb * _Tint.rgb * _Glow, i.color.a * _Tint.a);
+                half3 color = lerp(i.color.rgb, half3(1,1,1), _Outline);
+                return half4(color * _Tint.rgb * _Glow, i.color.a * _Tint.a);
             }
             ENDHLSL
         }

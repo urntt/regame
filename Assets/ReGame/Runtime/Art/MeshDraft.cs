@@ -189,17 +189,32 @@ namespace ReGame
 
         public Mesh Bake(string name)
         {
-            var mesh = new Mesh
-            {
-                name = name,
-                indexFormat = Count > 65534 ? IndexFormat.UInt32 : IndexFormat.UInt16
-            };
+            var mesh = new Mesh { name = name };
+            Write(mesh);
+            return mesh;
+        }
+
+        public void Clear()
+        {
+            positions.Clear();
+            normals.Clear();
+            colors.Clear();
+            effects.Clear();
+            indices.Clear();
+            Glow = Wind = 0;
+        }
+
+        public void Write(Mesh mesh)
+        {
+            mesh.Clear();
+            IndexFormat format = Count > 65534 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+            if (mesh.indexFormat != format) mesh.indexFormat = format;
+            if (Count == 0) return;
             mesh.SetVertices(positions);
             mesh.SetNormals(normals);
             mesh.SetColors(colors);
             mesh.SetUVs(0, effects);
             mesh.SetTriangles(indices, 0);
-            return mesh;
         }
 
         public Transform Spawn(Transform parent, string name, Material material, bool collision = false,

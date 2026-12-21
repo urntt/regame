@@ -1,0 +1,151 @@
+using ReGame.Core;
+using UnityEngine;
+using static ReGame.Art;
+using static ReGame.Interface;
+
+namespace ReGame
+{
+    public sealed partial class GameApp
+    {
+        private Region destination;
+
+        private void OpenMap()
+        {
+            destination = Suggested(game.CurrentGoal);
+            if (destination == level.Zone) destination = level.Zone == Region.Home ? Region.Harbor : Region.Home;
+            Go(Page.Map);
+        }
+
+        private bool CanTravel(Region zone) => zone != level.Zone && (zone != Region.Vault || game.VaultOpen);
+
+        private void Fly()
+        {
+            if (!CanTravel(destination)) return;
+            Travel(destination);
+            Go(Page.Play);
+        }
+
+        private string Description(Region region) => region switch
+        {
+            Region.Home => T("风车下的私人小岛。采集木石、建造工坊，为下一段旅程做好准备。",
+                "Your private island under the windmill. Gather supplies, build your workshop and prepare for the next trip."),
+            Region.Harbor => T("商船停靠的港湾。到广场旁的摊位，用多余的战利品换取金币或材料。",
+                "A port of call in the evening sky. Trade surplus loot for coins and supplies at the market."),
+            Region.Wilds => T("橙红的矿脉散落在林间。往北走，深入晶簇与遗迹，寻找守卫神殿的巨像。",
+                "Look for orange ore in the forest. Follow the trail north through crystal clusters to the stone guardian."),
+            _ => T("星光照彻古老的祭坛。战胜守望者，可以获得星核与饰品。建议携带赤铁装备和药剂。",
+                "An altar in the starlight. Defeat the Warden for a star heart and a relic. Bring iron gear and tonics.")
+        };
+
+        private static Icon Emblem(Region zone) => (Icon)((int)Icon.Home+(int)zone);
+
+        private void Map()
+        {
+            Dim();
+            const float w = 1030, h = 639;
+            float x = ui.X-w/2, y = ui.Y-h/2;
+            ui.Sheet(x,y,w,h);
+            Heading(x,y,w,T("群岛航图","Sky chart"),T("数字键 1–4 选择目的地    ·    M 收起","1–4   Choose a destination     /     M   Close"),Icon.Map);
+            float chartX = x+27, chartY = y+111;
+            ui.Fill(chartX,chartY,590,495,C(0x0d3446),9);
+            ui.FromTop(chartX+2,chartY+2,586,490,C(0x205563,155));
+            ui.Border(chartX,chartY,590,495,Divider,1,9);
+            for (int i = 0; i < 28; i++)
+            {
+                float px = chartX+22+(i*183.5f)%550, py = chartY+20+(i*113.1f)%441;
+                ui.IconAt(Icon.Star,px,py,5+i%3*4,Fade(Ivory,.19f+.1f*Mathf.Sin(worldTime+i)));
+            }
+            ui.IconAt(Icon.Compass,chartX+56,chartY+58,64,Fade(Pale,.58f));
+            Vector2 At(int index) => new Vector2(chartX,chartY) + (index switch
+            {
+                0 => new Vector2(106,319), 1 => new Vector2(235,146),
+                2 => new Vector2(402,323), _ => new Vector2(481,92)
+            });
+            void Route(int a, int b)
+            {
+                var start = At(a);
+                var end = At(b);
+                bool current = (int)destination == a || (int)destination == b;
+                for (int i = 0; i <= 19; i++)
+                {
+                    float t = i/20f;
+                    Vector2 p = Vector2.Lerp(start,end,t);
+                    Vector2 q = Vector2.Lerp(start,end,t+.026f);
+                    ui.Line(p.x,p.y,q.x,q.y,current ? Edge : Divider,2);
+                }
+            }
+            Route(0,1); Route(1,2); Route(0,2); Route(1,3); Route(2,3);
+            for (int i = 0; i < 4; i++)
+            {
+                var place = (Region)i;
+                Vector2 p = At(i);
+                bool locked = place == Region.Vault && !game.VaultOpen;
+                bool hot = ui.Area(p.x-78,p.y-60,156,155,new ActionKey(ActionId.Destination,i));
+                bool chosen = place == destination;
+                float radius = chosen ? 56 : 47;
+                Color tint = chosen ? Honey : hot ? Ivory : locked ? Faint : Sea;
+                ui.Fill(p.x-radius,p.y-radius,radius*2,radius*2,hot ? Active : Navy,radius);
+                ui.Border(p.x-radius,p.y-radius,radius*2,radius*2,tint,chosen ? 3 : 1,radius);
+                ui.IconAt(Emblem(place),p.x,p.y,chosen ? 68 : 56,locked ? Faint : Color.white);
+                ui.Key(p.x-42,p.y-34,(i+1).ToString(),25,25,chosen);
+                if (locked) ui.IconAt(Icon.Lock,p.x+37,p.y-37,24,Muted);
+                ui.Mid(p.x-83,p.y+59,166,33,NameOf(place),17,tint,true,true);
+                if (level.Zone == place) ui.Mid(p.x-81,p.y+90,162,24,T("当前位置","You are here"),15,Sea);
+            }
+            float col = x+648;
+            bool here = destination == level.Zone;
+            bool canGo = CanTravel(destination);
+            ui.Left(col,y+126,316,36,T("目的地","Destination"),16,Sea);
+            ui.Left(col,y+167,317,50,NameOf(destination),30,Ivory,true);
+            ui.Fill(col,y+239,339,1,Divider);
+            ui.Para(col,y+264,330,158,Description(destination),19,Pearl);
+            if (here) ui.Left(col,y+425,337,46,T("你已在这里","You are here"),17,Pale);
+            else if (!canGo) ui.Para(col,y+413,334,70,T("先在鸣晶林地击败遗迹守卫。","Defeat Stonewatch in the Wilds to open this route."),17,Sunset);
+            else ui.Left(col,y+425,337,46,game.Visited(destination) ? T("曾经到访","Visited") : T("尚未探索","Unexplored"),17,Sea);
+            ui.Button(col,y+491,338,53,canGo ? T("启航","Set sail") : here ? T("已抵达","Current island") :
+                T("尚未开启","Locked"),ActionId.Travel,true,Icon.None,canGo);
+            ui.Mid(col,y+557,338,38,T("出发前自动保存岛屿进度","Your island saves when you travel."),15,Muted);
+            CloseButton(x+w-69,y+26);
+        }
+
+        private void Manual()
+        {
+            const float w = 1036, h = 682;
+            float x = ui.X-w/2, y = ui.Y-h/2;
+            Dim();
+            ui.Sheet(x,y,w,h);
+            Heading(x,y,w,T("旅行手册","Field guide"),T("自由探索，按 J 查阅当前目标的详细提示。","Explore freely. Press J for tips about your next milestone."),Icon.Book);
+            int index = 0;
+            void Tip(string key, string title)
+            {
+                float px = x+33+index/9*497, py = y+113+index%9*49;
+                ui.Fill(px,py,472,43,Glass,5);
+                ui.Key(px+56,py+21,key,89,29);
+                ui.Left(px+119,py,345,43,title,17,Pearl,true);
+                index++;
+            }
+            Tip("WASD",T("移动   ·   按住 Shift 冲刺","Move   ·   Hold Shift to run"));
+            Tip(T("鼠标","Mouse"),T("转动视角，瞄准白色准星","Look and aim with the crosshair"));
+            Tip("Space",T("跳跃","Jump"));
+            Tip("V   /   F5",T("切换第一、第三人称","Switch first / third person"));
+            Tip(T("左键","LMB"),T("按住攻击或采集，自动切换工具","Hold to attack or auto-gather"));
+            Tip(T("右键","RMB"),T("释放范围风刃","Cast Windburst"));
+            Tip("C / Ctrl",T("朝移动方向闪避，站立时后撤","Dodge in motion or backstep"));
+            Tip("Q",T("吃红莓或喝药剂","Use a berry or tonic"));
+            Tip("E",T("交互   ·   按住采集","Interact   ·   Hold to gather"));
+            Tip(T("1–3 / 滚轮","1–3 / Scroll"),T("切换佩剑、斧头与矿镐","Select sword, axe or pick"));
+            Tip("Tab / I",T("背包、装备、技能与收集","Inventory, gear and skills"));
+            Tip("J",T("查看旅程和目标提示","Journey and objectives"));
+            Tip("M",T("航图与传送","Map and travel"));
+            Tip("B",T("开关建造模式   ·   仅限风栖岛","Toggle build mode on Windrest"));
+            Tip("1–9 / R",T("选择构件   ·   旋转构件","Select part   ·   Rotate"));
+            Tip(T("左键 / X","LMB / X"),T("放置   ·   长按 X 拆除并回收","Place   ·   Hold X to dismantle"));
+            Tip("Esc",T("关闭界面、取消建造或暂停","Close, cancel building or pause"));
+            Tip("F1",T("显示或关闭手册","Show or hide this guide"));
+            ui.Fill(x+33,y+566,w-66,1,Divider);
+            ui.Para(x+43,y+592,w-86,70,T("坠落或战败会回到风栖岛，物品、装备和成长全部保留。游戏定期保存，也会在暂停、旅行和重要操作后保存。",
+                "Return home after falling or losing a fight. Keep all your items, equipment and progress. The game saves periodically, on pause, when traveling and after important changes."),17,Muted);
+            CloseButton(x+w-69,y+26);
+        }
+    }
+}

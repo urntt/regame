@@ -1,0 +1,192 @@
+using System.Collections.Generic;
+using ReGame.Core;
+using UnityEngine;
+using static ReGame.Art;
+using static ReGame.Interface;
+
+namespace ReGame
+{
+    public sealed partial class GameApp
+    {
+        private struct Toast
+        {
+            public string Text;
+            public float Age;
+            public Icon Icon;
+            public Color Tint;
+        }
+
+        private readonly List<Toast> notices = new List<Toast>(6);
+
+        private void Notice(Icon icon, string text, Color color)
+        {
+            if (notices.Count == 5) notices.RemoveAt(0);
+            notices.Add(new Toast { Icon = icon, Text = text, Tint = color });
+        }
+
+        private void AgeNotices(float dt)
+        {
+            if (page != Page.Play) return;
+            for (int i = notices.Count-1; i >= 0; i--)
+            {
+                var entry = notices[i];
+                entry.Age += dt;
+                if (entry.Age > 4.2f) notices.RemoveAt(i);
+                else notices[i] = entry;
+            }
+        }
+
+        private void DrawNotices()
+        {
+            for (int i = 0; i < notices.Count; i++)
+            {
+                var t = notices[notices.Count-i-1];
+                float x = 25 - 100 * (1 - Mathf.SmoothStep(0,1,t.Age/.2f));
+                float y = ui.H-189-i*43;
+                ui.Alpha = Mathf.Clamp01((4.2f-t.Age)*1.7f);
+                ui.FromLeft(x-22,y,359,39,ShadeColor,true);
+                ui.IconAt(t.Icon,x+15,y+20,28);
+                ui.Left(x+39,y,246,39,t.Text,17,t.Tint,true,true);
+            }
+            ui.Alpha = 1;
+        }
+
+        private string GoalName(Goal goal) => goal switch
+        {
+            Goal.Gather => T("初到风栖岛","First landing"),
+            Goal.Bench => T("造物之始","A place to work"),
+            Goal.Roof => T("一方屋檐","Under one roof"),
+            Goal.Harbor => T("晚霞之约","The port at dusk"),
+            Goal.Ore => T("林间寻铁","Veins of iron"),
+            Goal.Battle => T("初露锋芒","First hunt"),
+            Goal.Helper => T("工坊新伙伴","A helping hand"),
+            Goal.Forge => T("炉火初燃","At the forge"),
+            Goal.Elite => T("神殿的钥匙","Key to the vault"),
+            Goal.Vault => T("星冕之下","The fallen star"),
+            Goal.Collect => T("家园的收获","Homegrown"),
+            Goal.Trade => T("第一笔生意","Open for business"),
+            _ => T("风起之处","Beyond the horizon")
+        };
+
+        private string Progress(Item item, int target) =>
+            NameOf(item) + $" {Mathf.Min(game.Collected(item),target)}/{target}";
+
+        private Region Suggested(Goal goal) => goal switch
+        {
+            Goal.Harbor or Goal.Trade => Region.Harbor,
+            Goal.Ore or Goal.Elite or Goal.Battle => Region.Wilds,
+            Goal.Vault => Region.Vault,
+            Goal.Beyond => level.Zone == Region.Home ? Region.Vault : Region.Home,
+            _ => Region.Home
+        };
+
+        private string Objective(Goal goal) => goal switch
+        {
+            Goal.Gather => Progress(Item.Wood,Rules.WoodGoal)+"     "+Progress(Item.Stone,Rules.StoneGoal),
+            Goal.Bench => T("在家园放置一座工作台","Install a workbench at home"),
+            Goal.Roof => T("放下地基、墙或门，再盖屋顶","Add a floor, wall and roof"),
+            Goal.Harbor => T("乘风前往晚霞港","Travel to Emberport"),
+            Goal.Ore => T("在林地收集   ","Find in the Wilds   ") + Progress(Item.Iron,Rules.OreGoal),
+            Goal.Battle => T("击败一只林地生物","Defeat a creature in the Wilds"),
+            Goal.Helper => T("放置伐木或采矿助手","Build a forester or a driller"),
+            Goal.Forge => T("在工作台制作武器或护甲","Forge a weapon or armor"),
+            Goal.Elite => T("击败林地北方的遗迹守卫","Defeat Stonewatch in the north"),
+            Goal.Vault => T("战胜星坠神殿的守望者","Defeat the Astral Warden"),
+            Goal.Collect => T("回家领取一次助手产物","Collect from a helper at home"),
+            Goal.Trade => T("与晚霞港的商人交易","Trade with the port merchant"),
+            _ => T($"神殿通关 {game.Defeated(Beast.Warden)} 次   ·   收集三件饰品",
+                $"Vault clears   {game.Defeated(Beast.Warden)}   ·   Find all three relics")
+        };
+
+        private string ShortHint(Goal goal)
+        {
+            if (goal != Goal.Beyond && level.Zone != Suggested(goal))
+                return T("M   打开航图，前往","M   Open map and visit ") + NameOf(Suggested(goal));
+            return goal switch
+            {
+                Goal.Gather => T("走近树木或岩石，按住左键","Approach a tree or rock and hold LMB"),
+                Goal.Bench => T("B   建造模式    ·    6   工作台","B   Build mode    ·    6   Workbench"),
+                Goal.Roof => T("B   建造    ·    依次选 1、2、4","B   Build    ·    Select 1, 2 and 4"),
+                Goal.Ore => T("橙色矿脉    ·    按住左键","Hold LMB on the orange veins"),
+                Goal.Battle => T("左键攻击    ·    右键释放风刃","LMB   Strike    ·    RMB   Windburst"),
+                Goal.Helper => T("B   建造    ·    8、9 选择助手","B   Build    ·    8 or 9   Helpers"),
+                Goal.Forge => T("靠近工作台按 E，灵珀来自怪物","E at a bench   ·   Creatures drop amber"),
+                Goal.Elite => T("避开红色区域    ·    C 闪避","Avoid red areas    ·    C   Dodge"),
+                Goal.Vault => T("C   闪避    ·    Q   恢复","C   Dodge    ·    Q   Heal"),
+                Goal.Collect => T("靠近助手按 E 查看产量","E   Inspect a helper"),
+                Goal.Trade => T("与摊位前的商人按 E 交谈","E   Visit the market stall"),
+                _ => T("J   查看旅程","J   View your journey")
+            };
+        }
+
+        private string GuideFor(Goal goal) => goal switch
+        {
+            Goal.Gather => T("左边的枫树和右边的青石都是好起点。走近后对准树干或岩石，按住左键或 E。会自动换上工具。走远些，留给树木和矿石一点时间重新生长。",
+                "Walk up to the maple on your left or the rocks on your right. Aim and hold LMB or E. Your tool changes automatically. Step away to let resources grow back."),
+            Goal.Bench => T("在风栖岛按 B，数字键 6 选择工作台。瞄准中央小路两边的空地，左键放下。绿色轮廓表示可建造。把工作台放在户外也可以。",
+                "Press B at home and choose 6. Aim at a clear plot beside the path. A green outline means you can click to build. A workbench works outdoors too."),
+            Goal.Roof => T("按 B。用 1 铺地基，对准同一地基选 2 立墙，或用 3 安门。按 R 转向。选 4 盖上屋顶。长按 X 拆除瞄准的构件，材料全额退回。",
+                "Press B. Use 1 to place a foundation. Aim at it and choose 2 for a wall or 3 for a doorway. Rotate with R. Finish with 4 for the roof. Hold X to dismantle for a full refund."),
+            Goal.Harbor => T("M 打开航图，也可以走到蓝色风门前按 E。选择晚霞港，点击启航。商人罗茜在广场的红色顶篷旁。建议先带上红莓再出城。",
+                "Use M or press E near a waygate. Select Emberport and set sail. Look for Rosie’s striped canopy in the square. Pack some sunberries for the next trip."),
+            Goal.Ore => T("在鸣晶林地入口两侧找到橙色矿石。主动开采会增加采矿经验和收集进度。商店买来的矿石能用作材料，无法解锁图纸。",
+                "In the Chiming Wilds, look for orange veins beside the entrance. Mine them to earn skill XP and unlock blueprints. Bought ore only counts as materials."),
+            Goal.Battle => T("先找低矮的绿色苔团兽练手。左键连续攻击，右键消耗魔力发动范围风刃。红圈即将命中时用 C 闪避。击败生物能取得灵珀。",
+                "Start with a small green Mossling. Hold LMB to attack. RMB spends mana for a sweeping burst. Dodge with C before the red area fills. Creatures drop amber."),
+            Goal.Helper => T("回岛后在建造模式选 8 或 9。杉木收集解锁伐木助手，赤铁矿解锁采矿助手。它们会在离线期间生产。靠近按 E 可以领取和升级。",
+                "Build 8 or 9 at home. Gather timber for the forester blueprint or iron for the driller. They work while you’re away. Use E to collect and upgrade."),
+            Goal.Forge => T("在工作台前按 E。赤铁剑能显著提升伤害，赤铁胸甲则让你承受更多攻击。两种装备都需要灵珀，材料不足时可去晚霞港补货。",
+                "Use E near your bench. The iron blade increases damage, while iron mail helps you survive. Both use amber. Emberport sells extra materials."),
+            Goal.Elite => T("遗迹守卫在鸣晶林地北部。建议先备好赤铁装备与药剂。等它抬手后离开红色预警，趁它停顿时用风刃反击。击败它可以永久开启神殿。",
+                "Look for Stonewatch in the north. Take iron gear and tonics. Evade its telegraphed attacks, then counter with Windburst. A win permanently opens the vault."),
+            Goal.Vault => T("从航图进入星坠神殿。先清理守卫，再挑战星冕守望者。观察地面的红圈和飞行的法球，留好一次闪避。失败后可以重新挑战。",
+                "Fly to Starfall Vault. Clear the defenders before confronting the Warden. Watch for danger rings and flying orbs. Keep a dodge in reserve. You can retry after a defeat."),
+            Goal.Collect => T("回岛靠近助手按 E。领取后能继续生产，满仓会暂停。升级可同时提高产量和容量。产物会计入收集进度。",
+                "Use E by a helper at home. Collect to keep it working. A full bin pauses production. Upgrades improve speed and capacity. Output counts for collections."),
+            Goal.Trade => T("与晚霞港的罗茜交谈。卖出多余木石或灵珀可以为工作台升级筹钱。想打造破晓装备的话，记得留好星核。",
+                "Trade with Rosie in Emberport. Sell extra supplies to fund your next upgrade. Keep some star hearts if you want to forge dawn equipment."),
+            _ => T("继续挑战神殿，收集三枚饰品。用星核锻造破晓装备，升级助手，或把风栖岛扩建成自己的空中工坊。",
+                "Replay the vault for three different relics. Forge dawn gear with star hearts, upgrade your helpers, or turn Windrest into a workshop in the sky.")
+        };
+
+        private void Quest()
+        {
+            Goal goal = game.CurrentGoal;
+            float w = 314, x = ui.W-w-22, y = 27;
+            ui.FromRight(x-98,y-13,w+120,prefs.Hints ? 120 : 91,ShadeColor);
+            ui.IconAt(Icon.Star,x+23,y+15,25,Honey);
+            ui.Left(x+45,y,w-90,30,GoalName(goal),20,Honey,true,true);
+            ui.Key(x+w-25,y+15,"J");
+            ui.Left(x+18,y+34,w-20,29,Objective(goal),17,Ivory,true,true);
+            if (prefs.Hints) ui.Left(x+18,y+65,w-20,25,ShortHint(goal),15,Pearl,false,true);
+            Vector3 target = default;
+            if (!prefs.Hints) return;
+            if (goal == Goal.Gather && level.Zone == Region.Home)
+            {
+                Item needed = game.Collected(Item.Wood) < Rules.WoodGoal ? Item.Wood : Item.Stone;
+                target = level.Nearest(needed,hero.Position)?.Target ?? default;
+            }
+            else if (goal == Goal.Ore && level.Zone == Region.Wilds)
+                target = level.Nearest(Item.Iron,hero.Position)?.Target ?? default;
+            else if (Suggested(goal) != level.Zone && goal != Goal.Beyond) target = level.Gate + Y(2.5f);
+            if (target != default && (target-hero.Head).magnitude > 3.6f) Marker(target, Honey);
+        }
+
+        private void Marker(Vector3 position, Color tint)
+        {
+            Vector3 screen = eyes.WorldToViewportPoint(position);
+            float dist = (position-hero.Head).magnitude;
+            float x = screen.x*ui.W, y = (1-screen.y)*ui.H;
+            bool side = x < 48 || x > ui.W-48 || screen.z < 0;
+            if (side)
+            {
+                x = Vector3.Dot(position-hero.Head,eyes.transform.right) < 0 ? 50 : ui.W-50;
+                y = ui.H*.43f;
+            }
+            else y = Mathf.Clamp(y-41,170,ui.H-200);
+            ui.IconAt(Icon.Waypoint,x,y-12,33,tint);
+            ui.Fill(x-27,y+8,54,22,ShadeColor,10);
+            ui.Mid(x-26,y+8,52,22,$"{Mathf.CeilToInt(dist)} m",14,Pale,true);
+        }
+    }
+}

@@ -1,0 +1,271 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using static ReGame.Art;
+
+namespace ReGame
+{
+    // The first eight and next nine entries follow the persisted item and building orders.
+    internal enum Icon
+    {
+        Wood, Stone, Iron, Crystal, Amber, Heart, Berry, Tonic,
+        Floor, Wall, Door, Roof, Stairs, Bench, Chest, Forester, Driller,
+        Sword, Axe, Pick, Armor, Falcon, Turtle, Sparrow, Coin, Star, Life, Mana, Bolt,
+        Home, Harbor, Wilds, Vault, Map, Book, Bag, Burst, Compass, Crest, Waypoint,
+        Check, Chevron, Lock, Gear, Close, Play, Wings, Leaf, Cross, Save, None
+    }
+
+    /// <summary>Small original illustrations drawn once into mipmapped transparent sprites.</summary>
+    internal sealed partial class Glyphs : IDisposable
+    {
+        private readonly Dictionary<Icon, Texture2D> images = new Dictionary<Icon, Texture2D>();
+        private int n, scale;
+        private Color32[] pixels;
+        private readonly float[] cuts = new float[80];
+
+        public Texture2D Get(Icon icon)
+        {
+            if (images.TryGetValue(icon, out var image)) return image;
+            scale = icon == Icon.Crest ? 8 : 3;
+            n = scale * 64;
+            pixels = new Color32[n * n];
+            if (icon <= Icon.Tonic) Materials(icon);
+            else if (icon <= Icon.Driller) Housing(icon);
+            else if (icon <= Icon.Sparrow) Equipment(icon);
+            else if (icon >= Icon.Home && icon <= Icon.Vault) Destinations(icon);
+            else DrawMark(icon);
+            image = new Texture2D(n, n, TextureFormat.RGBA32, true)
+            {
+                name = "Icon " + icon, filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp
+            };
+            image.SetPixels32(pixels);
+            image.Apply(true, true);
+            pixels = null;
+            images.Add(icon, image);
+            return image;
+        }
+
+        private void Fill(int row, float left, float right, Color32 c)
+        {
+            int a = Mathf.Clamp(Mathf.CeilToInt(left * scale - 0.5f), 0, n);
+            int b = Mathf.Clamp(Mathf.CeilToInt(right * scale - 0.5f), 0, n);
+            int start = (n - 1 - row) * n;
+            for (int i = a; i < b; i++) pixels[start + i] = c;
+        }
+
+        // Scanline fill, including concave silhouettes. Art coordinates use a 64 unit square, top left origin.
+        private void Poly(int rgb, params float[] xy)
+        {
+            Color32 c = C(rgb);
+            for (int y = 0; y < n; y++)
+            {
+                float h = (y + 0.5f) / scale;
+                int count = 0;
+                for (int i = 0, j = xy.Length - 2; i < xy.Length; j = i, i += 2)
+                {
+                    float a = xy[j + 1], b = xy[i + 1];
+                    if ((a > h) == (b > h)) continue;
+                    float x = xy[j] + (xy[i] - xy[j]) * (h - a) / (b - a);
+                    int k = count++;
+                    while (k > 0 && cuts[k - 1] > x) { cuts[k] = cuts[k - 1]; k--; }
+                    cuts[k] = x;
+                }
+                for (int i = 0; i < count; i += 2) Fill(y, cuts[i], cuts[i + 1], c);
+            }
+        }
+
+        private void Oval(int rgb, float x, float y, float rx, float ry = -1)
+        {
+            if (ry < 0) ry = rx;
+            Color32 c = C(rgb);
+            for (int i = 0; i < n; i++)
+            {
+                float t = ((i + 0.5f) / scale - y) / ry;
+                if (t * t >= 1) continue;
+                float d = Mathf.Sqrt(1 - t * t) * rx;
+                Fill(i, x - d, x + d, c);
+            }
+        }
+
+        private void Circle(int rgb, float x, float y, float r, float width)
+        {
+            float inner = Mathf.Max(0, r - width);
+            Color32 c = C(rgb);
+            for (int i = 0; i < n; i++)
+            {
+                float t = (i + 0.5f) / scale - y;
+                if (t * t >= r * r) continue;
+                float d = Mathf.Sqrt(r * r - t * t);
+                float hole = Mathf.Sqrt(Mathf.Max(0, inner * inner - t * t));
+                Fill(i, x - d, x - hole, c);
+                Fill(i, x + hole, x + d, c);
+            }
+        }
+
+        private void Line(int rgb, float x, float y, float u, float v, float width)
+        {
+            var normal = new Vector2(v - y, x - u).normalized * (width * 0.5f);
+            float a = normal.x, b = normal.y;
+            Poly(rgb, x+a,y+b, u+a,v+b, u-a,v-b, x-a,y-b);
+            Oval(rgb, x, y, width * 0.5f);
+            Oval(rgb, u, v, width * 0.5f);
+        }
+
+        private void Jewel(int color, float x, float y, float w, float h) =>
+            Poly(color, x,y-h, x+w,y, x,y+h, x-w,y);
+
+        private void Spark(int color, float x, float y, float r) =>
+            Poly(color, x,y-r, x+r*.19f,y-r*.23f, x+r*.85f,y, x+r*.19f,y+r*.23f,
+                x,y+r, x-r*.19f,y+r*.23f, x-r*.85f,y, x-r*.19f,y-r*.23f);
+
+        private const int White = 0xffffff, Milk = 0xfff4d8, Yellow = 0xffcf69, Ochre = 0xd77c31,
+            Timber = 0xb66031, Dark = 0x26324a, Cyan = 0x6cead9, AquaBlue = 0x248a97, Rose = 0xf15e50;
+
+        private void DrawMark(Icon icon)
+        {
+            switch (icon)
+            {
+                case Icon.Coin:
+                    Oval(0xb96522, 32,34,26);
+                    Oval(0xffdc77, 32,30,26);
+                    Oval(0xcd7027, 32,30,21);
+                    Oval(0xf69f27, 32,32,20,18);
+                    Poly(0xffc846, 13,27, 36,12, 50,22, 17,41);
+                    Jewel(0xc37523,32,32,11,16);
+                    Jewel(0xfff5b0,32,29,10,15);
+                    Jewel(0xf0a231,32,29,4,7);
+                    Spark(White,14,13,9);
+                    break;
+                case Icon.Life:
+                    Oval(White,20,23,15);
+                    Oval(White,44,23,15);
+                    Poly(White, 7,30, 57,30, 32,58);
+                    break;
+                case Icon.Mana:
+                    Poly(White, 32,2, 51,29, 54,40, 49,51, 39,59, 25,59, 15,51, 10,40, 13,29);
+                    break;
+                case Icon.Bolt:
+                    Poly(White, 30,4, 51,4, 36,25, 55,25, 15,62, 25,36, 9,36);
+                    break;
+                case Icon.Star:
+                    Spark(White,32,32,31);
+                    break;
+                case Icon.Crest:
+                case Icon.Wings:
+                    if (icon == Icon.Crest)
+                    {
+                        Circle(White,32,30,18.7f,.76f);
+                        Circle(White,32,30,20.25f,.37f);
+                        for (int i = 0; i < 12; i++)
+                        {
+                            float a = i * Mathf.PI / 6;
+                            Jewel(White,32+Mathf.Sin(a)*19.5f,30+Mathf.Cos(a)*19.5f,.78f,1.35f);
+                        }
+                        Spark(White,32,6,5);
+                        Spark(White,32,55,4);
+                    }
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        float X(float d) => 32 + d * side;
+                        Poly(White, X(31),16, X(27),25, X(11),30, X(22),24);
+                        Poly(White, X(26),27.5f, X(21),34, X(10),35, X(16),31);
+                        Poly(White, X(19),35.7f, X(13),40.5f, X(7),38);
+                        Poly(White, X(9),27, X(0),10.5f, X(4),26, X(0),30, X(7),29);
+                        Poly(White, X(12),31, X(6),33, X(0),46.5f, X(0),37);
+                    }
+                    Jewel(White,32,32,3.6f,5.7f);
+                    break;
+                case Icon.Waypoint:
+                    Poly(White, 32,1, 55,24, 32,61, 9,24);
+                    Jewel(Dark,32,24,17,17);
+                    Jewel(White,32,24,9,10);
+                    break;
+                case Icon.Compass:
+                    Circle(White,32,32,25,3);
+                    Poly(White, 47,11, 39,36, 17,53, 25,28);
+                    Oval(Dark,32,32,4);
+                    break;
+                case Icon.Check:
+                    Line(White,8,34,25,50,8);
+                    Line(White,25,50,56,14,8);
+                    break;
+                case Icon.Chevron:
+                    Poly(White,17,5, 49,32, 17,59, 29,32);
+                    break;
+                case Icon.Lock:
+                    Circle(White,32,23,18,6);
+                    Poly(White,10,24,54,24,54,58,10,58);
+                    Oval(Dark,32,39,5);
+                    Line(Dark,32,39,32,47,4);
+                    break;
+                case Icon.Gear:
+                    for (int i = 0; i < 8; i++)
+                    {
+                        var a = Polar(i * Mathf.PI / 4, 25);
+                        Line(White,32+a.x*.76f,32+a.z*.76f,32+a.x,32+a.z,10);
+                    }
+                    Circle(White,32,32,22,11);
+                    break;
+                case Icon.Close:
+                    Line(White,12,12,52,52,6);
+                    Line(White,12,52,52,12,6);
+                    break;
+                case Icon.Play:
+                    Poly(White,13,6, 56,32, 13,58);
+                    break;
+                case Icon.Cross:
+                    Line(White,8,32,56,32,8);
+                    Line(White,32,8,32,56,8);
+                    break;
+                case Icon.Save:
+                    Poly(White, 8,6, 46,6, 56,16, 56,57, 8,57);
+                    Poly(Dark, 17,6, 42,6, 42,24, 17,24);
+                    Oval(Dark,32,40,9);
+                    break;
+                case Icon.Map:
+                    Poly(0xc17e3c, 4,16, 23,7, 41,14, 58,8, 61,49, 41,57, 21,51, 4,58);
+                    Poly(Milk, 4,14, 22,6, 41,12, 58,6, 61,46, 41,54, 21,48, 4,55);
+                    Poly(0xe1b678, 22,6, 41,12, 41,54, 21,48);
+                    Poly(0x7fc4a2, 5,14, 22,8, 37,15, 21,21, 8,36);
+                    Poly(0x64ae9e, 58,24, 60,45, 42,51, 43,36);
+                    for (int i = 0; i < 8; i++)
+                        Oval(Timber,12+i*4,40 - i*2 + 4*Mathf.Sin(i),1.6f);
+                    Line(Rose,36,17,48,29,4);
+                    Line(Rose,36,29,48,17,4);
+                    break;
+                case Icon.Bag:
+                    Circle(Timber,32,15,12,5);
+                    Poly(0x753c2d, 10,23, 32,9, 54,23, 58,54, 50,60, 12,60, 6,53);
+                    Poly(Ochre, 11,22, 53,22, 54,52, 49,56, 14,56, 9,52);
+                    Poly(Timber, 18,39, 46,39, 46,54, 18,54);
+                    Poly(0x3fc7ae, 9,17, 17,10, 47,10, 55,17, 52,29, 32,37, 12,29);
+                    Jewel(Yellow,32,30,8,11);
+                    Jewel(Timber,32,30,4,5);
+                    break;
+                case Icon.Book:
+                    Poly(Timber, 4,12, 60,12, 60,54, 32,60, 4,54);
+                    Poly(Milk, 5,8, 23,8, 32,14, 41,8, 59,8, 59,49, 39,49, 32,55, 25,49, 5,49);
+                    Poly(0xebcc9f, 32,14, 41,8, 59,8, 59,49, 39,49, 32,55);
+                    Poly(Rose,39,8,48,8,48,32,44,28,39,32);
+                    Spark(Ochre,18,28,13);
+                    break;
+                case Icon.Burst:
+                    Poly(0x55e5e6, 61,6, 48,36, 29,50, 7,56, 19,47, 29,35, 12,46, 32,21, 28,35, 47,20);
+                    Poly(Milk, 52,20, 41,36, 21,48, 32,44);
+                    Spark(White,17,18,14);
+                    Spark(Yellow,47,50,9);
+                    break;
+                case Icon.Leaf:
+                    Poly(White, 57,5, 52,35, 43,48, 33,53, 20,51, 47,19, 12,45, 10,32, 17,20);
+                    Line(White,7,57,30,34,5);
+                    break;
+            }
+        }
+
+        public void Dispose()
+        {
+            foreach (var item in images.Values) UnityEngine.Object.Destroy(item);
+            images.Clear();
+        }
+    }
+}

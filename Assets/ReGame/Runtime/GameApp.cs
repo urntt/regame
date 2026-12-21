@@ -1,9 +1,13 @@
+using System;
+using System.IO;
 using ReGame.Core;
 using UnityEngine;
 using static ReGame.Art;
+using static ReGame.Interface;
 
 namespace ReGame
 {
+    /// <summary>Composition root. Gameplay and menu actions share the same entry points in a review player.</summary>
     [DisallowMultipleComponent]
     public sealed partial class GameApp : MonoBehaviour
     {
@@ -12,12 +16,24 @@ namespace ReGame
         private Hero hero;
         private Atmosphere sky;
         private Level level;
-        private bool reviewing;
-        private bool title;
-        private float worldTime;
+        private Interface ui;
+        private Profiles profiles;
+        private Preferences prefs;
+        private Adventure game => profiles.Current;
+        private Page page, parentPage;
+        private bool reviewing, allowQuit, suppressInput;
+        private float worldTime, pageTime;
+        private float bannerTime, alertTime;
+        private string alert;
+        private Color alertColor;
+        private int hp;
+        private float mana;
+        private Tool tool;
+        private long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
         private void Awake()
         {
+            useGUILayout = false;
             Application.targetFrameRate = 120;
             QualitySettings.vSyncCount = 0;
             paint = new Palette();
@@ -26,15 +42,29 @@ namespace ReGame
             eyes.gameObject.AddComponent<AudioListener>();
             sky = new Atmosphere(transform, eyes, paint);
             hero = new Hero(transform, eyes, paint);
-            Travel(Region.Home);
+            string directory = Path.Combine(Application.persistentDataPath, "Islands");
 #if REGAME_QA
             StartReview();
+            if (reviewing) directory = Path.Combine(reviewFolder,"profiles-" + Guid.NewGuid().ToString("N"));
 #endif
-            SetTitle(true);
+            ui = new Interface();
+            profiles = new Profiles(directory);
+            prefs = new Preferences(reviewing,ui.Han);
+            prefs.Apply(hero, sky);
+            fx = new Effects(transform,eyes,paint);
+            Travel(Region.Home);
+            Go(Page.Title);
+            Application.wantsToQuit += CanQuit;
         }
 
         private void Travel(Region zone)
         {
+            site = null;
+            atGate = false;
+            preview = targeted = fixture = station = null;
+            building = false;
+            attackTimer = eatTimer = 0;
+            fx.Reset();
             if (level != null)
             {
                 level.Root.gameObject.SetActive(false);
@@ -42,46 +72,261 @@ namespace ReGame
             }
             sky.Set(zone);
             level = new Level(transform, zone, paint);
+            if (game != null)
+            {
+                level.RestoreHarvest(regrowth,worldClock);
+                level.RestoreHome(game);
+            }
             hero.Warp(level.Entry);
+            if (game != null)
+            {
+                game.Visit(zone);
+                RefreshStats();
+                profiles.Flush(Now);
+            }
+            bannerTime = 3.2f;
         }
 
-        private void SetTitle(bool open)
+        private void Enter(int slot)
         {
-            title = open;
-            hero.Display(!title);
-            Cursor.lockState = open || reviewing ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = open || reviewing;
-            if (open) TitlePose();
+            if (!profiles.Open(slot, Now, out int earnings))
+            {
+                Go(Page.Slots);
+                Notify(T("无法读取这座岛，已保留原件","Cannot load this island. Original files preserved."),Sunset);
+                return;
+            }
+            hp = game.MaxHealth;
+            mana = Rules.MaxMana;
+            ResetSession();
+            tool = Tool.Sword;
+            hero.Third = false;
+            hero.Dress(game.Coat);
+            hero.Equip(tool,game.Blade);
+            Travel(Region.Home);
+            Go(Page.Play);
+            if (profiles.State[slot] == LoadState.Recovered)
+                Notify(T("已从备份恢复，损坏的存档已保留","Recovered from backup. Previous file preserved."),Honey,7);
+            else if (earnings > 0)
+                Notify(T($"离开期间，助手已产出 {earnings} 份材料",$"Your helpers produced {earnings} items while away."),Sea,5);
+        }
+
+        private void Go(Page next)
+        {
+            if (building && next != Page.Play) BuildMode(false);
+            if (page != next) alertTime = 0;
+            pageTime = 0;
+            if (next == Page.Options || next == Page.Manual || next == Page.Quit) parentPage = page;
+            page = next;
+            bool playing = page == Page.Play;
+            hero.Display(game != null);
+            if (game == null) TitlePose();
+            else hero.Pose(0);
+            Cursor.lockState = !playing || reviewing ? CursorLockMode.None : CursorLockMode.Locked;
+            Cursor.visible = !playing || reviewing;
+            suppressInput = playing;
+            ui.ResetInput();
         }
 
         private void TitlePose()
         {
-            float t = worldTime * 0.095f;
+            float t = worldTime * .084f;
             eyes.fieldOfView = 48;
-            eyes.transform.position = V(-29 + 2 * Mathf.Cos(t), 10.7f + 0.6f * Mathf.Sin(t), -32);
-            eyes.transform.LookAt(V(-6, 4.6f, 10));
+            eyes.transform.position = V(-8 + 1.7f * Mathf.Cos(t), 6.25f + .35f * Mathf.Sin(t), -15);
+            eyes.transform.LookAt(V(5,5.2f,13));
+        }
+
+        private void Notify(string message, Color color = default, float seconds = 2.5f)
+        {
+            alert = message;
+            alertColor = color == default ? Ivory : color;
+            alertTime = seconds;
+        }
+
+        private void Back()
+        {
+            switch (page)
+            {
+                case Page.Play:
+                    if (building) { BuildMode(false); return; }
+                    profiles.Flush(Now);
+                    Go(Page.Pause);
+                    break;
+                case Page.Title: Go(Page.Quit); break;
+                case Page.Quit:
+                case Page.Options:
+                case Page.Manual:
+                    if (page == Page.Options) prefs.Store();
+                    Go(parentPage);
+                    break;
+                case Page.Slots: Go(Page.Title); break;
+                case Page.Archive: Go(Page.Slots); break;
+                case Page.Down: break;
+                default: Go(Page.Play); break;
+            }
+        }
+
+        private void Dispatch(ActionKey action)
+        {
+            switch (action.Id)
+            {
+                case ActionId.None: return;
+                case ActionId.Begin:
+                    if (profiles.Recent >= 0) Enter(profiles.Recent);
+                    else if (profiles.FirstEmpty >= 0) Enter(profiles.FirstEmpty);
+                    else Go(Page.Slots);
+                    break;
+                case ActionId.Slots: Go(Page.Slots); break;
+                case ActionId.EnterSlot: Enter(action.Value); break;
+                case ActionId.Archive:
+                    profiles.SlotToArchive = action.Value;
+                    Go(Page.Archive);
+                    break;
+                case ActionId.ConfirmArchive:
+                    bool moved = profiles.Archive(profiles.SlotToArchive);
+                    Go(Page.Slots);
+                    if (moved) Notify(T("已归档，可在空位开始新旅程","Island archived. The slot is now free."),Sea);
+                    else Notify(T("无法移动档案，请检查存储权限","Archive failed. Check your storage permissions."),Sunset);
+                    break;
+                case ActionId.Options: Go(Page.Options); break;
+                case ActionId.Manual: Go(Page.Manual); break;
+                case ActionId.Resume: Go(Page.Play); break;
+                case ActionId.ReturnToTitle:
+                    if (!profiles.Close(Now)) break;
+                    Travel(Region.Home);
+                    alertTime = 0;
+                    Go(Page.Title);
+                    break;
+                case ActionId.Back: Back(); break;
+                case ActionId.Quit: Go(Page.Quit); break;
+                case ActionId.ConfirmQuit:
+                    bool acceptedLoss = profiles.Failed;
+                    if (!profiles.Flush(Now) && !acceptedLoss) break;
+                    allowQuit = true;
+                    Application.Quit();
+                    break;
+                case ActionId.Home: Travel(Region.Home); Go(Page.Play); break;
+                case ActionId.Destination: destination = (Region)action.Value; break;
+                case ActionId.Travel: Fly(); break;
+                case ActionId.Journal: OpenJournal(action.Value); break;
+                case ActionId.Tab: journalTab = action.Value; break;
+                case ActionId.Track: reading = (Goal)action.Value; break;
+                case ActionId.Item: picked = (Item)action.Value; break;
+                case ActionId.Gear: Equip((Gear)(action.Value/10),action.Value%10); break;
+                case ActionId.Relic: Wear((Relic)action.Value); break;
+                case ActionId.Eat: Eat((Item)action.Value); break;
+                case ActionId.Recipe: recipe = (Recipe)action.Value; break;
+                case ActionId.Craft: Craft(); break;
+                case ActionId.Quantity: quantity = action.Value; break;
+                case ActionId.Transfer: Exchange(action.Value,true); break;
+                case ActionId.Buy: Exchange(1,false); break;
+                case ActionId.Sell: Exchange(0,false); break;
+                case ActionId.Collect: Operate(false); break;
+                case ActionId.Upgrade: Operate(true); break;
+                default:
+                    if (action.Id >= ActionId.Language && action.Id <= ActionId.Window || action.Id == ActionId.Hints)
+                    {
+                        prefs.Change(action);
+                        prefs.Apply(hero,sky);
+                    }
+                    break;
+            }
         }
 
         private void Update()
         {
-            worldTime += Time.deltaTime;
+            float dt = Mathf.Min(.05f, Time.unscaledDeltaTime);
+            worldTime += dt;
+            pageTime += dt;
+            alertTime -= dt;
+            AgeNotices(dt);
             level.Step(worldTime);
+            foreach (var house in level.Houses) house.Animate(worldTime,dt);
+            if (game == null) TitlePose();
             if (reviewing) return;
-            var input = PlayerInput.Read();
-            if (title)
+            profiles.Tick(Now);
+            Step(PlayerInput.Read(),dt);
+        }
+
+        private void Step(PlayerInput input, float dt)
+        {
+            if (input.Cancel) { Back(); return; }
+            if (page != Page.Play)
             {
-                TitlePose();
-                if (input.Attack || input.Action) SetTitle(false);
+                if (input.Action && page is Page.Craft or Page.Storage or Page.Workshop or Page.Shop)
+                { Back(); return; }
+                if ((input.Map && page == Page.Map) || ((input.Bag || input.Inspect) && page == Page.Journal)
+                    || (input.Guide && page == Page.Manual)) { Back(); return; }
+                if (page == Page.Journal && input.Slot is >= 1 and <= 4) journalTab = input.Slot-1;
+                if (page == Page.Map && input.Slot is >= 1 and <= 4) destination = (Region)(input.Slot-1);
+                if (input.Skill && page != Page.Title) { Back(); return; }
+                Dispatch(ui.Read(input));
                 return;
             }
-            if (input.Cancel) { SetTitle(true); return; }
-            hero.Step(input, Mathf.Min(0.05f, Time.deltaTime));
-            if (input.Attack || input.Skill) hero.Strike(input.Skill);
-            if (hero.Position.y < -7) hero.Warp(level.Entry);
+            if (suppressInput)
+            {
+                suppressInput = input.Held || input.HeldAction;
+                input = default;
+            }
+            Play(input,dt);
+        }
+
+        private void OnGUI()
+        {
+            if (Event.current.type != EventType.Repaint || ui == null) return;
+            ui.Begin();
+            switch (page)
+            {
+                case Page.Title: Title(); break;
+                case Page.Pause: PauseMenu(); break;
+                case Page.Slots: Slots(); break;
+                case Page.Archive:
+                case Page.Quit: Confirm(); break;
+                case Page.Options: Options(); break;
+                case Page.Manual: Manual(); break;
+                case Page.Journal: Journal(); break;
+                case Page.Map: Map(); break;
+                case Page.Craft: Forge(); break;
+                case Page.Workshop: HelperMenu(); break;
+                case Page.Storage:
+                case Page.Shop: Trading(); break;
+                case Page.Play: Hud(); break;
+            }
+            if (alertTime > 0 && !profiles.Failed)
+                Message(alert,alertColor,page == Page.Play ? ui.H*.71f : ui.H-49,Mathf.Clamp01(alertTime*4));
+            if (profiles.Failed)
+                Message(T("未能保存。请检查剩余空间、权限或其他窗口。进度仍在内存中。",
+                    "Save failed. Check disk space, permissions and other windows. Progress is in memory."),
+                    Sunset,ui.H-67,1);
+        }
+
+        private void Message(string text, Color color, float y, float alpha)
+        {
+            float w = Mathf.Min(ui.W-80,ui.Width(text,18,true)+57);
+            ui.Alpha = alpha;
+            ui.Fill(ui.X-w/2,y,w,42,ShadeColor,21);
+            ui.Mid(ui.X-w/2+10,y,w-20,42,text,18,color,true);
+            ui.Alpha = 1;
+        }
+
+        private bool CanQuit()
+        {
+            if (allowQuit || reviewing || profiles == null) return true;
+            if (profiles.Flush(Now)) return true;
+            if (page != Page.Quit) Go(Page.Quit);
+            return false;
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (reviewing || hasFocus || profiles == null || game == null) return;
+            if (page == Page.Play) Back();
+            else profiles.Flush(Now);
         }
 
         private void OnDestroy()
         {
+            Application.wantsToQuit -= CanQuit;
+            ui?.Dispose();
             paint?.Dispose();
         }
     }

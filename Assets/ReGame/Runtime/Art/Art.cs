@@ -67,6 +67,15 @@ namespace ReGame
         public readonly Material Surface = Create("WindrestSurface");
         public readonly Material Sky = Create("WindrestSky");
         public readonly Material Mist = Create("WindrestMist");
+        public readonly Material Sparks = Create("WindrestMist");
+        public readonly Material Preview = Create("WindrestMist");
+
+        public Palette()
+        {
+            Sparks.SetFloat("_Glow",2.45f);
+            Preview.SetFloat("_Outline",.56f);
+            Preview.SetFloat("_Glow",1.34f);
+        }
 
         private static Material Create(string name)
         {
@@ -80,6 +89,8 @@ namespace ReGame
             UnityEngine.Object.Destroy(Surface);
             UnityEngine.Object.Destroy(Sky);
             UnityEngine.Object.Destroy(Mist);
+            UnityEngine.Object.Destroy(Sparks);
+            UnityEngine.Object.Destroy(Preview);
         }
     }
 }

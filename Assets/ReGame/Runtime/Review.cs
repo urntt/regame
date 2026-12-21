@@ -47,6 +47,7 @@ namespace ReGame
         {
             if (type == LogType.Exception || type == LogType.Error || type == LogType.Assert)
                 reviewFailed = true;
+            if (type == LogType.Exception) Application.Quit(1);
         }
 
         private IEnumerator Snap(string name)
@@ -75,7 +76,31 @@ namespace ReGame
         {
             for (int i = 0; i < 28; i++) yield return null;
             yield return Snap("menu");
-            SetTitle(false);
+            if (reviewScene == "ui")
+            {
+                Require(ui.Han,"Chinese font fallback");
+                yield return Click(ActionId.Options);
+                yield return Snap("settings");
+                yield return Click(new ActionKey(ActionId.Language,1));
+                yield return Click(ActionId.Back);
+                yield return Snap("english");
+                yield return Click(ActionId.Language);
+                yield return Click(ActionId.Slots);
+                yield return Snap("slots");
+                yield return Click(new ActionKey(ActionId.EnterSlot,0));
+                Require(page == Page.Play && game != null,"create and enter slot");
+                Back();
+                yield return Snap("pause");
+                yield return Click(ActionId.ReturnToTitle);
+                Require(profiles.State[0] == LoadState.Ready,"save on return");
+                yield return Click(ActionId.Slots);
+                yield return Snap("saved");
+                yield return Click(ActionId.Back);
+                yield return Click(ActionId.Begin);
+                Require(page == Page.Play && game != null,"resume slot");
+            }
+            else Enter(0);
+            bannerTime = 0;
             hero.Third = false;
             hero.Warp(level.Entry);
             for (int i = 0; i < 60; i++) hero.Step(default, 1f / 60);
@@ -86,6 +111,8 @@ namespace ReGame
             Require(hero.Third && Vector3.Distance(start, hero.Position) < 0.06f, "camera switch in place");
             yield return Snap("third");
             CheckMovement();
+            if (reviewScene == "field") yield return FieldReview();
+            if (reviewScene == "build") yield return BuildingReview();
             if (reviewScene == "tour")
             {
                 hero.Warp(V(-5,0,0), 147, 12);
@@ -97,6 +124,82 @@ namespace ReGame
             if (reviewFailed) Debug.LogError("ReGame: review failed.");
             else Debug.Log("ReGame: review complete.");
             Application.Quit(reviewFailed ? 1 : 0);
+        }
+
+        private IEnumerator Click(ActionKey key)
+        {
+            for (int i = 0; i < 3; i++) yield return null;
+            bool found = ui.PositionOf(key,out var point);
+            Require(found,"button " + key.Id);
+            if (!found) throw new InvalidOperationException("Missing control " + key.Id);
+            Step(new PlayerInput { Pointer = point, Attack = true },1f/60);
+        }
+
+        private void Ticks(int count, PlayerInput input = default)
+        {
+            for (int i = 0; i < count; i++) Step(input,1f/60);
+        }
+
+        private void Approach(Vector3 point, float distance, float yaw = 0, bool third = false)
+        {
+            hero.Third = third;
+            Vector3 p = point - Turn(yaw)*Vector3.forward*distance;
+            var ground = level.Land.Point(p.x,p.z);
+            float angle = Mathf.Atan2(ground.y+1.59f-point.y+(third ? .68f : 0),distance+(third ? 4.1f : 0))*Mathf.Rad2Deg;
+            hero.Warp(ground,yaw,angle);
+            Ticks(34);
+        }
+
+        private void Harvest(Item type, bool third = false)
+        {
+            Site target = level.Nearest(type,hero.Position);
+            Require(target != null, "available " + type);
+            Approach(target.Target,2.43f,0,third);
+            Require(site == target, "focus " + type);
+            int start = game.Bag(type);
+            Ticks(135,new PlayerInput { HeldAction = true });
+            Require(game.Bag(type) > start && !target.Available, "gather " + type);
+        }
+
+        private IEnumerator FieldReview()
+        {
+            hero.Warp(level.Entry);
+            hero.Third = false;
+            Ticks(32);
+            yield return Snap("guide-start");
+            Approach(level.Nearest(Item.Wood,hero.Position).Target,2.45f);
+            Ticks(15,new PlayerInput { Held = true });
+            yield return Snap("harvest");
+            Harvest(Item.Wood);
+            Harvest(Item.Wood,true);
+            Harvest(Item.Stone,true);
+            Harvest(Item.Stone);
+            Require(game.CurrentGoal == Goal.Bench,"wood and stone milestone");
+            yield return Snap("earned");
+            Step(new PlayerInput { Bag = true },1f/60);
+            yield return Snap("journal");
+            yield return Click(new ActionKey(ActionId.Tab,1));
+            yield return Snap("equipment");
+            yield return Click(new ActionKey(ActionId.Tab,2));
+            yield return Snap("skills");
+            yield return Click(new ActionKey(ActionId.Tab,3));
+            yield return Snap("journey");
+            Back();
+            Ticks(5);
+            Step(new PlayerInput { Guide = true },1f/60);
+            yield return Snap("guide");
+            Back();
+            Ticks(10);
+            Step(new PlayerInput { Map = true },1f/60);
+            yield return Snap("chart");
+            yield return Click(new ActionKey(ActionId.Destination,(int)Region.Wilds));
+            yield return Click(ActionId.Travel);
+            Require(level.Zone == Region.Wilds,"travel to the Wilds");
+            Ticks(20);
+            yield return Snap("wilds");
+            Harvest(Item.Iron,true);
+            Harvest(Item.Crystal);
+            Require(game.Bag(Item.Crystal) >= 2, "crystal experience");
         }
 
         private void CheckMovement()

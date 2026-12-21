@@ -12,7 +12,7 @@
 | Universal RP、Input System、Test Framework | Unity Technologies，Unity Package Manager。分别用于渲染、设备输入和测试 | 未修改包源代码。随包的 `LICENSE.md` 标注 [Unity Companion License](https://unity.com/legal/licenses/unity-companion-license)。保留各包自身的第三方声明 |
 | 引擎模块 | Unity 编辑器内置，音频、物理、图像、输入界面、序列化与截图 | 不单独复制或再分发包缓存。构建依赖由 Unity 解析 |
 
-岛屿、草木、装饰、角色、武器及着色器在本项目中编写，无外部模型或贴图。发布前复核实际 Player 依赖、授权与署名要求。
+岛屿、草木、装饰、角色、武器、建筑、图标及着色器在本项目中编写，无外部模型或贴图。界面通过 Unity 动态字体接口请求操作系统已安装的字体，顺序见 [Interface.cs](../Assets/ReGame/Runtime/UI/Interface.cs)。仓库和 Player 不复制系统字体。独立规则检查需要本机 .NET 10 SDK，不把 SDK 随游戏分发。发布前复核实际 Player 依赖、授权与署名要求。
 
 ## 引入时记录
 

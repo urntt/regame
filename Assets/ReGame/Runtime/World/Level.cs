@@ -28,6 +28,7 @@ namespace ReGame
             Entry = Land.Point(0, z);
             Gate = Land.Point(0, zone == Region.Home ? 18 : z - 5);
             var frame = Node(Root, "Transit", Gate, Turn(zone == Region.Home ? 0 : 180));
+            Portal = frame;
             wheel = Landmarks.Gate(frame, paint);
             Box(frame, Y(0.005f), V(5.6f, 0.35f, 4.4f));
             PaintPlaces();
@@ -40,12 +41,12 @@ namespace ReGame
             var scene = new MeshDraft();
             if (Zone == Region.Home || Zone == Region.Harbor)
             {
-                var point = Land.Point(15, 15);
+                var point = Land.Point(15, Zone == Region.Home ? 18.25f : 15);
                 var mill = Node(Root, "Windmill", point - Y(0.17f), Turn(32));
                 if (Zone == Region.Harbor) mill.localScale = Vector3.one * 1.35f;
                 sails = Landmarks.Mill(mill, paint);
-                Landmarks.Fence(scene, Land.Point(9, 10), Land.Point(16, 9), 4);
-                Landmarks.Fence(scene, Land.Point(17, 10), Land.Point(20, 18), 4);
+                Landmarks.Fence(scene, Land.Point(9, 14), Land.Point(13, 13.8f), 3);
+                Landmarks.Fence(scene, Land.Point(17.65f, 13), Land.Point(21, 18), 3);
                 for (int i = 0; i < 6; i++)
                 {
                     float angle = i * 0.24f;
@@ -57,14 +58,14 @@ namespace ReGame
             {
                 for (int j = -1; j <= 1; j += 2)
                 {
-                    Landmarks.Lamp(scene, Land.Point(j * 2.2f, 12.7f));
-                    Landmarks.Banner(scene, Land.Point(j * 3, 9.9f), Turn(j > 0 ? 201 : -19),
+                    Landmarks.Lamp(scene, Land.Point(j * 1.26f, 12.7f));
+                    Landmarks.Banner(scene, Land.Point(j * 3, 14.1f), Turn(j > 0 ? 201 : -19),
                         j == 1 ? Coral : Teal, 1.21f);
-                    Landmarks.Lamp(scene, Land.Point(j * 2f, -12.65f), 1.25f);
+                    Landmarks.Lamp(scene, Land.Point(j * 1.24f, -12.65f), 1.25f);
                 }
-                Landmarks.Pennants(scene, V(-3,4.60f,9.9f), V(3,4.60f,9.9f), 0.56f, 8);
-                Landmarks.Lamp(scene, V(-1.88f,0,-4f), 1.56f);
-                Landmarks.Lamp(scene, V(2.34f,0,2.7f), 1.56f);
+                Landmarks.Pennants(scene, V(-3,4.60f,14.1f), V(3,4.60f,14.1f), 0.56f, 8);
+                Landmarks.Lamp(scene, V(-1.18f,0,-4f), 1.56f);
+                Landmarks.Lamp(scene, V(1.18f,0,2.7f), 1.56f);
             }
             if (scene.Count > 0) scene.Spawn(Root, "Island furniture", paint.Surface);
         }
@@ -72,6 +73,7 @@ namespace ReGame
         private void Grove()
         {
             if (Zone == Region.Vault) return;
+            if (Zone == Region.Wilds) Mines();
             var random = Land.Rng;
             int count = Zone == Region.Wilds ? 105 : 31;
             for (int i = 0; i < count; i++)
@@ -81,6 +83,7 @@ namespace ReGame
                 Vector3 p = Polar(a, Land.Rim(a) * t);
                 if (Land.Trail(p.x, p.z) < 2.33f || (p - V(15,0,15)).magnitude < 6 ||
                     (p - Gate).Flat().magnitude < 5 || (p - Entry).Flat().magnitude < 4) continue;
+                if (Zone == Region.Wilds && Sites.Exists(s => (s.Base.Flat()-p).sqrMagnitude < 9)) continue;
                 Tree(p.x, p.z, i % 4 != 1, i % 3 == 1, random.Range(0.76f, 1.53f));
             }
             if (Zone != Region.Home) return;
@@ -96,6 +99,12 @@ namespace ReGame
             Rock(6.1f, 6);
             Rock(13, -6.9f);
             Rock(-14, -1);
+            Berries(-4,-7);
+            Berries(9,-6);
+            Berries(8,9);
+            Berries(-10,11);
+            Berries(-19,-9);
+            Berries(19,1);
         }
 
         private void Tree(float x, float z, bool fir, bool autumn, float scale)
@@ -107,15 +116,17 @@ namespace ReGame
             tree.localPosition = Land.Point(x,z) - Y(0.06f);
             tree.localScale = Vector3.one * scale;
             Capsule(tree, fir ? 0.3f : 0.39f, 4.4f);
+            if (Zone != Region.Harbor) Sites.Add(new Site(Item.Wood,tree));
         }
 
-        private void Rock(float x, float z)
+        private void Rock(float x, float z, Item kind = Item.Stone)
         {
             var draft = new MeshDraft();
-            Landscape.Ore(draft, Land.Rng.Next(180), false, false);
+            Landscape.Ore(draft, Land.Rng.Next(180), kind == Item.Iron, kind == Item.Crystal);
             var rock = draft.Spawn(Root, "Quarry", paint.Surface);
             rock.localPosition = Land.Point(x,z);
             Capsule(rock, 1.03f, 2.06f, -0.64f);
+            Sites.Add(new Site(kind,rock));
         }
 
         private void Air()

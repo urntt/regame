@@ -1,0 +1,211 @@
+using System.Collections.Generic;
+using ReGame.Core;
+using UnityEngine;
+using static ReGame.Art;
+using static ReGame.Interface;
+
+namespace ReGame
+{
+    public sealed partial class GameApp
+    {
+        private readonly Dictionary<(Region,Vector3),float> regrowth = new Dictionary<(Region,Vector3),float>();
+        private Effects fx;
+        private Site site;
+        private bool atGate;
+        private float attackTimer, eatTimer, worldClock;
+        private float foodBuff;
+        private int previousGoals;
+        private readonly int[] lastLevels = new int[3];
+
+        private void ResetSession()
+        {
+            regrowth.Clear();
+            worldClock = foodBuff = 0;
+            previousGoals = 0;
+            for (Goal g = 0; g < Goal.Beyond; g++) if (game.Done(g)) previousGoals |= 1 << (int)g;
+            for (int i = 0; i < lastLevels.Length; i++) lastLevels[i] = game.Skill((Profession)i);
+            notices.Clear();
+        }
+
+        private void RefreshStats()
+        {
+            if (game == null) return;
+            bool milestone = false;
+            for (Goal g = 0; g < Goal.Beyond; g++)
+            {
+                int bit = 1 << (int)g;
+                if ((previousGoals & bit) != 0 || !game.Done(g)) continue;
+                previousGoals |= bit;
+                Notice(Icon.Coin,GoalName(g) + "   +" + Rules.GoalCoins(g),Honey);
+                milestone = true;
+            }
+            for (int i = 0; i < lastLevels.Length; i++)
+            {
+                int rank = game.Skill((Profession)i);
+                if (rank <= lastLevels[i]) continue;
+                lastLevels[i] = rank;
+                Notice(i == 0 ? Icon.Axe : i == 1 ? Icon.Pick : Icon.Sword,
+                    NameOf((Profession)i) + T($"  升至 {rank} 级",$"   Lv. {rank}"),Sea);
+                fx.Pulse(hero.Position+Y(.12f),Aqua,2);
+                fx.Scatter(hero.Position+Y(.43f),Gold,20,.8f,1);
+            }
+            if (milestone) profiles.Flush(Now);
+        }
+
+        private void Wield(Tool value)
+        {
+            if (tool == value) return;
+            tool = value;
+            hero.Equip(tool,game.Blade);
+            hero.Pose(0);
+        }
+
+        private void FindFocus()
+        {
+            site = null;
+            fixture = null;
+            float best = Sight.Score(hero,level.Gate+Y(1.9f),1.65f,1.32f,3.08f,level.Portal);
+            atGate = best < float.PositiveInfinity;
+            foreach (var s in level.Sites)
+            {
+                float score = s.Score(hero);
+                if (score >= best) continue;
+                best = score;
+                site = s;
+                atGate = false;
+            }
+            foreach (var house in level.Houses)
+            {
+                float score = house.Score(hero);
+                if (score >= best) continue;
+                best = score;
+                fixture = house;
+                site = null;
+                atGate = false;
+            }
+        }
+
+        private Color32 Chips(Item item) => item switch
+        {
+            Item.Wood => Pine, Item.Stone => Steel, Item.Berry => Coral, Item.Iron => Gold, _ => C(0xbc80ff)
+        };
+
+        private void Gather(Site target)
+        {
+            Profession skill = Adventure.TradeSkill(target.Kind);
+            int rank = game.Skill(skill);
+            int collected = game.Yield(target.Kind);
+            Wield(target.Tool);
+            hero.Strike(false);
+            hero.Kick(.115f);
+            attackTimer = .39f - .014f*rank;
+            if (!target.Strike(rank >= 6 ? 2 : 1))
+            {
+                Vector3 point = target.Target + (hero.Head-target.Target).normalized * target.Radius;
+                fx.Scatter(point,Chips(target.Kind),8,.7f);
+                return;
+            }
+            Result result = game.Gather(target.Kind);
+            if (result != Result.Ok) { Notify(Reason(result),Sunset); return; }
+            int total = game.Collected(target.Kind);
+            foreach (Recipe recipe in Rules.Recipes)
+            {
+                Cost unlock = Rules.Plan(recipe).Discovery;
+                if (unlock.Item != target.Kind || unlock.Count <= total-collected || unlock.Count > total) continue;
+                Notice(Icon.Book,T("解锁  ","Unlocked   ") + NameOf(recipe),Pale);
+            }
+            foreach (var p in Rules.Pieces)
+            {
+                Cost unlock = Rules.Unlock(p);
+                if (unlock.Item != target.Kind || unlock.Count <= total-collected || unlock.Count > total) continue;
+                Notice((Icon)((int)Icon.Floor+(int)p),T("解锁  ","Unlocked   ") + NameOf(p),Pale);
+            }
+            target.Deplete(worldClock);
+            regrowth[(level.Zone,target.Base)] = target.Deadline;
+            fx.Scatter(target.Target,Chips(target.Kind),23,1.2f);
+            fx.Pulse(target.Base+Y(.11f),PaleGreen,1.7f,.42f);
+            Notice((Icon)target.Kind,NameOf(target.Kind) + "   +" + collected,Ivory);
+            site = null;
+            RefreshStats();
+        }
+
+        private Item QuickFood => (game.Bag(Item.Tonic) > 0 &&
+            (hp <= game.MaxHealth - Rules.TonicHeal*.65f || game.Bag(Item.Berry) == 0)) ? Item.Tonic : Item.Berry;
+
+        private void Eat(Item food)
+        {
+            if (eatTimer > 0)
+            {
+                Notify(T("稍等片刻再使用","Food is on cooldown"),Sunset,1);
+                return;
+            }
+            int before = hp;
+            var result = game.Eat(food,ref hp);
+            if (result != Result.Ok) { Notify(Reason(result),Sunset); return; }
+            eatTimer = 2.5f;
+            foodBuff = 9;
+            fx.Pulse(hero.Position+Y(.18f),Mint);
+            fx.Scatter(hero.Position+Y(.55f),C(0x83ffb9),16,.67f,1);
+            Notice((Icon)food,NameOf(food) + $"   +{hp-before} HP",PaleGreen);
+        }
+
+        private void Play(PlayerInput input, float dt)
+        {
+            if (input.Bag || input.Inspect)
+            {
+                OpenJournal(input.Inspect ? 3 : 0);
+                return;
+            }
+            if (input.Map) { OpenMap(); return; }
+            if (input.Guide) { Go(Page.Manual); return; }
+
+            if (input.Build) BuildMode(!building);
+            if (!building)
+            {
+                if (input.Slot is >= 1 and <= 3) Wield((Tool)(input.Slot-1));
+                if (input.Scroll != 0) Wield((Tool)(((int)tool-input.Scroll+3)%3));
+            }
+            bannerTime -= dt;
+            worldClock += dt;
+            attackTimer = Mathf.Max(0,attackTimer-dt);
+            eatTimer = Mathf.Max(0,eatTimer-dt);
+            foodBuff = Mathf.Max(0,foodBuff-dt);
+            hero.Step(input,dt);
+            if (hero.Position.y < -7) { hero.Warp(level.Entry); return; }
+            if (hero.Dodged) fx.Scatter(hero.Position+Y(.4f),Aqua,16,.56f,0);
+            level.Regrow(dt,worldClock,hero.Position);
+            if (building)
+            {
+                hero.Pose(0,true);
+                BuildStep(input,dt);
+                fx.SubmitHints();
+                fx.Update(dt);
+                return;
+            }
+            FindFocus();
+            if (input.UseFood) Eat(QuickFood);
+            if (atGate && input.Action) { OpenMap(); return; }
+            if (fixture != null && input.Action) { Use(fixture); return; }
+            if (site != null)
+            {
+                var color = C(0xffe68d,207);
+                float radius = site.Radius*1.14f;
+                Vector3 p = site.Base + Y(.14f+Mathf.Sin(worldTime*3)*.029f);
+                for (int i = 0; i < 3; i++)
+                    fx.Hints.Ring(p,Vector3.up,radius,.041f,color,12,worldTime*1.5f+i*2.09f,1.52f);
+            }
+            if (attackTimer <= 0 && !hero.Dodging)
+            {
+                if (site != null && (input.Action || input.HeldAction || input.Attack || input.Held)) Gather(site);
+                else if (input.Attack || input.Held || input.Skill)
+                {
+                    hero.Strike(input.Skill);
+                    attackTimer = input.Skill ? .6f : .36f;
+                    fx.Slash(hero.Position+Y(1.11f),hero.Facing,Gold);
+                }
+            }
+            fx.SubmitHints();
+            fx.Update(dt);
+        }
+    }
+}
