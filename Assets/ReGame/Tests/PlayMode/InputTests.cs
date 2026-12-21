@@ -1,0 +1,111 @@
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using Input = ReGame.PlayerInput;
+
+namespace ReGame.Tests
+{
+    /// <summary>InputTestFixture swaps in an isolated runtime and restores the original devices after each test.</summary>
+    public sealed class InputTests : InputTestFixture
+    {
+        private Keyboard keys;
+        private Mouse pointer;
+
+        public override void Setup()
+        {
+            base.Setup();
+            keys = InputSystem.AddDevice<Keyboard>();
+            pointer = InputSystem.AddDevice<Mouse>();
+        }
+
+        private Input Frame(MouseState mouse, params Key[] pressed)
+        {
+            InputSystem.QueueStateEvent(keys,new KeyboardState(pressed));
+            InputSystem.QueueStateEvent(pointer,mouse);
+            InputSystem.Update();
+            return Input.Read();
+        }
+
+        [Test]
+        public void SimultaneousKeysAndClicksDistinguishEdgesFromHolds()
+        {
+            var mouse = new MouseState().WithButton(MouseButton.Left).WithButton(MouseButton.Right);
+            var start = Frame(mouse,Key.W,Key.D,Key.LeftShift,Key.Space,Key.E,Key.X,Key.C);
+            Assert.That(start.Move.magnitude,Is.EqualTo(1).Within(.0001f));
+            Assert.That(start.Move.x,Is.EqualTo(start.Move.y).Within(.0001f));
+            Assert.That(start.Run && start.Jump && start.Dodge && start.Action && start.Salvage);
+            Assert.That(start.Attack && start.Held && start.Skill);
+            var held = Frame(mouse,Key.W,Key.D,Key.LeftShift,Key.Space,Key.E,Key.X,Key.C);
+            Assert.That(held.Run && held.Held && held.HeldSalvage && held.HeldAction);
+            Assert.That(held.Attack || held.Skill || held.Jump || held.Salvage || held.Action || held.Dodge,Is.False);
+            var released = Frame(default);
+            Assert.That(released.Held || released.HeldSalvage || released.HeldAction || released.Run,Is.False);
+            Assert.That(released.Move,Is.EqualTo(Vector2.zero));
+        }
+
+        [Test]
+        public void MouseDeltaAndWheelOperateForOneUpdateOnly()
+        {
+            var position = new Vector2(423,191);
+            var delta = new Vector2(7,-16);
+            var f = Frame(new MouseState { position = position, delta = delta, scroll = new Vector2(0,-120) });
+            Assert.That(f.Scroll,Is.EqualTo(-1));
+            Assert.That(f.Look,Is.EqualTo(delta));
+            Assert.That(f.Pointer,Is.EqualTo(position));
+            InputSystem.Update();
+            var next = Input.Read();
+            Assert.That(next.Scroll,Is.Zero);
+            Assert.That(next.Look,Is.EqualTo(Vector2.zero));
+            Assert.That(next.Pointer,Is.EqualTo(position));
+            Assert.That(Frame(new MouseState { scroll = new Vector2(0,.05f) }).Scroll,Is.EqualTo(1));
+        }
+
+        [Test]
+        public void EachNumberSelectsItsMatchingBuildingPart()
+        {
+            Key[] row = { Key.Digit1,Key.Digit2,Key.Digit3,Key.Digit4,Key.Digit5,Key.Digit6,Key.Digit7,Key.Digit8,Key.Digit9 };
+            for (int i = 0; i < row.Length; i++)
+            {
+                Assert.That(Frame(default,row[i]).Slot,Is.EqualTo(i+1));
+                Assert.That(Frame(default,row[i]).Slot,Is.Zero);
+            }
+            Assert.That(Frame(default,Key.Digit0).Slot,Is.Zero);
+            Assert.That(Frame(default,Key.Numpad1).Slot,Is.EqualTo(1));
+            Assert.That(Frame(default,Key.Numpad9).Slot,Is.EqualTo(9));
+            Assert.That(Frame(default,Key.Numpad0).Slot,Is.Zero);
+        }
+
+        [Test]
+        public void MenuNavigationUsesTheSameActionMapAsPlay()
+        {
+            var first = Frame(default,Key.V,Key.Tab,Key.M,Key.J,Key.F1,Key.B,Key.Q,Key.R,Key.UpArrow,Key.Enter);
+            Assert.That(first.ChangeView && first.Bag && first.Map && first.Inspect && first.Guide);
+            Assert.That(first.Build && first.UseFood && first.Rotate && first.Accept && first.Nav == -1);
+            var next = Frame(default,Key.F5,Key.I,Key.LeftCtrl,Key.Escape,Key.RightArrow,Key.NumpadEnter);
+            Assert.That(next.ChangeView && next.Bag && next.Dodge && next.Cancel && next.Nav == 1 && next.Accept);
+            Assert.That(Frame(default,Key.RightShift).Run);
+        }
+
+        [Test]
+        public void DisconnectingTheMouseKeepsEscapeAndKeyboardNavigation()
+        {
+            InputSystem.RemoveDevice(pointer);
+            Press(keys.escapeKey);
+            Assert.That(Input.Read().Cancel);
+            Press(keys.downArrowKey);
+            Assert.That(Input.Read().Nav,Is.EqualTo(1));
+            Assert.That(Input.Read().Held,Is.False);
+        }
+
+        [Test]
+        public void DisconnectingTheKeyboardKeepsThePointerUsable()
+        {
+            InputSystem.RemoveDevice(keys);
+            Press(pointer.leftButton);
+            var click = Input.Read();
+            Assert.That(click.Attack && click.Held);
+            Assert.That(click.Move,Is.EqualTo(Vector2.zero));
+        }
+    }
+}

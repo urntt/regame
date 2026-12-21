@@ -26,7 +26,7 @@
 | WASD、鼠标 | 移动、瞄准与转身 |
 | Shift、空格、C 或左 Ctrl | 冲刺、跳跃、向移动方向闪避。原地闪避会后撤 |
 | V 或 F5 | 第一与第三人称切换 |
-| 1–3 或滚轮 | 剑、斧头与镐 |
+| 1–3 或滚轮 | 剑、斧头与镐。数字键也支持小键盘 |
 | 左键、右键、Q | 按住连击或采集、释放风刃、使用红莓或药剂 |
 | E | 与门、工作台、箱子、助手、商人、风门或码头罗盘交互。再次按 E 离开设施 |
 | M、Tab 或 I、J、F1 | 航图、背包、旅程、按键说明 |
@@ -85,7 +85,7 @@ In Settings, Master volume affects all sounds. Music controls just the four isla
 | WASD, mouse | Move, look and aim |
 | Shift, Space, C or left Ctrl | Sprint, jump, dodge in your movement direction or backstep when stationary |
 | V or F5 | Switch between first and third person |
-| 1–3 or scroll | Select sword, axe or pick |
+| 1–3 or scroll | Select sword, axe or pick. Number shortcuts also work on the keypad |
 | Left click, right click, Q | Hold to chain strikes or gather, cast Windburst, use a berry or tonic |
 | E | Interact with doors, benches, chests, helpers, merchants, waygates or the pier compass. Press again to leave a station |
 | M, Tab or I, J, F1 | Map, inventory, journey, control guide |

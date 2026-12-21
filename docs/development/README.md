@@ -58,9 +58,12 @@ git ls-files --eol
 ```powershell
 dotnet run --project tests/Rules -c Release
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/unity.ps1 -Task EditMode
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/unity.ps1 -Task PlayMode
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/unity.ps1 -Task Review
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/review.ps1 -Run tour -Scene tour -Width 1366 -Height 768
 ```
+
+PlayMode 在独立的虚拟输入运行时注入键盘和鼠标状态。空间用例直接调用 Unity 碰撞、角色控制器与遮挡查询，另对四个区域的出生点做检查。用例见 [PlayMode](../../Assets/ReGame/Tests/PlayMode/)，结果写入 `Artifacts/PlayMode.xml`。这些检查可以在无图形界面的编辑器内运行。
 
 ### 在窗口中复验
 

@@ -1,0 +1,188 @@
+using NUnit.Framework;
+using ReGame.Core;
+using UnityEngine;
+using static ReGame.Art;
+
+namespace ReGame.Tests
+{
+    /// <summary>Run real CharacterController and physics queries on an isolated stretch of ground.</summary>
+    public sealed class SpaceTests
+    {
+        private const float Dt = 1f/60;
+        private readonly Vector3 origin = new Vector3(-300,120,500);
+        private Transform world;
+        private Palette paint;
+        private Hero hero;
+        private Camera eyes;
+
+        [SetUp]
+        public void Spawn()
+        {
+            world = Node(null,"Test ground");
+            paint = new Palette();
+            Box(world,origin-Y(.25f),V(60,.5f,60));
+            eyes = Node(world,"Test eyes").gameObject.AddComponent<Camera>();
+            eyes.enabled = false;
+            hero = new Hero(world,eyes,paint);
+            hero.Warp(origin,0,0);
+            Simulate(25);
+            Assert.That(hero.Grounded);
+        }
+
+        [TearDown]
+        public void Clean()
+        {
+            world.gameObject.SetActive(false);
+            Object.Destroy(world.gameObject);
+            paint.Dispose();
+        }
+
+        private void Simulate(int steps, PlayerInput input = default, float dt = Dt)
+        {
+            for (int i = 0; i < steps; i++) hero.Step(input,dt);
+        }
+
+        [TestCase(30)]
+        [TestCase(60)]
+        [TestCase(144)]
+        public void SprintDistanceIsStableAcrossFrameRates(int fps)
+        {
+            Simulate(fps,new PlayerInput { Move = Vector2.up, Run = true },1f/fps);
+            Assert.That(hero.Position.z-origin.z,Is.InRange(6.85f,7.31f));
+            Assert.That(hero.Grounded);
+        }
+
+        [Test]
+        public void AJumpClearsTheDeckAndCannotBeRepeatedMidair()
+        {
+            hero.Step(new PlayerInput { Jump = true },Dt);
+            Assert.That(hero.Jumped);
+            Simulate(18);
+            Assert.That(hero.Position.y-origin.y,Is.GreaterThan(Cabin.Deck));
+            hero.Step(new PlayerInput { Jump = true },Dt);
+            Assert.That(hero.Jumped,Is.False);
+            Simulate(43);
+            Assert.That(hero.Grounded);
+            Assert.That(hero.Position.y,Is.EqualTo(origin.y).Within(.061f));
+        }
+
+        [Test]
+        public void NeutralDodgeRetreatsAndCannotBeSpammed()
+        {
+            var dash = new PlayerInput { Dodge = true };
+            hero.Step(dash,Dt);
+            Assert.That(hero.Dodged && hero.Dodging);
+            Assert.That(hero.Stamina,Is.EqualTo(75));
+            Simulate(17,dash);
+            Assert.That(hero.Dodged || hero.Dodging,Is.False);
+            Assert.That(hero.Stamina,Is.EqualTo(75));
+            Assert.That(hero.Position.z-origin.z,Is.InRange(-4.1f,-3.2f));
+            Simulate(68);
+            Assert.That(hero.Stamina,Is.EqualTo(100));
+            hero.Step(new PlayerInput { Move = Vector2.right, Dodge = true },Dt);
+            Assert.That(hero.Position.x,Is.GreaterThan(origin.x));
+        }
+
+        [Test]
+        public void ThirdPersonCameraPullsInAndReturnsSmoothly()
+        {
+            hero.Step(new PlayerInput { ChangeView = true },Dt);
+            var start = hero.Head;
+            float open = Vector3.Distance(eyes.transform.position,start);
+            var wall = Box(world,start-Vector3.forward*1.8f,V(4,4,.25f));
+            Physics.SyncTransforms();
+            hero.Step(default,Dt);
+            float close = Vector3.Distance(eyes.transform.position,start);
+            Assert.That(close,Is.LessThan(1.71f));
+            wall.enabled = false;
+            Physics.SyncTransforms();
+            hero.Step(default,Dt);
+            Assert.That(Vector3.Distance(eyes.transform.position,start),Is.InRange(close,close+.25f));
+            Simulate(30);
+            Assert.That(Vector3.Distance(eyes.transform.position,start),Is.EqualTo(open).Within(.05f));
+            Assert.That(Vector3.Distance(hero.Head,start),Is.LessThan(.02f));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ReticleAcceptsTheResourceButNotAnInterveningWall(bool third)
+        {
+            hero.Third = third;
+            hero.Pose(0);
+            var target = Node(world,"Target",origin+V(0,0,2.4f));
+            Box(target,Y(1),V(1,2,1));
+            Physics.SyncTransforms();
+            float Score() => Sight.Score(hero,target.position+Y(1.55f),.56f,1,3.28f,target);
+            Assert.That(Score(),Is.LessThan(float.PositiveInfinity));
+            var wall = Box(world,origin+V(0,1,1),V(3,3,.1f));
+            Physics.SyncTransforms();
+            Assert.That(Score(),Is.EqualTo(float.PositiveInfinity));
+            wall.enabled = false;
+            target.position += Vector3.forward*4;
+            Physics.SyncTransforms();
+            Assert.That(Score(),Is.EqualTo(float.PositiveInfinity));
+        }
+
+        [Test]
+        public void GhostsDoNotBlockMovementAndOpenDoorsRemoveOnlyTheCenter()
+        {
+            var data = new Structure(Piece.Door,1,0,0);
+            var ghost = new Building(data,world,paint.Preview,true);
+            ghost.SetPose(origin,0);
+            Assert.That(ghost.Root.GetComponentsInChildren<Collider>(),Is.Empty);
+            var door = new Building(data,world,paint.Surface);
+            door.SetPose(origin,0);
+            Physics.SyncTransforms();
+            bool Blocked(float x) => Physics.Raycast(origin+V(x,1,0),Vector3.forward,2,Hero.SceneryMask);
+            Assert.That(Blocked(0) && Blocked(1.21f));
+            door.Open(true);
+            Physics.SyncTransforms();
+            Assert.That(Blocked(0),Is.False);
+            Assert.That(Blocked(1.21f));
+            Simulate(20,new PlayerInput { Move = Vector2.up });
+            Assert.That(door.InDoor(hero));
+            Simulate(20,new PlayerInput { Move = Vector2.up });
+            Assert.That(door.InDoor(hero),Is.False);
+            Assert.That(hero.Position.z,Is.GreaterThan(origin.z+2.4f));
+        }
+
+        [Test]
+        public void RegrowthWaitsForBothTheTravelerAndBuildingsToMove()
+        {
+            var model = Node(world,"Timber",origin+V(0,0,3));
+            model.gameObject.AddComponent<MeshRenderer>();
+            var trunk = Capsule(model,.38f,3);
+            var site = new Site(Item.Wood,model);
+            Assert.That(site.Strike(site.Hits));
+            site.Deplete(14);
+            Assert.That(trunk.enabled || site.Available,Is.False);
+            site.Animate(1,site.Deadline,site.Base);
+            Assert.That(site.Available,Is.False);
+            site.Cover(true);
+            site.Animate(1,site.Deadline+1,hero.Position);
+            Assert.That(site.Available,Is.False);
+            site.Cover(false);
+            site.Animate(1,site.Deadline+2,hero.Position);
+            Assert.That(site.Available && trunk.enabled && model.gameObject.activeSelf);
+            Assert.That(site.Remaining,Is.EqualTo(site.Hits));
+        }
+
+        [TestCase(Region.Home)]
+        [TestCase(Region.Harbor)]
+        [TestCase(Region.Wilds)]
+        [TestCase(Region.Vault)]
+        public void EntryProvidesSolidGroundAndRoomForBothViews(Region region)
+        {
+            var level = new Level(world,region,paint);
+            level.Step(.1f);
+            hero.Warp(level.Entry);
+            Simulate(30);
+            Assert.That(hero.Grounded);
+            Assert.That(Vector3.Distance(level.Entry,hero.Position),Is.LessThan(.17f));
+            Assert.That(Physics.CheckSphere(hero.Head,.27f,Hero.SceneryMask),Is.False);
+            hero.Step(new PlayerInput { ChangeView = true },Dt);
+            Assert.That(Vector3.Distance(hero.Head,eyes.transform.position),Is.GreaterThan(2.5f));
+            Assert.That(Physics.CheckSphere(eyes.transform.position,.116f,Hero.SceneryMask),Is.False);
+        }
+    }
+}

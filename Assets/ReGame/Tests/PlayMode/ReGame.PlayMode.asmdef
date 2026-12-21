@@ -1,0 +1,11 @@
+{
+    "name": "ReGame.PlayMode",
+    "rootNamespace": "ReGame.Tests",
+    "references": [
+        "ReGame.Core",
+        "ReGame.Runtime",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework"
+    ],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

@@ -34,12 +34,12 @@ namespace ReGame
             Aqua = C(0x7ffff1), Slate = C(0x53647a), Stone = C(0x969698), Sandstone = C(0xe0c59a),
             Leaf = C(0x57903d), Mint = C(0x83d550), Violet = C(0x8151c4);
 
-        public static Transform Node(Transform parent, string name, Vector3 p = default, Quaternion q = default)
+        public static Transform Node(Transform parent, string name, Vector3 p = default, Quaternion? q = null)
         {
             var child = new GameObject(name).transform;
             if (parent) child.SetParent(parent, false);
             child.localPosition = p;
-            if (q != default) child.localRotation = q;
+            if (q.HasValue) child.localRotation = q.Value;
             return child;
         }
 

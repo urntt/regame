@@ -29,10 +29,10 @@ namespace ReGame
             effects = new List<Vector2>(capacity);
         }
 
-        public void Push(Vector3 local, Quaternion q = default, float scale = 1f)
+        public void Push(Vector3 local, Quaternion? q = null, float scale = 1f)
         {
             matrices.Push(basis);
-            basis *= Matrix4x4.TRS(local, q == default ? Quaternion.identity : q, Vector3.one * scale);
+            basis *= Matrix4x4.TRS(local, q ?? Quaternion.identity, Vector3.one * scale);
         }
 
         public void Pop() => basis = matrices.Pop();
@@ -84,12 +84,12 @@ namespace ReGame
         }
 
         // Dimensions are full extents. The bottom receives a little baked sky occlusion.
-        public void Block(Vector3 center, Vector3 size, Color32 color, Quaternion rot = default)
+        public void Block(Vector3 center, Vector3 size, Color32 color, Quaternion? rot = null)
         {
             var x = V(size.x * 0.5f, 0, 0);
             var y = Y(size.y * 0.5f);
             var z = V(0, 0, size.z * 0.5f);
-            if (rot != default) { x = rot * x; y = rot * y; z = rot * z; }
+            if (rot is Quaternion turn) { x = turn * x; y = turn * y; z = turn * z; }
             var a = center - x - y - z;
             var b = center + x - y - z;
             var c = center + x - y + z;
@@ -143,19 +143,19 @@ namespace ReGame
 
         // A twisted stack of rings gives trees, stone and clouds different silhouettes without imported meshes.
         public void Gem(Vector3 center, Vector3 radius, Color32 color, int sides = 7, int bands = 4,
-            float roughness = 0.08f, Quaternion rot = default)
+            float roughness = 0.08f, Quaternion? rot = null)
         {
             float phase = center.x * 1.7f + center.y * 0.9f + center.z * 1.2f;
             Vector3 Point(int i, int row)
             {
-                if (row == 0) return center - (rot == default ? Y(radius.y) : rot * Y(radius.y));
-                if (row == bands) return center + (rot == default ? Y(radius.y) : rot * Y(radius.y));
+                if (row == 0) return center - (rot.HasValue ? rot.Value * Y(radius.y) : Y(radius.y));
+                if (row == bands) return center + (rot.HasValue ? rot.Value * Y(radius.y) : Y(radius.y));
                 float t = row * Mathf.PI / bands;
                 float arc = (i % sides + row * 0.43f) * (Mathf.PI * 2 / sides) + phase;
                 float noise = Mathf.Sin((i % sides) * 31.7f + row * 7.123f + phase) * roughness;
                 Vector3 d = Polar(arc, Mathf.Sin(t) * (1 + noise)) + Y(-Mathf.Cos(t) + noise * 0.32f);
                 d.Scale(radius);
-                return center + (rot == default ? d : rot * d);
+                return center + (rot.HasValue ? rot.Value * d : d);
             }
             for (int j = 0; j < bands; j++)
             {
