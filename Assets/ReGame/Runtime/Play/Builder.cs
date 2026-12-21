@@ -35,10 +35,7 @@ namespace ReGame
             salvageProgress = 0;
             if (active)
             {
-                part = game.CurrentGoal switch
-                {
-                    Goal.Bench => Piece.Bench, Goal.Helper => Piece.Driller, _ => Piece.Floor
-                };
+                part = ActivePlan?.Step.Part ?? Piece.Floor;
                 orientation = (Mathf.RoundToInt(hero.Yaw/90)+2) & 3;
             }
             else
@@ -107,6 +104,7 @@ namespace ReGame
             if (cmd.Slot > 0) part = (Piece)(cmd.Slot-1);
             if (cmd.Scroll != 0) part = (Piece)(((int)part-cmd.Scroll+Rules.Pieces.Count)%Rules.Pieces.Count);
             if (cmd.Rotate) orientation = (orientation+1)%4;
+            if (cmd.Track) ToggleTracking();
             Building previous = targeted;
             targeted = level.Intersect(hero.Ray,hero.Head,BuildReach);
             if (previous != targeted || !cmd.HeldSalvage) salvageProgress = 0;
@@ -129,6 +127,7 @@ namespace ReGame
                         {
                             sounds.Sound(Cue.Salvage);
                             level.Remove(targeted);
+                            Completed(new PlanTarget(old.Id));
                             level.ClearPlots(game);
                             fx.Scatter(Building.Foundation(old.X,old.Z)+Y(.65f),Pine,22);
                             Notice(PartIcon(old.Kind),T("回收  ","Refunded   ") + NameOf(old.Kind),Pale);
@@ -158,6 +157,7 @@ namespace ReGame
             check = game.Place(plan,Now,out var placed);
             if (check != Result.Ok) { Notify(Reason(check),Sunset); return; }
             level.Install(game,placed);
+            Completed(new PlanTarget(placed.Kind));
             sounds.Sound(Cue.Place);
             level.ClearPlots(game);
             fx.Scatter(Building.Location(game,placed)+Y(.62f),Gold,28);
@@ -220,6 +220,7 @@ namespace ReGame
                     recipe = Recipe.IronBlade;
                     foreach (var id in Rules.Recipes)
                         if (game.CanCraft(id) == Result.Ok) { recipe = id; break; }
+                    recipe = ActivePlan?.Step.Craft ?? recipe;
                     Go(Page.Craft);
                     break;
                 case Piece.Chest: quantity = 1; Go(Page.Storage); break;

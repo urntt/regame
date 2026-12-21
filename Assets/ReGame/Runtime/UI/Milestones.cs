@@ -94,14 +94,18 @@ namespace ReGame
             Goal.Vault => T("战胜星坠神殿的守望者","Defeat the Astral Warden"),
             Goal.Collect => T("回家领取一次助手产物","Collect from a helper at home"),
             Goal.Trade => T("与晚霞港的商人交易","Trade with the port merchant"),
-            _ => T($"神殿通关 {game.Defeated(Beast.Warden)} 次   ·   收集三件饰品",
-                $"Vault clears   {game.Defeated(Beast.Warden)}   ·   Find all three relics")
+            _ when !game.Has(Relic.Sparrow) => T($"收集神殿饰品   {game.Defeated(Beast.Warden)} / 3",
+                $"Vault relics   {game.Defeated(Beast.Warden)} / 3"),
+            _ when game.Owned(Gear.Blade) < Rules.MaxTier || game.Owned(Gear.Coat) < Rules.MaxTier =>
+                T("锻造破晓之锋和破晓圣铠","Forge Dawnbreaker and Dawnplate"),
+            _ => T($"神殿通关 {game.Defeated(Beast.Warden)} 次   ·   自由探索",
+                $"Vault clears   {game.Defeated(Beast.Warden)}   ·   Free roam")
         };
 
         private string ShortHint(Goal goal)
         {
-            if (goal != Goal.Beyond && level.Zone != Suggested(goal))
-                return T("M   打开航图，前往","M   Open map and visit ") + NameOf(Suggested(goal));
+            if (goal == game.CurrentGoal && PlanTarget.Suggest(game) is PlanTarget target) return PlanningHint(target.Next(game));
+            if (goal != Goal.Beyond && level.Zone != Suggested(goal)) return ToIsland(Suggested(goal));
             return goal switch
             {
                 Goal.Gather => T("走近树木或岩石，按住左键","Approach a tree or rock and hold LMB"),
@@ -115,6 +119,8 @@ namespace ReGame
                 Goal.Vault => T("C   闪避    ·    Q   恢复","C   Dodge    ·    Q   Heal"),
                 Goal.Collect => T("靠近助手按 E 查看产量","E   Inspect a helper"),
                 Goal.Trade => T("与摊位前的商人按 E 交谈","E   Visit the market stall"),
+                Goal.Beyond when !game.Has(Relic.Sparrow) => T("重返神殿可获得下一枚饰品","Replay the vault for your next relic"),
+                Goal.Beyond => T("在工作台按 T 追踪制作材料","T   Track a recipe at a workbench"),
                 _ => T("J   查看旅程","J   View your journey")
             };
         }
@@ -143,7 +149,7 @@ namespace ReGame
                 "Fly to Starfall Vault. Clear the defenders before confronting the Warden. Watch for danger rings and flying orbs. Keep a dodge in reserve. You can retry after a defeat."),
             Goal.Collect => T("回岛靠近助手按 E。领取后能继续生产，满仓会暂停。升级可同时提高产量和容量。产物会计入收集进度。",
                 "Use E by a helper at home. Collect to keep it working. A full bin pauses production. Upgrades improve speed and capacity. Output counts for collections."),
-            Goal.Trade => T("与晚霞港的罗茜交谈。卖出多余木石或灵珀可以为工作台升级筹钱。想打造破晓装备的话，记得留好星核。",
+            Goal.Trade => T("与晚霞港的罗茜交谈。卖出多余木石或灵珀可以为助手升级筹钱。想打造破晓装备的话，记得留好星核。",
                 "Trade with Rosie in Emberport. Sell extra supplies to fund your next upgrade. Keep some star hearts if you want to forge dawn equipment."),
             _ => T("继续挑战神殿，收集三枚饰品。用星核锻造破晓装备，升级助手，或把风栖岛扩建成自己的空中工坊。",
                 "Replay the vault for three different relics. Forge dawn gear with star hearts, upgrade your helpers, or turn Windrest into a workshop in the sky.")
@@ -152,16 +158,28 @@ namespace ReGame
         private void Quest()
         {
             Goal goal = game.CurrentGoal;
-            float w = 314, x = ui.W-w-22, y = 27;
-            ui.FromRight(x-98,y-13,w+120,prefs.Hints ? 120 : 91,ShadeColor);
-            ui.IconAt(Icon.Star,x+23,y+15,25,Honey);
-            ui.Left(x+45,y,w-90,30,GoalName(goal),20,Honey,true,true);
-            ui.Key(x+w-25,y+15,"J");
-            ui.Left(x+18,y+34,w-20,29,Objective(goal),17,Ivory,true,true);
-            if (prefs.Hints) ui.Left(x+18,y+65,w-20,25,ShortHint(goal),15,Pearl,false,true);
+            var supply = ActivePlan;
+            bool pinned = tracking.HasValue;
+            bool guidance = prefs.Hints || pinned;
+            float w = 332, x = ui.W-w-22, y = 27;
+            Color accent = pinned ? Sea : Honey;
+            float height = guidance ? 111 : 81;
+            ui.Fill(x-2,y-9,w+3,height,C(0x091d2e,171),9);
+            ui.Fill(x-2,y+3,3,height-24,accent,2);
+            ui.IconAt(pinned ? Icon.Waypoint : Icon.Star,x+23,y+15,24,accent);
+            ui.Left(x+43,y,w-(pinned ? 137 : 90),30,pinned ? Label(tracking.Value) : GoalName(goal),20,accent,true,true);
+            ui.Key(x+w-(pinned ? 77 : 25),y+15,pinned ? "T" : "J");
+            if (pinned) ui.Right(x+w-55,y,43,30,T("取消","Unpin"),14,Pearl);
+            string details = supply.HasValue && (pinned || supply.Value.Need != SupplyNeed.None)
+                ? NeedText(supply.Value) : Objective(goal);
+            ui.Left(x+18,y+34,w-30,29,details,17,Ivory,true,true);
+            if (!guidance) return;
+            string hint = supply.HasValue ? PlanningHint(supply.Value) : ShortHint(goal);
+            ui.Left(x+18,y+65,w-30,25,hint,15,Pearl,false,true);
+            if (encounter?.Fighting ?? false) return;
             Vector3 target = default;
-            if (!prefs.Hints || (encounter?.Fighting ?? false)) return;
-            if (goal == Goal.Gather && level.Zone == Region.Home)
+            if (supply.HasValue) target = SupplyPoint(supply.Value) ?? default;
+            else if (goal == Goal.Gather && level.Zone == Region.Home)
             {
                 Item needed = game.Collected(Item.Wood) < Rules.WoodGoal ? Item.Wood : Item.Stone;
                 target = level.Nearest(needed,hero.Position)?.Target ?? default;
@@ -177,7 +195,7 @@ namespace ReGame
             else if (goal == Goal.Collect && level.Zone == Region.Home)
                 target = (level.Find(Piece.Driller) ?? level.Find(Piece.Forester))?.Position ?? default;
             else if (Suggested(goal) != level.Zone && goal != Goal.Beyond) target = level.Gate + Y(2.5f);
-            if (target != default && (target-hero.Head).magnitude > 3.6f) Marker(target, Honey);
+            if (target != default && (target-hero.Head).magnitude > 3.6f) Marker(target,accent);
         }
 
         private void Marker(Vector3 position, Color tint)

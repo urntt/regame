@@ -233,6 +233,7 @@ namespace ReGame
                 case ActionId.Journal: OpenJournal(action.Value); break;
                 case ActionId.Tab: journalTab = action.Value; break;
                 case ActionId.Track: reading = (Goal)action.Value; break;
+                case ActionId.Pin: ToggleTracking(); break;
                 case ActionId.Item: picked = (Item)action.Value; break;
                 case ActionId.Gear: Equip((Gear)(action.Value/10),action.Value%10); break;
                 case ActionId.Relic: Wear((Relic)action.Value); break;
@@ -248,6 +249,11 @@ namespace ReGame
                 default:
                     if (action.Id >= ActionId.Language && action.Id <= ActionId.Window || action.Id == ActionId.Hints)
                     {
+                        if (action.Id == ActionId.Language)
+                        {
+                            notices.Clear();
+                            alertTime = 0;
+                        }
                         prefs.Change(action);
                         prefs.Apply(hero,sky);
                     }
@@ -277,6 +283,7 @@ namespace ReGame
             if (input.Cancel) { Back(); return; }
             if (page != Page.Play)
             {
+                if (input.Track && page is Page.Craft or Page.Workshop) { ToggleTracking(); return; }
                 if (input.Action && page is Page.Craft or Page.Storage or Page.Workshop or Page.Shop)
                 { Back(); return; }
                 if ((input.Map && page == Page.Map) || ((input.Bag || input.Inspect) && page == Page.Journal)

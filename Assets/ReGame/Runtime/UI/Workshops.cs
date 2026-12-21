@@ -80,7 +80,9 @@ namespace ReGame
                 _ => Reason(state)
             };
             ui.Mid(ax+25,ay+369,447,52,hint,17,state == Result.Ok ? Pearl : Pale);
-            ui.Button(ax+33,ay+436,431,57,recipe == Recipe.Tonic ? T("酿造一瓶","Brew tonic") :
+            var target = new PlanTarget(recipe);
+            ui.Button(ax+33,ay+436,155,57,TrackLabel(target),ActionId.Pin,false,Icon.None,target.Eligible(game));
+            ui.Button(ax+201,ay+436,263,57,recipe == Recipe.Tonic ? T("酿造一瓶","Brew tonic") :
                 T("制作并装备","Craft and equip"),ActionId.Craft,true,Icon.None,state == Result.Ok);
             CloseButton(x+w-69,y+26);
         }
@@ -123,7 +125,8 @@ namespace ReGame
                     $"{Rules.Interval(next)} s per unit    /    Capacity {Rules.Capacity(next)}"),17,Sea);
                 ui.Fill(right,row+103,373,1,Divider);
                 Ingredients(right,row+129,373,Rules.Upgrade(s.Rank),Rules.UpgradeFee(s.Rank));
-                ui.Button(right,row+306,373,52,T("升级助手","Upgrade"),ActionId.Upgrade);
+                ui.Button(right,row+306,157,52,TrackLabel(new PlanTarget(s.Id)),ActionId.Pin);
+                ui.Button(right+170,row+306,203,52,T("升级助手","Upgrade"),ActionId.Upgrade,true);
             }
             CloseButton(x+w-69,y+26);
         }

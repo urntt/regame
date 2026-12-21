@@ -112,7 +112,11 @@ namespace ReGame.Core
     {
         private IReadOnlyList<Structure> view;
         public IReadOnlyList<Structure> Buildings => view ??= data.Buildings.AsReadOnly();
-        public bool Exists(Piece kind) => data.Buildings.Exists(x => x.Kind == kind);
+        public bool Exists(Piece kind)
+        {
+            foreach (var part in data.Buildings) if (part.Kind == kind) return true;
+            return false;
+        }
         public bool HasFloor(int x, int z)
         {
             foreach (var b in data.Buildings)

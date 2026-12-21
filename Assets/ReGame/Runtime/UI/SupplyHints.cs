@@ -1,0 +1,138 @@
+using ReGame.Core;
+using UnityEngine;
+using static ReGame.Art;
+using static ReGame.Interface;
+
+namespace ReGame
+{
+    public sealed partial class GameApp
+    {
+        private PlanTarget? tracking;
+        private SupplyPlan? ActivePlan => (tracking ?? PlanTarget.Suggest(game))?.Next(game);
+
+        private bool Following(PlanTarget target) => tracking.HasValue && tracking.Value.Equals(target);
+
+        private string Label(PlanTarget target)
+        {
+            if (target.Part.HasValue) return NameOf(target.Part.Value);
+            if (target.Craft.HasValue) return NameOf(target.Craft.Value);
+            var helper = game.Lookup(target.HelperId).Value;
+            return NameOf(helper.Kind) + "   Lv. " + (helper.Rank+1);
+        }
+
+        private void ToggleTracking()
+        {
+            PlanTarget? target = page switch
+            {
+                Page.Play when building => new PlanTarget(part),
+                Page.Craft => new PlanTarget(recipe),
+                Page.Workshop => new PlanTarget(station.Id),
+                _ => null
+            };
+            if (target.HasValue && !Following(target.Value))
+            {
+                if (!target.Value.Eligible(game)) return;
+                tracking = target;
+                Notify(T("已追踪  ","Tracking   ")+Label(tracking.Value),Sea,1.6f);
+            }
+            else
+            {
+                if (!tracking.HasValue) return;
+                tracking = null;
+                Notify(T("已取消追踪","Tracking cleared"),Pearl,1.2f);
+            }
+            sounds.Sound(Cue.Turn,.65f);
+        }
+
+        private void Completed(PlanTarget target)
+        {
+            if (Following(target)) tracking = null;
+        }
+
+        private string TrackLabel(PlanTarget target) => Following(target) ?
+            T("T   取消追踪","T   Unpin") : T("T   追踪材料","T   Track");
+
+        private Region SupplyRegion(SupplyPlan plan)
+        {
+            if (plan.Need == SupplyNeed.Coins) return Region.Harbor;
+            if (plan.Need is not (SupplyNeed.Material or SupplyNeed.Discovery)) return Region.Home;
+            return plan.Required.Item switch
+            {
+                Item.Iron or Item.Crystal or Item.Amber => Region.Wilds,
+                Item.Heart => game.VaultOpen ? Region.Vault : Region.Wilds,
+                _ => level.Zone == Region.Wilds && level.Nearest(plan.Required.Item,hero.Position) != null ?
+                    Region.Wilds : Region.Home
+            };
+        }
+
+        private string NeedText(SupplyPlan plan)
+        {
+            var required = plan.Required;
+            string material = NameOf(required.Item);
+            string need = material + " ×" + (required.Count-game.Bag(required.Item));
+            string prefix = tracking.HasValue && !Following(plan.Step) && plan.Need != SupplyNeed.None ?
+                Label(plan.Step)+"   ·   " : "";
+            return prefix + (plan.Need switch
+            {
+                SupplyNeed.Discovery => T("收集解锁   ","Unlock   ")+Progress(required.Item,required.Count),
+                SupplyNeed.Storage => T("仓库可取   ","In storage   ")+material+" ×"+game.InChest(required.Item),
+                SupplyNeed.Output => T("助手已产出   ","Helper ready   ")+material,
+                SupplyNeed.Coins => T($"还差 {plan.Fee-game.Coins} 金币",$"Earn {plan.Fee-game.Coins} more coins"),
+                SupplyNeed.Material => T("还需   ","Still need   ")+need,
+                _ => T("材料齐备   ·   ","Ready   ·   ")+Label(plan.Step)
+            });
+        }
+
+        private string PlanningHint(SupplyPlan plan)
+        {
+            Region where = SupplyRegion(plan);
+            if (where != level.Zone) return ToIsland(where);
+            switch (plan.Need)
+            {
+                case SupplyNeed.Coins: return T("找罗茜卖出多余材料","Sell spare materials to Rosie");
+                case SupplyNeed.Output: return T("靠近助手按 E 领取","E   Collect from the helper");
+                case SupplyNeed.Storage: return T("靠近储物箱按 E 取出","E   Withdraw from a storage chest");
+                case SupplyNeed.None:
+                    if (plan.Step.Part.HasValue)
+                    {
+                        var piece = plan.Step.Part.Value;
+                        return T("B   建造","B   Build")+"    ·    "+((int)piece+1)+"   "+NameOf(piece);
+                    }
+                    return plan.Step.Craft.HasValue ? T("E   在工作台制作","E   Craft at the workbench") :
+                        T("E   升级这台助手","E   Upgrade this helper");
+            }
+            return plan.Required.Item switch
+            {
+                Item.Iron => T("瞄准橙色矿脉，按住左键","Hold LMB on an orange vein"),
+                Item.Crystal => T("瞄准紫色晶簇，按住左键","Hold LMB on violet crystals"),
+                Item.Amber => T("击败林地生物可获得灵珀","Defeat creatures in the Wilds"),
+                Item.Heart when !game.VaultOpen => T("先打败北方的遗迹守卫","Defeat Stonewatch to open the vault"),
+                Item.Heart => T("击败星冕守望者","Defeat the Astral Warden"),
+                Item.Berry => T("对准低矮的红莓丛，按住左键","Hold LMB on a sunberry bush"),
+                Item.Stone => T("对准灰色岩石，按住左键","Hold LMB on a grey rock"),
+                _ => T("对准树干，按住左键","Hold LMB on a tree trunk")
+            };
+        }
+
+        private string ToIsland(Region where) => T("M   航图    ·    前往","M   Map    ·    Visit ")+NameOf(where);
+
+        private Vector3? SupplyPoint(SupplyPlan plan)
+        {
+            if (level.Zone != SupplyRegion(plan)) return level.Gate+Y(2.5f);
+            if (plan.Need == SupplyNeed.Storage) return level.Find(Piece.Chest)?.Position;
+            if (plan.Need is SupplyNeed.Discovery or SupplyNeed.Material)
+            {
+                if (plan.Required.Item == Item.Amber) return encounter.Nearest(hero.Position,Beast.Moss)?.Center ??
+                    encounter.Nearest(hero.Position,Beast.Wisp)?.Center;
+                if (plan.Required.Item == Item.Heart) return encounter.Boss?.Center;
+                return level.Nearest(plan.Required.Item,hero.Position)?.Target;
+            }
+            if (plan.Need == SupplyNeed.None && plan.Step.Craft.HasValue) return level.Find(Piece.Bench)?.Position;
+            int id = plan.Need == SupplyNeed.Output ? plan.SourceId : plan.Step.HelperId;
+            if (id > 0)
+                foreach (var building in level.Houses)
+                    if (building.Id == id) return building.Position;
+            return null;
+        }
+    }
+}

@@ -14,7 +14,7 @@ namespace ReGame.Tests
             NewIsland, IndependentSnapshots, StockAndDiscovery, OneTimeReward, RecipeOrder, DefeatAndRelics,
             TradeBounds, Economy, PlacementFailures, SupportAndRefund, ChestOwnership, FullInventory,
             ProductionTime, HelperUpgrade, InvalidArchives, Journey, DamageRules, StrikeTiming,
-            RecoveryAndDeath, Patterns
+            RecoveryAndDeath, Patterns, FirstHomeSupplies, ForgeSupplies, ProductionSupplies
         };
 
         private static void Assert(bool condition, string message = "Unexpected state")
@@ -69,6 +69,81 @@ namespace ReGame.Tests
             Eq(110, b.Bag(Item.Wood));
             Eq(110, a.Bag(Item.Wood));
             Eq(0, b.Buildings.Count);
+        }
+
+        private static void FirstHomeSupplies()
+        {
+            var a = new Adventure(Start);
+            Assert(PlanTarget.Suggest(a) == null);
+            for (int i = 0; i < 2; i++) { a.Gather(Item.Wood); a.Gather(Item.Stone); }
+            Eq(Piece.Bench,PlanTarget.Suggest(a).Value.Part.Value);
+            Build(a,Piece.Bench,-1,0);
+            var roof = PlanTarget.Suggest(a).Value;
+            Eq(Piece.Roof,roof.Part.Value);
+            int before = a.Revision;
+            var hint = roof.Next(a);
+            Eq(Piece.Floor,hint.Step.Part.Value);
+            Eq(SupplyNeed.Material,hint.Need);
+            Eq(Item.Wood,hint.Required.Item);
+            Eq(2,hint.Required.Count-a.Bag(Item.Wood));
+            Eq(before,a.Revision);
+            a.Gather(Item.Wood);
+            Build(a,Piece.Floor);
+            Eq(Piece.Wall,roof.Next(a).Step.Part.Value);
+            Build(a,Piece.Door);
+            Eq(Piece.Roof,roof.Next(a).Step.Part.Value);
+            Eq(SupplyNeed.None,roof.Next(a).Need);
+            Build(a,Piece.Roof);
+            Eq(Goal.Harbor,a.CurrentGoal);
+        }
+
+        private static void ForgeSupplies()
+        {
+            var a = new Adventure(Start);
+            var target = new PlanTarget(Recipe.DawnBlade);
+            Eq(Piece.Bench,target.Next(a).Step.Part.Value);
+            a.Gather(Item.Wood);
+            a.Gather(Item.Stone);
+            Build(a,Piece.Bench);
+            Eq(Result.Ok,a.Trade(Item.Iron,1,true));
+            var hint = target.Next(a);
+            Eq(SupplyNeed.Discovery,hint.Need);
+            Eq(Recipe.IronBlade,hint.Step.Craft.Value);
+            Eq(Item.Iron,hint.Required.Item);
+            Eq(0,a.Collected(Item.Iron));
+            var rich = Rich();
+            Build(rich,Piece.Bench);
+            Eq(Result.Ok,rich.Craft(Recipe.IronBlade));
+            Eq(Recipe.WindBlade,target.Next(rich).Step.Craft.Value);
+            Eq(Result.Ok,rich.Craft(Recipe.WindBlade));
+            Eq(Recipe.DawnBlade,target.Next(rich).Step.Craft.Value);
+            Eq(Result.Ok,rich.Craft(Recipe.DawnBlade));
+            Assert(!target.Eligible(rich));
+        }
+
+        private static void ProductionSupplies()
+        {
+            var a = Rich();
+            Build(a,Piece.Chest,-1,0);
+            var helper = Build(a,Piece.Forester);
+            var target = new PlanTarget(helper.Id);
+            Eq(Result.Ok,a.Transfer(Item.Wood,a.Bag(Item.Wood),true));
+            Eq(SupplyNeed.Storage,target.Next(a).Need);
+            Eq(Result.Ok,a.Transfer(Item.Wood,a.InChest(Item.Wood),false));
+            Eq(Result.Ok,a.Trade(Item.Wood,a.Bag(Item.Wood),false));
+            Eq(SupplyNeed.Material,target.Next(a).Need);
+            a.Produce(Start+321);
+            Eq(SupplyNeed.Output,target.Next(a).Need);
+            Eq(helper.Id,target.Next(a).SourceId);
+            Eq(Result.Ok,a.Collect(helper.Id,Start+321,out _));
+            Eq(SupplyNeed.None,target.Next(a).Need);
+            var p = a.Snapshot(Start+321);
+            p.Coins = 0;
+            var broke = target.Next(new Adventure(p));
+            Eq(SupplyNeed.Coins,broke.Need);
+            Eq(UpgradeFee(1),broke.Fee);
+            Eq(Result.Ok,a.Remove(helper.Id));
+            Assert(!target.Eligible(a));
         }
 
         private static void StockAndDiscovery()

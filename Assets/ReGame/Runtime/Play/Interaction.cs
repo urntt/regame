@@ -19,6 +19,7 @@ namespace ReGame
         private void ResetSession()
         {
             regrowth.Clear();
+            tracking = null;
             worldClock = 0;
             previousGoals = 0;
             for (Goal g = 0; g < Goal.Beyond; g++) if (game.Done(g)) previousGoals |= 1 << (int)g;
@@ -109,6 +110,23 @@ namespace ReGame
             Item.Wood => Pine, Item.Stone => Steel, Item.Berry => Coral, Item.Iron => Gold, _ => C(0xbc80ff)
         };
 
+        private void ShowDiscoveries(Item item, int collected)
+        {
+            int total = game.Collected(item);
+            foreach (Recipe recipe in Rules.Recipes)
+            {
+                Cost unlock = Rules.Plan(recipe).Discovery;
+                if (unlock.Item != item || unlock.Count <= total-collected || unlock.Count > total) continue;
+                Notice(Icon.Book,T("解锁  ","Unlocked   ") + NameOf(recipe),Pale);
+            }
+            foreach (var p in Rules.Pieces)
+            {
+                Cost unlock = Rules.Unlock(p);
+                if (unlock.Item != item || unlock.Count <= total-collected || unlock.Count > total) continue;
+                Notice((Icon)((int)Icon.Floor+(int)p),T("解锁  ","Unlocked   ") + NameOf(p),Pale);
+            }
+        }
+
         private void Gather(Site target)
         {
             Profession skill = Adventure.TradeSkill(target.Kind);
@@ -130,19 +148,7 @@ namespace ReGame
             }
             Result result = game.Gather(target.Kind);
             if (result != Result.Ok) { Notify(Reason(result),Sunset); return; }
-            int total = game.Collected(target.Kind);
-            foreach (Recipe recipe in Rules.Recipes)
-            {
-                Cost unlock = Rules.Plan(recipe).Discovery;
-                if (unlock.Item != target.Kind || unlock.Count <= total-collected || unlock.Count > total) continue;
-                Notice(Icon.Book,T("解锁  ","Unlocked   ") + NameOf(recipe),Pale);
-            }
-            foreach (var p in Rules.Pieces)
-            {
-                Cost unlock = Rules.Unlock(p);
-                if (unlock.Item != target.Kind || unlock.Count <= total-collected || unlock.Count > total) continue;
-                Notice((Icon)((int)Icon.Floor+(int)p),T("解锁  ","Unlocked   ") + NameOf(p),Pale);
-            }
+            ShowDiscoveries(target.Kind,collected);
             target.Deplete(worldClock);
             sounds.Sound(Cue.Take,.83f);
             regrowth[(level.Zone,target.Base)] = target.Deadline;
@@ -185,6 +191,7 @@ namespace ReGame
             if (input.Build) BuildMode(!building);
             if (!building)
             {
+                if (input.Track) ToggleTracking();
                 if (input.Slot is >= 1 and <= 3) Wield((Tool)(input.Slot-1));
                 if (input.Scroll != 0) Wield((Tool)(((int)tool-input.Scroll+3)%3));
             }

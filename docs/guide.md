@@ -15,6 +15,8 @@
 
 按 J 查看推荐目标和详细提示。允许乱序完成，奖励自动发放。按 Tab 查看背包和装备。收集进度来自采集、战利品和助手产物。消耗材料不会减少进度，买入材料也不会增加它。
 
+想做某件装备时，在工作台选中配方，按 T 追踪。建造时选中构件或查看助手升级时也可以按 T。右上角会提示还差什么、前置装备和材料来源，按 M 可以看到建议去的岛。完成目标会自动结束追踪。平时按 T 取消，退出本次旅程也会清除追踪。追踪不消耗材料。
+
 岛上的路灯会在入夜后照亮小路。天黑时照常采集和建造。菜单会暂停日夜变化，助手仍继续工作。
 
 设置里的「主音量」调节全部声音。「音乐」只调节四座岛的配乐。敌人蓄力时音乐会短暂变轻，预警声能提示左右方向。关闭声音也可以看地面预警。
@@ -31,6 +33,7 @@
 | E | 与门、工作台、箱子、助手、商人、风门或码头罗盘交互。再次按 E 离开设施 |
 | M、Tab 或 I、J、F1 | 航图、背包、旅程、按键说明 |
 | B、1–9、R、左键、长按 X | 建造模式、选构件、旋转、放置、拆除 |
+| T | 追踪所需材料或取消追踪 |
 | Esc、方向键、Enter | 返回或暂停、选择按钮、确认 |
 
 ### 晚霞港
@@ -74,6 +77,8 @@ Choose **Start journey** to use the first free slot. **Continue** opens your mos
 
 Press J for the next milestone and tips. Complete milestones in any order. Rewards are automatic. Use Tab for your inventory and gear. Gathering, loot and helpers advance collections. Spending materials and buying supplies leave collection progress unchanged.
 
+Select a recipe at a workbench, a part in build mode or a helper upgrade. Press T to track the supplies. The top-right hint shows missing items, prerequisites and where to look. Press M for a suggested island. Finish the project, press T during play or leave the session to clear the pin. Tracking costs nothing.
+
 Lanterns light the path after sunset. Keep gathering and building in the dark. Opening a menu pauses the day and night cycle. Helpers keep working.
 
 In Settings, Master volume affects all sounds. Music controls just the four island themes. The music dips when enemies charge. Listen for which side the warning comes from, or watch the marks on the ground with sound off.
@@ -90,6 +95,7 @@ In Settings, Master volume affects all sounds. Music controls just the four isla
 | E | Interact with doors, benches, chests, helpers, merchants, waygates or the pier compass. Press again to leave a station |
 | M, Tab or I, J, F1 | Map, inventory, journey, control guide |
 | B, 1–9, R, left click, hold X | Build, select part, rotate, place, dismantle |
+| T | Track supplies or clear the pin |
 | Esc, arrows, Enter | Go back or pause, select a button, confirm |
 
 ### Emberport

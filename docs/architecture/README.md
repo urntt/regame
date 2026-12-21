@@ -33,6 +33,7 @@ Save and clock adapters ──> interfaces defined by gameplay needs
 
 - PlayerInput 将实际键鼠输入转换成动作，GameApp 根据当前页面分发。打开菜单时停止角色与战斗操作，助手按现实时间计算。退出菜单先等按键松开，避免把确认点击当成挥剑。
 - Interface 管理像素对齐、文字和命中区域。Glyphs 生成带多级纹理的图标。界面只读取 Adventure 与当前场景的状态，不根据显示内容计算支付或产量。
+- [SupplyPlan](../../Assets/ReGame/Core/SupplyPlan.cs) 根据图纸与存档状态给出下一步及当前缺口。提示层解析材料所在区域与场景目标。追踪只读现有规则，付款和产出仍由 Adventure 决定。
 - Level 在换岛时重建。World 下的 Site 和 Building 负责把目标、互动坐标、碰撞体与动画映射到场景。Builder 将瞄准位置换算成格子，检查角色净空，预览与提交都调用相同的空间和规则判定。
 - Profiles 管理三个独立档案。失焦、暂停、出行和重要操作触发写盘，写入错误时保持内存中的进度，提示玩家检查并重试。验证版使用独立目录，不读取正式岛屿。
 - [Life](../../Assets/ReGame/Core/Battle.cs) 管理一次出征的生命、冷却、技能和伤害。攻击先结算一次挥击，再由 [Enemy](../../Assets/ReGame/Runtime/World/Enemy.cs) 判定范围与视线。命中致死前调用 Adventure 的战利品操作，无法接收时保留最后一点生命。奖励不能由死亡动画触发。

@@ -42,7 +42,8 @@ namespace ReGame
             ui.Right(ui.W-344,27,312,36,T("家园建造","Build mode"),22,Honey,true,true);
             ui.Right(ui.W-348,68,316,30,T("左键  放置    ·    R  旋转","LMB   Place    /    R   Rotate"),17,Ivory,true,true);
             ui.Right(ui.W-348,102,316,30,T("长按 X  回收    ·    B  离开","Hold X   Dismantle    /    B   Leave"),17,Ivory,true,true);
-            ui.Right(ui.W-406,137,374,27,T("数字键或滚轮选择构件","Select with number keys or mouse wheel"),15,Pearl,false,true);
+            ui.Right(ui.W-406,137,374,27,T("数字键或滚轮选构件","Number keys / scroll")+"    ·    "+
+                TrackLabel(new PlanTarget(part)),15,Pearl,false,true);
 
             float y = bottom-97;
             float step = 95;

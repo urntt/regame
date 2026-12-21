@@ -95,7 +95,7 @@ namespace ReGame
 
         private IEnumerator Review()
         {
-            if (reviewScene is not ("tour" or "ui" or "field" or "build" or "battle" or "port" or "journey" or "resume" or "audio"))
+            if (reviewScene is not ("tour" or "ui" or "field" or "build" or "battle" or "port" or "journey" or "resume" or "audio" or "plans"))
                 throw new InvalidOperationException("Unknown review scene " + reviewScene);
             for (int i = 0; i < 28; i++) yield return null;
             yield return Snap("menu");
@@ -143,6 +143,7 @@ namespace ReGame
             CheckMovement();
             if (reviewScene == "field") yield return FieldReview();
             if (reviewScene == "build") yield return BuildingReview();
+            if (reviewScene == "plans") yield return PlansReview();
             if (reviewScene == "battle") yield return BattleReview();
             if (reviewScene == "port") yield return HarborReview();
             if (reviewScene == "audio") yield return SoundReview();

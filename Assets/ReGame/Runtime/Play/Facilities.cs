@@ -16,6 +16,7 @@ namespace ReGame
             Result result = game.Craft(recipe);
             if (result != Result.Ok) { Notify(Reason(result),Sunset); return; }
             OutfitChanged();
+            Completed(new PlanTarget(recipe));
             sounds.Sound(recipe == Recipe.Tonic ? Cue.Heal : Cue.Forge);
             RefreshStats();
             Notify(NameOf(recipe) + (recipe == Recipe.Tonic ? T("  已入包","   Added") :
@@ -56,6 +57,7 @@ namespace ReGame
             sounds.Sound(upgrade ? Cue.Upgrade : Cue.Take);
             if (upgrade)
             {
+                Completed(new PlanTarget(station.Id));
                 var data = game.Lookup(station.Id).Value;
                 level.Remove(station);
                 station = level.Install(game,data);
@@ -63,7 +65,12 @@ namespace ReGame
                 UnityEngine.Physics.SyncTransforms();
                 Notify(T("升级完成","Upgrade complete"),Sea);
             }
-            else Notify(NameOf(Rules.Product(station.Kind))+"   +"+got,Sea,1.6f);
+            else
+            {
+                var item = Rules.Product(station.Kind);
+                ShowDiscoveries(item,got);
+                Notify(NameOf(item)+"   +"+got,Sea,1.6f);
+            }
             RefreshStats();
             profiles.Flush(now);
         }

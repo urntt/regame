@@ -67,6 +67,7 @@ namespace ReGame
                         Notice((Icon)item,NameOf(item)+"   +"+count,Ivory);
                         sounds.Sound(Cue.Vanish,.84f);
                         Notice(Icon.Coin,"+"+coins,Honey);
+                        ShowDiscoveries(item,count);
                         if (e.Kind == Beast.Warden && wins < 3)
                         {
                             Relic relic = Adventure.DropForClear(wins+1);
