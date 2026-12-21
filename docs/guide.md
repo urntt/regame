@@ -15,6 +15,8 @@
 
 按 J 查看推荐目标和详细提示。允许乱序完成，奖励自动发放。按 Tab 查看背包和装备。收集进度来自采集、战利品和助手产物。消耗材料不会减少进度，买入材料也不会增加它。
 
+岛上的路灯会在入夜后照亮小路。天黑时照常采集和建造。菜单会暂停日夜变化，助手仍继续工作。
+
 ### 操作
 
 | 按键 | 动作 |
@@ -37,7 +39,9 @@
 
 ### 第一次讨伐
 
-在鸣晶林地找一只绿色的苔团兽。近身面朝它，按住左键。第三剑会打出重击。右键用魔力发动风刃，适合被包围时突围。想在战斗中继续采矿，可对准矿石按住 E。
+在鸣晶林地，入口左边是营地，右边的矿轨通往采石场。橙色矿脉产赤铁矿，紫色矿脉产鸣晶。北面的巨大星盘是遗迹守卫的地标。
+
+先找一只绿色的苔团兽。近身面朝它，按住左键。第三剑会打出重击。右键用魔力发动风刃，适合被包围时突围。想在战斗中继续采矿，可对准矿石按住 E。
 
 红色外圈是受击边界。白圈接近外圈时，沿移动方向按 C 闪避，或提前跑出圈外。遇到晶灯灵时，留意地面的虚线，横移躲开法球。Q 会消耗红莓，重伤或没有红莓时优先使用药剂。食物还能暂时加快魔力恢复。
 
@@ -68,6 +72,8 @@ Choose **Start journey** to use the first free slot. **Continue** opens your mos
 
 Press J for the next milestone and tips. Complete milestones in any order. Rewards are automatic. Use Tab for your inventory and gear. Gathering, loot and helpers advance collections. Spending materials and buying supplies leave collection progress unchanged.
 
+Lanterns light the path after sunset. Keep gathering and building in the dark. Opening a menu pauses the day and night cycle. Helpers keep working.
+
 ### Controls
 
 | Input | Action |
@@ -90,7 +96,9 @@ For your next voyage, press M or use E at the compass on the western pier. Press
 
 ### Your first hunt
 
-Find a green Mossling in the Chiming Wilds. Move close, face it and hold the left mouse button. Every third strike hits harder. Right-click to spend mana on Windburst when surrounded. To keep mining with a creature in reach, aim at the ore and hold E.
+At the entrance to the Chiming Wilds, look left for camp and right for the quarry tracks. Orange veins yield iron. Purple veins yield crystals. The great star dial in the north marks Stonewatch’s post.
+
+Find a green Mossling. Move close, face it and hold the left mouse button. Every third strike hits harder. Right-click to spend mana on Windburst when surrounded. To keep mining with a creature in reach, aim at the ore and hold E.
 
 The red outline marks the danger zone. Move out early or dodge with C as the white ring reaches the edge. Watch the dashed lines and sidestep a Glimmer’s bolts. Q uses a sunberry, favoring a tonic if badly hurt or out of berries. Food also accelerates mana recovery for a few seconds.
 

@@ -15,6 +15,7 @@ namespace ReGame
         private readonly Palette paint;
         private Transform sails;
         private readonly Transform wheel;
+        private readonly Glider ray;
         private readonly List<Transform> leaves = new List<Transform>();
 
         public Level(Transform parent, Region zone, Palette palette)
@@ -35,14 +36,26 @@ namespace ReGame
             Grove();
             if (zone == Region.Vault) Starfall();
             if (zone == Region.Harbor) Harbor();
+            if (zone == Region.Wilds) ForestRoad();
+            if (zone != Region.Vault) ray = new Glider(Land,0,1.19f);
             Air();
         }
 
         private void PaintPlaces()
         {
             var scene = new MeshDraft();
+            Shader.SetGlobalInteger("_WindLanternCount",0);
             if (Zone == Region.Home)
             {
+                var lamps = new Vector4[8];
+                int count = 0;
+                void PlaceLamp(Vector3 position, float height = 2.1f)
+                {
+                    Landmarks.Lamp(scene,position,height);
+                    Vector3 light = position+Y(.84f*height);
+                    float radius = height*2.72f;
+                    lamps[count++] = new Vector4(light.x,light.y,light.z,1/(radius*radius));
+                }
                 var point = Land.Point(15,18.25f);
                 var mill = Node(Root, "Windmill", point - Y(0.17f), Turn(32));
                 sails = Landmarks.Mill(mill, paint);
@@ -56,14 +69,18 @@ namespace ReGame
                 }
                 for (int j = -1; j <= 1; j += 2)
                 {
-                    Landmarks.Lamp(scene, Land.Point(j * 1.26f, 12.7f));
+                    PlaceLamp(Land.Point(j * 1.26f, 12.7f));
+                    var step = mill.TransformPoint(V(j*1.92f,0,-3.66f));
+                    PlaceLamp(Land.Point(step.x,step.z),2.37f);
                     Landmarks.Banner(scene, Land.Point(j * 3, 14.1f), Turn(j > 0 ? 201 : -19),
                         j == 1 ? Coral : Teal, 1.21f);
-                    Landmarks.Lamp(scene, Land.Point(j * 1.24f, -12.65f), 1.25f);
+                    PlaceLamp(Land.Point(j * 1.24f, -12.65f), 1.25f);
                 }
                 Landmarks.Pennants(scene, V(-3,4.60f,14.1f), V(3,4.60f,14.1f), 0.56f, 8);
-                Landmarks.Lamp(scene, V(-1.18f,0,-4f), 1.56f);
-                Landmarks.Lamp(scene, V(1.18f,0,2.7f), 1.56f);
+                PlaceLamp(V(-1.18f,0,-4f), 1.56f);
+                PlaceLamp(V(1.18f,0,2.7f), 1.56f);
+                Shader.SetGlobalVectorArray("_WindLantern",lamps);
+                Shader.SetGlobalInteger("_WindLanternCount",count);
             }
             if (scene.Count > 0) scene.Spawn(Root, "Island furniture", paint.Surface);
         }
@@ -79,10 +96,12 @@ namespace ReGame
                 float a = i * 2.4f;
                 float t = Zone == Region.Wilds ? random.Range(0.23f, 0.89f) : random.Range(0.67f, 0.89f);
                 Vector3 p = Polar(a, Land.Rim(a) * t);
-                if (Land.Trail(p.x, p.z) < 2.33f || (p - V(15,0,15)).magnitude < 6 ||
+                if (Land.Trail(p.x, p.z) < 2.33f || Zone == Region.Home && (p - V(15,0,15)).magnitude < 6 ||
                     (p - Gate).Flat().magnitude < 5 || (p - Entry).Flat().magnitude < 4) continue;
                 if (Zone == Region.Wilds && Sites.Exists(s => (s.Base.Flat()-p).sqrMagnitude < 9)) continue;
-                Tree(p.x, p.z, i % 4 != 1, i % 3 == 1, random.Range(0.76f, 1.53f));
+                float scale = random.Range(0.76f,1.53f);
+                if (Zone != Region.Wilds || !ReserveRoad(p))
+                    Tree(p.x, p.z, i % 4 != 1, i % 3 == 1, scale);
             }
             if (Zone != Region.Home) return;
             Tree(-6, -3, false, true, 1.15f);
@@ -145,8 +164,10 @@ namespace ReGame
 
         public void Step(float time)
         {
+            ray?.Move(time);
             if (orrery) TurnStars(time);
             if (Merchant) HarborStep(time);
+            if (forestDial) ForestStep(time);
             if (sails) sails.localRotation = Rot(0, 0, 30 + time * 13.6f);
             wheel.localRotation = Rot(0, 0, time * -7.6f);
             for (int i = 0; i < leaves.Count; i++)

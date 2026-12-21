@@ -192,15 +192,16 @@ namespace ReGame
             var clouds = new MeshDraft();
             var r = new Random(612 + (int)island.Zone);
             bool dark = island.Zone == Region.Vault;
-            for (int i = 0; i < 46; i++)
+            int isles = dark ? 24 : 33;
+            for (int i = 0; i < isles; i++)
             {
                 float a = i * 2.40f;
-                float distance = i < 10 ? r.Range(34, 85) : r.Range(75, 187);
-                float size = i < 10 ? r.Range(4, 10) : r.Range(8, 29);
-                float y = r.Range(-13, 25);
-                if (i % 3 == 1) y += 13;
+                float distance = i < 10 ? r.Range(32, 79) : r.Range(71, 179);
+                float size = i < 10 ? r.Range(5, 11) : r.Range(8, 24);
+                float y = r.Range(-17, 15);
+                if (i%4 == 1) y += 13;
                 var p = Polar(a, island.Radius + distance + size) + Y(y);
-                sky.Push(p, Turn(64 * i), size);
+                sky.Push(p,Turn(a*Mathf.Rad2Deg+180+r.Range(-29,29)),size);
                 sky.Cone(Y(-2.0f), Y(-0.32f), 0.22f, 1.00f, Slate, 8);
                 for (int j = 0; j < 7; j++)
                 {
@@ -209,25 +210,46 @@ namespace ReGame
                         0, 0.41f, j % 2 == 0 ? Slate : Stone, 5);
                 }
                 sky.Gem(Y(-0.07f), V(1.12f,0.31f,1.11f), dark ? C(0x514575) : Leaf, 9, 3, 0.10f);
-                if (i % 3 == 0 || dark)
+                if (dark && i%4 != 0)
+                {
+                    for (int j = 0; j < 5; j++)
+                    {
+                        var basePoint = Polar(j*2.4f,r.Range(.09f,.59f));
+                        float length = j == 0 ? 1.54f : r.Range(.33f,1.03f);
+                        sky.Gem(basePoint+Y(length*.5f),V(.186f,length*.81f,.162f),
+                            j%3 == 0 ? Violet : Granite,5,2,.075f,Rot(-11,61*i,j*19-36));
+                    }
+                }
+                else if (i%7 == 0 || dark)
                 {
                     for (int j = -1; j <= 1; j++)
                     {
-                        float h = j == 0 ? 1.66f : 0.90f;
+                        float h = j == 0 ? r.Range(1.09f,1.64f) : r.Range(.51f,.91f);
                         Vector3 t = V(j * 0.40f, 0.12f, 0);
                         sky.Cone(t, t + Y(h), 0.21f, 0.14f, dark ? Slate : Sandstone, 6);
-                        sky.Cone(t + Y(h), t + Y(h + 0.51f), 0.23f, 0, dark ? Violet : Teal, 6);
+                        sky.Cone(t, t + Y(h*.91f),.156f,.139f,dark ? Iron : Oak,6);
+                        sky.Cone(t + Y(h), t + Y(h + 0.51f), 0.23f, 0, dark ? Violet : i%2 == 0 ? Teal : Coral, 6);
                         sky.Pipe(t + Y(h - 0.12f), t + Y(h - 0.03f), 0.18f, Brass, 6);
+                        sky.Pipe(t+Y(h+.44f),t+Y(h+.733f),.019f,Bark,4);
+                        sky.Tri(t+Y(h+.587f),t+Y(h+.763f),t+V(.308f,h+.685f,0),Red,Vector3.forward);
+                        sky.Block(t+V(0,h*.712f,.172f),V(.079f,.179f,.034f),C(0x375569));
                     }
                 }
                 else
                 {
-                    for (int j = 0; j < 7; j++)
+                    for (int j = 0; j < 5; j++)
                     {
-                        sky.Push(Polar(j * 2.4f, r.Range(0.15f,0.86f)) + Y(0.095f), Turn(j * 32), r.Range(0.05f,0.17f));
-                        Fir(sky, j, j % 5 == 0, true);
+                        sky.Push(Polar(j * 2.4f, r.Range(0.15f,0.78f)) + Y(0.095f), Turn(j * 32), r.Range(0.05f,0.128f));
+                        if (i%3 == 0 || j%3 == 2) Fir(sky, j, j%3 == 0, true);
+                        else
+                        {
+                            sky.Cone(Y(-.3f),Y(3.17f),.37f,.21f,Bark,6);
+                            sky.Gem(Y(3.81f),V(2.24f,2.23f,2.27f),i%3 == 1 ? Mint : Gold,7,4,.16f);
+                            sky.Gem(V(.41f,5.4f,0),V(1.34f,1.71f,1.46f),i%3 == 1 ? Leaf : Coral,7,3,.13f);
+                        }
                         sky.Pop();
                     }
+                    if (i%3 == 1 || i == 8) Waterfall(sky,r,size);
                 }
                 sky.Pop();
             }
@@ -243,6 +265,32 @@ namespace ReGame
             }
             sky.Spawn(island.Root, "Sky islands", island.Paint.Surface, false, false);
             clouds.Spawn(island.Root, "Cloud banks", island.Paint.Surface, false, false);
+        }
+
+        private static readonly Color32 Granite = C(0x68589c);
+
+        private static void Waterfall(MeshDraft m, Random r, float size)
+        {
+            var water = C(0x4acadd);
+            for (int i = -5; i <= 5; i++)
+            {
+                float x = i*.058f;
+                float h = .018f*Mathf.Abs(i)+r.Range(0,.028f);
+                float depth = r.Range(28,53)/size;
+                var a = V(x,.204f-h,.23f);
+                var b = V(x,.112f-h,.906f);
+                var c = V(x,-.161f,1.055f+h);
+                var d = V(x,-depth,1.16f+h);
+                Vector3 w = Vector3.right*.069f;
+                var tint = i%3 == 0 ? Aqua : water;
+                m.Quad(a,b,b+w,a+w,tint,Vector3.up);
+                m.Quad(b,c,c+w,b+w,Steel,tint,V(0,1,1));
+                m.Wind = .111f;
+                m.Quad(c,c+w,d+w,d,tint,C(0xccf8ff),Vector3.forward,true);
+                m.Wind = 0;
+                m.Gem(b,V(.061f,.062f,.135f),Paper,6,3);
+                m.Gem(d,V(.338f,.378f,.48f),Steel,6,3);
+            }
         }
     }
 }

@@ -139,8 +139,8 @@ namespace ReGame
         {
             float t = worldTime * .084f;
             eyes.fieldOfView = 48;
-            eyes.transform.position = V(-8 + 1.7f * Mathf.Cos(t), 6.25f + .35f * Mathf.Sin(t), -15);
-            eyes.transform.LookAt(V(5,5.2f,13));
+            eyes.transform.position = V(-7.5f + 1.64f * Mathf.Cos(t), 7.65f + .39f * Mathf.Sin(t), -15);
+            eyes.transform.LookAt(V(4.14f,5.81f,13));
         }
 
         private void Notify(string message, Color color = default, float seconds = 2.5f)
@@ -252,6 +252,7 @@ namespace ReGame
             alertTime -= dt;
             AgeNotices(dt);
             level.Step(worldTime);
+            if (game != null && level.Zone == Region.Home) sky.Daylight(worldClock);
             foreach (var house in level.Houses) house.Animate(worldTime,dt);
             if (game == null) TitlePose();
             if (reviewing) return;

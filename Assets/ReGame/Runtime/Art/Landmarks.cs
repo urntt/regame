@@ -26,7 +26,9 @@ namespace ReGame
                 if (i % 2 == 0)
                 {
                     tower.Block(V(0,4.25f,2.51f), V(1,1.30f,0.18f), Bark);
-                    tower.Block(V(0,4.32f,2.62f), V(0.74f,0.99f,0.035f), Teal);
+                    tower.Glow = -2.25f;
+                    tower.Block(V(0,4.32f,2.62f), V(0.74f,0.99f,0.035f), Gold);
+                    tower.Glow = 0;
                     tower.Block(V(0,4.29f,2.66f), V(0.08f,1.12f,0.06f), Oak);
                     tower.Block(V(0,4.23f,2.68f), V(0.87f,0.09f,0.06f), Oak);
                     tower.Block(V(0,3.60f,2.62f), V(1.18f,0.16f,0.46f), Oak);
@@ -46,6 +48,13 @@ namespace ReGame
             tower.Wind = 0;
             tower.Block(V(0,1.52f,-2.90f), V(1.92f,3.32f,0.26f), Bark);
             tower.Block(V(0,1.53f,-3.05f), V(1.57f,2.93f,0.18f), Teal);
+            for (int k = -2; k <= 2; k++)
+                tower.Block(V(k*.312f,1.526f,-3.143f),V(.022f,2.92f,.033f),C(0x21566a));
+            tower.Block(V(0,1.92f,-3.172f),V(.672f,.672f,.096f),Brass,Rot(0,0,45));
+            tower.Glow = -1.96f;
+            tower.Block(V(0,1.92f,-3.237f),V(.469f,.469f,.083f),Gold,Rot(0,0,45));
+            tower.Glow = 0;
+            tower.Gem(V(.557f,1.189f,-3.199f),Vector3.one*.113f,Gold);
             tower.Block(V(0,3.24f,-3.15f), V(2.46f,0.24f,1.32f), Oak, Rot(-12,0,0));
             tower.Pipe(V(0,8.64f,-1.4f), V(0,8.64f,-4.04f), 0.39f, Ink);
             tower.Spawn(root, "Saffron mill", palette.Surface);

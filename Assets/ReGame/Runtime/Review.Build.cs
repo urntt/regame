@@ -79,6 +79,12 @@ namespace ReGame
             AgeNotices(5);
             alertTime = 0;
             yield return Snap("cottage");
+            worldClock = Atmosphere.DayLength*.49f;
+            yield return Snap("evening");
+            FacePlot(-1,-1,4.72f,41);
+            SelectPart(Piece.Chest,0);
+            yield return Snap("evening-build");
+            worldClock = 0;
             OpenFixture(Piece.Door,2.02f);
             Ticks(23);
             Require(game.Lookup(fixture.Id).Value.Open,"door opens");

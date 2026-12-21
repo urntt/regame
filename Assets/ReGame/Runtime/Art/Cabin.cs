@@ -78,7 +78,9 @@ namespace ReGame
             }
             m.Block(Y(2.177f),V(1.67f,.134f,.194f),Bark);
             m.Block(Y(2.314f),V(.26f,.26f,.171f),Brass,Rot(0,0,45));
+            m.Glow = -1.42f;
             m.Block(Y(2.314f),V(.14f,.14f,.20f),Aqua,Rot(0,0,45));
+            m.Glow = 0;
             if (!door)
             {
                 m.Block(Y(.52f),V(1.58f,1.04f,.119f),Cream);
@@ -110,7 +112,9 @@ namespace ReGame
                 m.Block(V(side*.244f,y,0),V(.10f,.10f,.165f),Gold,Rot(0,0,45));
             }
             m.Block(Y(1.486f),V(.29f,.29f,.142f),Gold,Rot(0,0,45));
+            m.Glow = -1.14f;
             m.Block(Y(1.486f),V(.178f,.178f,.154f),Aqua,Rot(0,0,45));
+            m.Glow = 0;
             m.Block(V(-side*.25f,1.09f,0),V(.129f,.234f,.143f),Bark);
             m.Pipe(V(-side*.25f,1.09f,-.168f),V(-side*.25f,1.09f,.168f),.078f,Gold);
         }

@@ -15,6 +15,8 @@ namespace ReGame
         private readonly ColorAdjustments color;
         private readonly Camera camera;
         private readonly UniversalAdditionalCameraData options;
+        public const float DayLength = 840f;
+        private float lastPhase = -1;
 
         public Atmosphere(Transform root, Camera camera, Palette palette)
         {
@@ -65,16 +67,16 @@ namespace ReGame
             switch (region)
             {
                 case Region.Home:
-                    LightScene(0x397edf, 0xfffaf0, 0xffefc6, 0xa1b6d1, 0xaff2ff,
-                        V(-0.65f, 0.74f, 0.43f), 1.15f, 0.009f);
+                    lastPhase = -1;
+                    Daylight(0);
                     break;
                 case Region.Harbor:
                     LightScene(0x608bcc, 0xffdfae, 0xffda91, 0xb4a9d1, 0xffd6af,
-                        V(0.45f, 0.64f, 0.74f), 1.28f, 0.009f);
+                        V(0.55f, 0.44f, 0.74f), 1.36f, 0.008f);
                     break;
                 case Region.Wilds:
-                    LightScene(0x508db6, 0xfff3cd, 0xffefc9, 0x9ab4bd, 0xb8eddf,
-                        V(-0.54f, 0.83f, -0.40f), 1.13f, 0.012f);
+                    LightScene(0x428ac0, 0xfff3cd, 0xffefc9, 0x90abc3, 0xb8eddf,
+                        V(-0.54f, 0.83f, -0.40f), 1.21f, 0.010f);
                     break;
                 default:
                     LightScene(0x111445, 0x7461a8, 0xfcd7ff, 0x8985c8, 0x5a4c94,
@@ -83,26 +85,52 @@ namespace ReGame
             }
         }
 
+        // A visual clock, independent of save and production time. Keep even the darkest paths legible.
+        public void Daylight(float seconds)
+        {
+            float phase = Mathf.Repeat(seconds/DayLength,1);
+            if (Mathf.Abs(phase-lastPhase) < .00043f) return;
+            lastPhase = phase;
+            float dim = 1-Mathf.Abs(phase*2-1);
+            float evening = Mathf.SmoothStep(0,1,(dim-.23f)/.38f);
+            float darkness = Mathf.SmoothStep(0,1,(dim-.61f)/.243f);
+            Color Blend(int day, int sunset, int night) =>
+                Color.Lerp(Color.Lerp(C(day),C(sunset),evening),C(night),darkness);
+            Color light = Blend(0xffeed0,0xffbb70,0xb2c9ff);
+            Vector3 position = V(-.64f,.846f,-.51f);
+            var direction = Vector3.Slerp(position,V(-.67f,.33f,.733f),evening);
+            direction = Vector3.Slerp(direction,V(.55f,.61f,.63f),darkness);
+            ApplyLight(Blend(0x2580ea,0x7854a4,0x101f4c),Blend(0xfffcf5,0xffcb9b,0x686494),light,
+                Blend(0x97add7,0xbc92ae,0x6673a4),Blend(0xb5ebff,0xffbe87,0x675697),direction,
+                1.26f+.236f*evening-.71f*darkness,.0081f+.0024f*darkness,darkness);
+        }
+
         private void LightScene(int sky, int cloud, int light, int shade, int haze, Vector3 sunDirection,
             float brightness, float density, bool night = false)
         {
+            ApplyLight(C(sky),C(cloud),C(light),C(shade),C(haze),sunDirection,brightness,density,night ? 1 : 0);
+        }
+
+        private void ApplyLight(Color sky, Color cloud, Color light, Color shade, Color haze, Vector3 sunDirection,
+            float brightness, float density, float night)
+        {
             Vector3 direction = sunDirection.normalized;
             sun.transform.rotation = Quaternion.LookRotation(-direction);
-            sun.color = C(light);
+            sun.color = light;
             sun.intensity = brightness;
-            Color skyTint = ((Color)C(sky)).linear;
-            skyTint.a = night ? 3.5f : 0;
-            Color fog = ((Color)C(haze)).linear;
+            Color skyTint = sky.linear;
+            skyTint.a = night*3.5f;
+            Color fog = haze.linear;
             fog.a = density;
             Shader.SetGlobalVector("_WindSky", skyTint);
             Shader.SetGlobalVector("_WindSun", direction);
             Shader.SetGlobalVector("_WindHaze", fog);
-            Shader.SetGlobalVector("_WindShade", ((Color)C(shade)).linear);
-            Shader.SetGlobalVector("_WindLight", ((Color)C(light)).linear);
-            Shader.SetGlobalVector("_WindCloud", ((Color)C(cloud)).linear);
-            bloom.intensity.value = night ? 0.32f : 0.18f;
-            vignette.intensity.value = night ? 0.28f : 0.17f;
-            color.postExposure.Override(night ? 0.28f : 0.06f);
+            Shader.SetGlobalVector("_WindShade", shade.linear);
+            Shader.SetGlobalVector("_WindLight", light.linear);
+            Shader.SetGlobalVector("_WindCloud", cloud.linear);
+            bloom.intensity.value = Mathf.Lerp(.18f,.32f,night);
+            vignette.intensity.value = Mathf.Lerp(.17f,.28f,night);
+            color.postExposure.Override(Mathf.Lerp(.06f,.28f,night));
         }
 
         public void Quality(int level)

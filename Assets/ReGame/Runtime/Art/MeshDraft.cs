@@ -16,6 +16,7 @@ namespace ReGame
         private readonly Stack<Matrix4x4> matrices = new Stack<Matrix4x4>();
         private Matrix4x4 basis = Matrix4x4.identity;
         public int Count => positions.Count;
+        // Positive values emit continuously. Negative values fade in with starlight.
         public float Glow;
         public float Wind;
 

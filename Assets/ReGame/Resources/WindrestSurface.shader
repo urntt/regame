@@ -18,6 +18,9 @@ Shader "Windrest/Surface"
         CBUFFER_END
 
         float4 _WindHaze, _WindShade, _WindLight;
+        float4 _WindLantern[8];
+        int _WindLanternCount;
+        float4 _WindSky;
         struct Vertex
         {
             float4 p : POSITION;
@@ -53,6 +56,7 @@ Shader "Windrest/Surface"
                 half3 n : TEXCOORD1;
                 half4 color : COLOR;
                 half light : TEXCOORD2;
+                half warmth : TEXCOORD3;
             };
 
             Pixel vert(Vertex v)
@@ -62,7 +66,20 @@ Shader "Windrest/Surface"
                 o.p = TransformWorldToHClip(o.ws);
                 o.n = TransformObjectToWorldNormal(v.n);
                 o.color = half4(SRGBToLinear(v.color.rgb), v.color.a);
-                o.light = v.effect.y;
+                half night = saturate(_WindSky.a/3.5);
+                o.light = v.effect.y < 0 ? -v.effect.y*night : v.effect.y;
+                o.warmth = 0;
+                if (night > .005)
+                {
+                    for (int k=0; k<_WindLanternCount; k++)
+                    {
+                        float3 lamp = _WindLantern[k].xyz - o.ws;
+                        float d2 = dot(lamp,lamp);
+                        half far = saturate(1-d2*_WindLantern[k].w);
+                        half angle = saturate(dot(o.n,lamp)*rsqrt(.04+d2));
+                        o.warmth += night*far*far*(.23+angle*.83);
+                    }
+                }
                 return o;
             }
 
@@ -75,7 +92,10 @@ Shader "Windrest/Surface"
                 half facing = saturate(n.y * 0.52h + 0.5h);
                 half3 ambient = _WindShade.rgb * lerp(0.54h, 1.05h, facing);
                 ambient += half3(0.093h, 0.061h, 0.042h) * (1.0h - facing);
-                half3 radiance = ambient + sun.color * lit * visibility;
+                float2 drift = i.ws.xz * float2(.18,.24) - _Time.y * float2(.23,.09);
+                half clouds = saturate((sin(drift.x) + sin(drift.y) + .54 * sin(drift.y*1.83-drift.x) - .94)*.65);
+                half3 radiance = ambient + sun.color * lit * visibility * (1.0h-clouds*.31h);
+                radiance += half3(1.23,.52,.094)*i.warmth;
                 half3 color = i.color.rgb * _Tint.rgb * radiance;
                 float3 toEye = _WorldSpaceCameraPos.xyz - i.ws;
                 float distance = length(toEye);

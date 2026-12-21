@@ -76,7 +76,7 @@ Shader "Windrest/Sky"
                     float curtain = (d.y-ripple) * 6.9;
                     float light = smoothstep(-0.26,0.10,curtain)*exp(-abs(curtain)*1.35);
                     float3 hue = lerp(float3(.07,.47,.54),float3(.41,.091,.60),saturate(curtain+.18));
-                    col += light*shimmer*hue*(1-dense*.61);
+                    col += light*shimmer*hue*(1-dense*.61)*saturate(_WindSky.a/3.5);
                 }
                 return half4(col,1);
             }

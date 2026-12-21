@@ -109,7 +109,12 @@ namespace ReGame
             var outer = new Vector3[divisions];
             var colors = new Color32[divisions];
             var next = new Color32[divisions];
-            for (int i = 0; i < divisions; i++) colors[i] = TopColor(Vector3.zero);
+            // All triangles in the first fan share a single point. Varying its color makes a visible pinwheel.
+            for (int i = 0; i < divisions; i++)
+            {
+                Color32 sample = TopColor(Vector3.zero);
+                colors[i] = i == 0 ? sample : colors[0];
+            }
             for (int ring = 1; ring <= rings; ring++)
             {
                 for (int i = 0; i < divisions; i++)

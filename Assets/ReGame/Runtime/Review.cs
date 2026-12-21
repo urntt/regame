@@ -149,8 +149,14 @@ namespace ReGame
             {
                 hero.Warp(V(-5,0,0), 147, 12);
                 yield return Snap("grove");
-                hero.Warp(V(9,0,-3), 10, -12);
+                hero.Warp(V(3,0,3), 32, -12);
                 yield return Snap("mill");
+                worldClock = Atmosphere.DayLength*.31f;
+                yield return Snap("dusk");
+                worldClock = Atmosphere.DayLength*.49f;
+                yield return Snap("midnight");
+                hero.Warp(V(0,0,-8),0,-4);
+                yield return Snap("moonrise");
             }
             FinishReview();
         }
@@ -247,6 +253,15 @@ namespace ReGame
             Require(level.Zone == Region.Wilds,"travel to the Wilds");
             Ticks(20);
             yield return Snap("wilds");
+            hero.Third = false;
+            hero.Warp(level.Entry,34,-4);
+            Ticks(265);
+            yield return Snap("mines");
+            hero.Warp(level.Entry,-72,1);
+            Ticks(28);
+            yield return Snap("camp");
+            hero.Warp(level.Entry);
+            Ticks(12);
             Harvest(Item.Iron,true);
             Harvest(Item.Crystal);
             Require(game.Bag(Item.Crystal) >= 2, "crystal experience");
