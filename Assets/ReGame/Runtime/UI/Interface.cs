@@ -20,7 +20,8 @@ namespace ReGame
         Transfer, Quantity, Collect, Upgrade, Manual, GuidePage, Respawn, Retry, Track, Camera, Hints, Pin,
         SelectChime, GuideChime, Ray, Song, RestAt, CollectAll, RetrySave, SaveCopy,
         SelectOrder, Fulfill, SelectSignal, Admire,
-        TakeOff, PilotStyle, RetryFlight, Land, FlightPhoto, Atlas, GlobalMap, MapLayer, FollowMark, ClearMark
+        TakeOff, PilotStyle, RetryFlight, Land, FlightPhoto, Atlas, GlobalMap, MapLayer, FollowMark, ClearMark,
+        Batch, Packing, Pack
     }
 
     internal readonly struct ActionKey : IEquatable<ActionKey>

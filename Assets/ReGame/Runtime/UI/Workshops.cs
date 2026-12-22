@@ -7,7 +7,7 @@ namespace ReGame
 {
     public sealed partial class GameApp
     {
-        private void Ingredients(float x, float y, float w, IReadOnlyList<Cost> costs, int coins = 0)
+        private void Ingredients(float x, float y, float w, IReadOnlyList<Cost> costs, int coins = 0, int copies = 1)
         {
             int count = 0;
             foreach (var cost in costs)
@@ -16,9 +16,11 @@ namespace ReGame
                 float row = y + count++*39;
                 ui.IconAt((Icon)cost.Item,x+16,row+16,29);
                 ui.Left(x+41,row,w-149,32,NameOf(cost.Item),16,Pearl);
-                ui.Right(x+w-106,row,106,32,$"{have}  /  {cost.Count}",17,have < cost.Count ? Sunset : Sea,true);
+                int required = cost.Count*copies;
+                ui.Right(x+w-106,row,106,32,$"{have}  /  {required}",17,have < required ? Sunset : Sea,true);
             }
             if (coins == 0) return;
+            coins *= copies;
             ui.IconAt(Icon.Coin,x+16,y+count*39+16,29);
             ui.Left(x+41,y+count*39,w-149,32,T("金币","Coins"),16,Pearl);
             ui.Right(x+w-142,y+count*39,142,32,$"{game.Coins}  /  {coins}",17,game.Coins < coins ? Sunset : Sea,true);
@@ -68,23 +70,40 @@ namespace ReGame
             ui.Fill(ax+31,ay+132,433,1,Divider);
             ui.Left(ax+32,ay+152,259,29,T("制作材料","Materials"),17,Ivory,true);
             ui.Right(ax+282,ay+152,180,29,T("持有 / 所需","Held / needed"),15,Muted);
-            Ingredients(ax+33,ay+199,430,plan.Cost,plan.Coins);
-            Result state = game.CanCraft(recipe);
+            var target = ForgeTarget;
+            Ingredients(ax+33,ay+199,430,plan.Cost,plan.Coins,target.Quantity);
+            if (recipe == Recipe.Tonic) Brewing(ax+33,ay+261);
+            Result state = game.CanCraft(recipe,target.Quantity);
             string hint = state switch
             {
                 Result.Locked when !game.Discovered(plan.Discovery) =>
                     T("收集解锁   ","Gather to unlock   ") + Progress(plan.Discovery.Item,plan.Discovery.Count),
                 Result.Locked => T("请先制作  ","Craft first    ")+NameOf(plan.Slot,plan.Tier-1),
-                Result.Ok => recipe == Recipe.Tonic ? T("制作后放入背包","Added to your backpack") :
+                Result.Ok => recipe == Recipe.Tonic ? T($"酿造后背包中有 {game.Bag(Item.Tonic)+bottles} 瓶",
+                    $"{game.Bag(Item.Tonic)+bottles} tonics in your bag after brewing") :
                     T("制作后自动装备","Automatically equipped"),
                 _ => Reason(state)
             };
             ui.Mid(ax+25,ay+369,447,52,hint,17,state == Result.Ok ? Pearl : Pale);
-            var target = new PlanTarget(recipe);
             ui.Button(ax+33,ay+436,155,57,TrackLabel(target),ActionId.Pin,false,Icon.None,target.Eligible(game));
-            ui.Button(ax+201,ay+436,263,57,recipe == Recipe.Tonic ? T("酿造一瓶","Brew tonic") :
+            ui.Button(ax+201,ay+436,263,57,recipe == Recipe.Tonic ? T($"酿造   × {bottles}",$"Brew   × {bottles}") :
                 T("制作并装备","Craft and equip"),ActionId.Craft,true,Icon.None,state == Result.Ok);
             CloseButton(x+w-69,y+26);
+        }
+
+        private void Brewing(float x, float y)
+        {
+            int max = game.BrewLimit();
+            ui.Left(x,y,210,33,T("酿造数量","Bottles")+"   × "+bottles,17,Ivory,true);
+            ui.Right(x+214,y,213,33,T($"背包已有 {game.Bag(Item.Tonic)} 瓶",$"{game.Bag(Item.Tonic)} in your bag"),16,Muted);
+            for (int i = 0; i < 5; i++)
+            {
+                int n = i switch { 0 => 1, 1 => 3, 2 => 5, 3 => 10, _ => 0 };
+                bool chosen = n == bottles || n == 0 && bottles == max && max is not (1 or 3 or 5 or 10);
+                string label = n == 0 ? T("最多 ","Max ")+max : "× "+n;
+                ui.Button(x+77*i,y+43,n == 0 ? 121 : 71,44,label,new ActionKey(ActionId.Batch,n),
+                    chosen,enabled:n != 0 || max > 0);
+            }
         }
 
         private void HelperMenu()
@@ -134,6 +153,7 @@ namespace ReGame
         private void Trading()
         {
             bool storage = page == Page.Storage;
+            if (storage && packing != null) { PackingMenu(); return; }
             Dim();
             const float w = 955, h = 638;
             float x = ui.X-w/2, y = ui.Y-h/2;
@@ -177,7 +197,9 @@ namespace ReGame
                 ui.Button(col+24+j*box,ay+193,box-6,46,amount == 0 ? T("全部","All") : "× "+amount,
                     new ActionKey(ActionId.Quantity,amount),amount == quantity);
             }
-            if (!storage) ui.Mid(col+20,ay+255,370,49,
+            if (storage) ui.Button(col+28,ay+256,354,44,T("整理多种材料","Organize materials"),
+                ChestButton(tracking.HasValue ? ChestMode.Withdraw : ChestMode.Deposit),false,Icon.Chest);
+            else ui.Mid(col+20,ay+255,370,49,
                 picked == Item.Heart ? T("破晓装备、星核台与灯塔用料，无法回购。","Dawn gear, relay or beacon. No buyback.") :
                     T("购买的材料不增加累计收集。","Purchased items do not unlock recipes."),
                 15,picked == Item.Heart ? Sunset : Muted);

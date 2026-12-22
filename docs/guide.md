@@ -59,6 +59,15 @@
 
 按空格或点左键拍照。照片会以游戏当前分辨率保存为 PNG，取景框不会入镜。按 P 进入相册，用方向键或滚轮翻页，按 H 可全屏看图。按 Esc 返回。离开拍照模式后镜头和天色还原，战斗从原来的动作继续。所有岛屿共用本机相册，照片保存在 `%USERPROFILE%\AppData\LocalLow\ReGame\ReGame\Photos`，归档岛屿会保留照片。
 
+### 批量酿药与整理仓库
+
+在工作台选择焕生药剂。选 1、3、5 或 10 瓶，或点「最多」按现有红莓和背包余量计算数量。材料栏显示总消耗，确认前可以查看成品总数。按 T 追踪时会记住瓶数。比如追踪 5 瓶，先酿 3 瓶，下次打开工作台时会选好剩下 2 瓶。酿造需要一次备足本批材料。
+
+对准任意一个储物箱按 E。所有箱子共享库存。可以按种类和数量存取，或点「整理多种材料」查看一览表。表格最后一列是整理后的背包数量，点击确认才生效。
+
+- **取出所需**按当前追踪目标补齐下一步用料。追踪破晓之锋、还没有赤铁剑时，会先取赤铁剑的材料。追踪小屋图纸时会计算整间屋还缺的材料。缺货时先取仓库里有的部分。
+- **存入多余**始终保留红莓和药剂。有追踪目标时还保留下一步所需材料。放不下的留在背包。只想单独移动一种物品时，点右上方「返回单件存取」。
+
 ### 家居与庭院
 
 按 B 进入建造，按 G 切换工具栏，滚轮在当前栏内切换。按 F 依次选择炉火、浅湾、果园、暮色，放置时会使用当前配色。对准已放置的构件按 E 可免费换色。想操作家具，先离开建造模式。
@@ -195,6 +204,15 @@ To find iron in the Chiming Wilds, press N and then 2 for **Gather**. Pick the I
 Press F2 to hold the action, or select **Photo mode** from the pause menu. Look with the mouse, move with WASD, descend with Q, rise with E and hold Shift to go faster. Scroll to zoom. Use V for the traveler, G for a grid, H to hide controls and R to reset. On Windrest, T previews daylight, sunset or starlight. The traveler disappears as the lens moves close.
 
 Press Space or click to capture a PNG at the current game resolution without the viewfinder. Press P to browse your album, use the arrows or scroll to flip through photos and H to hide controls. Esc goes back. Exiting restores your view, lighting and any fight in progress. All islands share a local album at `%USERPROFILE%\AppData\LocalLow\ReGame\ReGame\Photos`. Archiving an island keeps its photos.
+
+### Brewing and storage
+
+At a workbench select **Vital tonic**. Choose 1, 3, 5 or 10 bottles, or choose **Max** to use the current supply of berries and free room for tonics. Check the total cost and resulting quantity before brewing. Pin the batch with T. If you pin five bottles and brew three, the workbench selects the remaining two next time. Each batch requires its full cost up front.
+
+Press E at a chest. All chests on the same island share storage. Move one item type at a time or select **Organize materials**. The last column shows the quantities you will carry after confirming.
+
+- **Restock** withdraws supplies for the next step of your pinned project. If you pin Dawnbreaker before making an Iron blade, the list starts with the materials for the Iron blade. A cabin plan uses all the remaining parts. When supplies run short, withdraw what is available.
+- **Store extras** keeps berries, tonics and any materials needed for your next pinned step. Overflow stays in your bag. Select **Individual items** to move a single stack.
 
 ### Furnishings and gardens
 

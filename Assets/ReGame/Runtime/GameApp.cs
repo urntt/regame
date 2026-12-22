@@ -148,6 +148,7 @@ namespace ReGame
             }
             if (building && next != Page.Play) BuildMode(false);
             if (page == Page.Atlas && next != Page.Atlas) chart.Close();
+            if (page == Page.Storage && next != Page.Storage) packing = null;
             if (next == Page.Atlas) chart.Open(level,encounter,hero.Position,waypoint);
             if (page != next) alertTime = 0;
             confirmSaleUntil = 0;
@@ -302,6 +303,9 @@ namespace ReGame
                 case ActionId.Eat: Eat((Item)action.Value); break;
                 case ActionId.Recipe: recipe = (Recipe)action.Value; break;
                 case ActionId.Craft: Craft(); break;
+                case ActionId.Batch: SelectBatch(action.Value); break;
+                case ActionId.Packing: PreviewPacking((ChestMode)action.Value); break;
+                case ActionId.Pack: SortStorage(); break;
                 case ActionId.Quantity: quantity = action.Value; break;
                 case ActionId.Transfer: Exchange(action.Value,true); break;
                 case ActionId.Buy: Exchange(1,false); break;

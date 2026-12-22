@@ -293,9 +293,15 @@ namespace ReGame
                     foreach (var id in Rules.Recipes)
                         if (game.CanCraft(id) == Result.Ok) { recipe = id; break; }
                     recipe = ActivePlan?.Step.Craft ?? recipe;
+                    bottles = tracking?.Craft == Recipe.Tonic ? tracking.Value.Quantity : 1;
                     Go(Page.Craft);
                     break;
-                case Piece.Chest: quantity = 1; Go(Page.Storage); break;
+                case Piece.Chest:
+                    quantity = 1;
+                    Go(Page.Storage);
+                    if (tracking.HasValue && tracking.Value.Next(game).Need == SupplyNeed.Storage)
+                        PreviewPacking(ChestMode.Withdraw);
+                    break;
                 case Piece.Bed: Go(Page.Rest); break;
                 case Piece.Relay: Go(Page.Relay); break;
                 default:

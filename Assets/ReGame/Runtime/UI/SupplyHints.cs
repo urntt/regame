@@ -18,7 +18,7 @@ namespace ReGame
             if (target.Order is BeaconOrder order) return OrderName(order);
             if (target.House.HasValue) return T("小屋图纸","Cabin plan");
             if (target.Part.HasValue) return NameOf(target.Part.Value);
-            if (target.Craft.HasValue) return NameOf(target.Craft.Value);
+            if (target.Craft.HasValue) return NameOf(target.Craft.Value)+(target.Quantity > 1 ? " ×"+target.Quantity : "");
             var helper = game.Lookup(target.HelperId).Value;
             return NameOf(helper.Kind) + "   Lv. " + (helper.Rank+1);
         }
@@ -40,7 +40,7 @@ namespace ReGame
             {
                 Page.Play when building && blueprint != null => new PlanTarget(blueprint.Plan),
                 Page.Play when building => new PlanTarget(part),
-                Page.Craft => new PlanTarget(recipe),
+                Page.Craft => ForgeTarget,
                 Page.Workshop => new PlanTarget(station.Id),
                 Page.Beacon when activeOrder is BeaconOrder quote => new PlanTarget(quote),
                 _ => null

@@ -329,27 +329,41 @@ namespace ReGame.Core
 
         public bool Discovered(Cost condition) => Collected(condition.Item) >= condition.Count;
 
-        private Result CanAfford(IReadOnlyList<Cost> costs, int fee = 0)
+        private Result CanAfford(IReadOnlyList<Cost> costs, int fee = 0, int count = 1)
         {
-            if (Coins < fee) return Result.NeedsCoins;
+            if (Coins < fee * count) return Result.NeedsCoins;
             for (int i = 0; i < costs.Count; i++)
-                if (Bag(costs[i].Item) < costs[i].Count) return Result.NeedItems;
+                if (Bag(costs[i].Item) < costs[i].Count * count) return Result.NeedItems;
             return Result.Ok;
         }
 
-        private void Pay(IReadOnlyList<Cost> costs, int fee = 0)
+        private void Pay(IReadOnlyList<Cost> costs, int fee = 0, int count = 1)
         {
-            for (int i = 0; i < costs.Count; i++) data.Bag[(int)costs[i].Item] -= costs[i].Count;
-            data.Coins -= fee;
+            for (int i = 0; i < costs.Count; i++) data.Bag[(int)costs[i].Item] -= costs[i].Count * count;
+            data.Coins -= fee * count;
         }
 
-        public Result CanCraft(Recipe recipe)
+        /// <summary>Number of tonics available in one operation, including the output stack limit.</summary>
+        public int BrewLimit()
         {
+            if (!Exists(Piece.Bench)) return 0;
+            var plan = Plan(Recipe.Tonic);
+            if (!Discovered(plan.Discovery)) return 0;
+            int available = Stack - Bag(Item.Tonic);
+            if (plan.Coins > 0) available = Math.Min(available, Coins / plan.Coins);
+            for (int i = 0; i < plan.Cost.Count; i++)
+                available = Math.Min(available, Bag(plan.Cost[i].Item) / plan.Cost[i].Count);
+            return available;
+        }
+
+        public Result CanCraft(Recipe recipe, int count = 1)
+        {
+            if (count < 1 || count > BatchLimit(recipe)) return Result.Invalid;
             var plan = Plan(recipe);
             if (!Discovered(plan.Discovery)) return Result.Locked;
             if (recipe == Recipe.Tonic)
             {
-                if (Bag(Item.Tonic) >= Stack) return Result.TooFull;
+                if (Bag(Item.Tonic) > Stack - count) return Result.TooFull;
             }
             else
             {
@@ -357,16 +371,17 @@ namespace ReGame.Core
                 if (Owned(plan.Slot) + 1 != plan.Tier) return Result.Locked;
             }
             if (!Exists(Piece.Bench)) return Result.NeedBench;
-            return CanAfford(plan.Cost, plan.Coins);
+            return CanAfford(plan.Cost, plan.Coins, count);
         }
 
-        public Result Craft(Recipe recipe)
+        /// <summary>Craft and equip one new gear tier, or brew the full requested batch. No partial charge.</summary>
+        public Result Craft(Recipe recipe, int count = 1)
         {
-            var result = CanCraft(recipe);
+            var result = CanCraft(recipe, count);
             if (result != Result.Ok) return result;
             var plan = Plan(recipe);
-            Pay(plan.Cost, plan.Coins);
-            if (recipe == Recipe.Tonic) Deposit(Item.Tonic, 1, false);
+            Pay(plan.Cost, plan.Coins, count);
+            if (recipe == Recipe.Tonic) Deposit(Item.Tonic, count, false);
             else
             {
                 if (plan.Slot == Gear.Blade) data.HighestBlade = data.Blade = plan.Tier;
@@ -379,7 +394,7 @@ namespace ReGame.Core
 
         public Result Trade(Item item, int quantity, bool buy)
         {
-            if (quantity <= 0 || quantity > Stack) return Result.Invalid;
+            if ((uint)item >= Items.Count || quantity <= 0 || quantity > Stack) return Result.Invalid;
             int price = Value(item, buy);
             if (price == 0) return Result.Locked;
             int payment = price * quantity;
@@ -396,7 +411,7 @@ namespace ReGame.Core
 
         public Result Transfer(Item item, int quantity, bool store)
         {
-            if (quantity <= 0 || quantity > Stack) return Result.Invalid;
+            if ((uint)item >= Items.Count || quantity <= 0 || quantity > Stack) return Result.Invalid;
             if (!Exists(Piece.Chest)) return Result.Locked;
             int[] source = store ? data.Bag : data.Storage, dest = store ? data.Storage : data.Bag;
             int i = (int)item;

@@ -35,6 +35,7 @@ Save and clock adapters ──> interfaces defined by gameplay needs
 - [PhotoCamera](../../Assets/ReGame/Runtime/Play/PhotoCamera.cs) 在暂停时控制镜头，和旅人的位姿、视野与日照偏移分开。拍摄帧跳过界面绘制。[PhotoAlbum](../../Assets/ReGame/Runtime/Play/PhotoAlbum.cs) 只读写相册目录中的本游戏照片，按需解码当前一张，切换时释放纹理。岛屿存档和相册互不引用。
 - Interface 管理像素对齐、文字和命中区域。Glyphs 生成带多级纹理的图标。界面只读取 Adventure 与当前场景的状态，不根据显示内容计算支付或产量。
 - [SupplyPlan](../../Assets/ReGame/Core/SupplyPlan.cs) 根据图纸与存档状态给出下一步及当前缺口。提示层解析材料所在区域与场景目标。追踪只读现有规则，付款和产出仍由 Adventure 决定。
+- 酿造批次和单件装备共用 Craft，先检查整批容量和材料。追踪数量属于 PlanTarget。SupplyPlan.RequiredFor 汇总当前步骤的需求，包含屋顶的前置构件。[PackingList](../../Assets/ReGame/Core/Storage.cs) 只计算仓库与背包之间的逐项转移。Adventure.Pack 在应用前复算，明细变化时保留原库存，要求重新确认。
 - [CabinPlan](../../Assets/ReGame/Core/CabinPlan.cs) 在建筑列表的临时副本中依次检查七个构件，汇总缺项。图纸只在地块、朝向或进度版本变化时重算。预览根据正式建筑的占地暂时淡化自然资源，保留碰撞。实际放置、扣费、存档与自由建造共用一个入口。
 - [Lighthouse](../../Assets/ReGame/Core/Lighthouse.cs) 从修复阶段和累计运单数推导助手上限、每条航线的材料与货款。Adventure 在一次操作中复核阶段、轮次与报价，检查背包和钱包后结算。存档保存阶段、交货次数和灯色。运行时 [LightStation](../../Assets/ReGame/Runtime/World/LightStation.cs) 据此显示断墙、塔楼、泊位或灯光。飞艇动画不参与结算。
 - [Level](../../Assets/ReGame/Runtime/World/Level.cs) 在同一存档中首次到访时生成，离开后停用，关闭存档时一起释放。静态模型上传后释放 CPU 端的顶点副本，动态网格与网格碰撞体保留。访问边界见 [RFC 0003](../rfcs/0003-island-views.md)。

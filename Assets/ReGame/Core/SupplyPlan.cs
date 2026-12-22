@@ -12,13 +12,19 @@ namespace ReGame.Core
         public readonly CabinPlan? House;
         public readonly BeaconOrder? Order;
         public readonly int HelperId;
+        public readonly int Quantity;
 
         public PlanTarget(Piece part) : this() => Part = part;
-        public PlanTarget(Recipe craft) : this() => Craft = craft;
+        public PlanTarget(Recipe craft, int quantity = 1) : this()
+        {
+            Craft = craft;
+            Quantity = quantity;
+        }
         public PlanTarget(CabinPlan plan) : this() => House = plan;
         public PlanTarget(BeaconOrder order) : this() => Order = order;
         public PlanTarget(int helperId) : this() => HelperId = helperId;
-        public bool Equals(PlanTarget other) => Part == other.Part && Craft == other.Craft && HelperId == other.HelperId &&
+        public bool Equals(PlanTarget other) => Part == other.Part && Craft == other.Craft &&
+            HelperId == other.HelperId && Quantity == other.Quantity &&
             Nullable.Equals(House,other.House) && Nullable.Equals(Order,other.Order);
 
         /// <summary>Recommend a small next investment. This never restricts which goal can be completed.</summary>
@@ -53,7 +59,7 @@ namespace ReGame.Core
             if (Part.HasValue) return (uint)Part.Value < Pieces.Count;
             if (Craft.HasValue)
             {
-                if ((uint)Craft.Value >= Recipes.Count) return false;
+                if (Quantity < 1 || Quantity > BatchLimit(Craft.Value)) return false;
                 var plan = Plan(Craft.Value);
                 return Craft == Recipe.Tonic || game.Owned(plan.Slot) < plan.Tier;
             }
@@ -82,7 +88,7 @@ namespace ReGame.Core
                     }
                 }
                 var plan = Plan(step);
-                return SupplyPlan.Check(game,new PlanTarget(step),plan.Discovery,plan.Cost,plan.Coins);
+                return SupplyPlan.Check(game,new PlanTarget(step,Quantity),plan.Discovery,plan.Cost,plan.Coins * Quantity);
             }
             if (Part.HasValue)
             {
@@ -109,45 +115,75 @@ namespace ReGame.Core
         public readonly int SourceId;
         public readonly int Fee;
 
-        private SupplyPlan(PlanTarget step, SupplyNeed need, Cost required = default, int sourceId = 0, int fee = 0)
+        private readonly Materials materials;
+
+        private SupplyPlan(PlanTarget step, Materials bill, SupplyNeed need, Cost required = default,
+            int sourceId = 0, int fee = 0)
         {
             Step = step;
+            materials = bill;
             Need = need;
             Required = required;
             SourceId = sourceId;
             Fee = fee;
         }
 
-        private static int Amount(IReadOnlyList<Cost> bill, Item item)
+        /// <summary>All materials for the current step, even when an unlock or another item is missing.</summary>
+        public int RequiredFor(Item item) => materials.Count(item);
+
+        private readonly struct Materials
         {
-            for (int i = 0; i < bill.Count; i++)
-                if (bill[i].Item == item) return bill[i].Count;
-            return 0;
+            private readonly IReadOnlyList<Cost> cost;
+            private readonly int copies;
+            private readonly bool floor, wall;
+
+            public Materials(IReadOnlyList<Cost> cost, int copies, bool floor, bool wall)
+            {
+                this.cost = cost;
+                this.copies = copies;
+                this.floor = floor;
+                this.wall = wall;
+            }
+
+            private static int Amount(IReadOnlyList<Cost> bill, Item item)
+            {
+                for (int i = 0; i < bill.Count; i++)
+                    if (bill[i].Item == item) return bill[i].Count;
+                return 0;
+            }
+
+            public int Count(Item item)
+            {
+                if (cost == null) return 0;
+                int total = Amount(cost,item) * copies;
+                if (floor) total += Amount(BuildCost(Piece.Floor),item);
+                if (wall) total += Amount(BuildCost(Piece.Wall),item);
+                return total;
+            }
         }
 
         internal static SupplyPlan Check(Adventure game, PlanTarget step, Cost unlock, IReadOnlyList<Cost> cost,
             int coins, bool addFloor = false, bool addWall = false)
         {
-            if (!game.Discovered(unlock)) return new SupplyPlan(step,SupplyNeed.Discovery,unlock);
+            var bill = new Materials(cost,step.Craft.HasValue ? step.Quantity : 1,addFloor,addWall);
+            if (!game.Discovered(unlock)) return new SupplyPlan(step,bill,SupplyNeed.Discovery,unlock);
             for (int i = 0; i < Items.Count; i++)
             {
                 var item = Items[i];
-                int total = Amount(cost,item);
-                if (addFloor) total += Amount(BuildCost(Piece.Floor),item);
-                if (addWall) total += Amount(BuildCost(Piece.Wall),item);
+                int total = bill.Count(item);
                 if (game.Bag(item) >= total) continue;
                 var required = new Cost(item,total);
-                if (game.InChest(item) > 0) return new SupplyPlan(step,SupplyNeed.Storage,required);
+                if (game.InChest(item) > 0) return new SupplyPlan(step,bill,SupplyNeed.Storage,required);
                 for (int j = 0; j < game.Buildings.Count; j++)
                 {
                     Structure s = game.Buildings[j];
                     if (Helper(s.Kind) && Product(s.Kind) == item && s.Stored > 0)
-                        return new SupplyPlan(step,SupplyNeed.Output,required,s.Id);
+                        return new SupplyPlan(step,bill,SupplyNeed.Output,required,s.Id);
                 }
-                return new SupplyPlan(step,SupplyNeed.Material,required);
+                return new SupplyPlan(step,bill,SupplyNeed.Material,required);
             }
-            if (game.Coins < coins) return new SupplyPlan(step,SupplyNeed.Coins,fee:coins);
-            return new SupplyPlan(step,SupplyNeed.None);
+            if (game.Coins < coins) return new SupplyPlan(step,bill,SupplyNeed.Coins,fee:coins);
+            return new SupplyPlan(step,bill,SupplyNeed.None);
         }
     }
 }

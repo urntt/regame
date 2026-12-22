@@ -121,6 +121,17 @@ namespace ReGame.Core
         };
 
         public static Blueprint Plan(Recipe id) => Plans[(int)id];
+        /// <summary>Maximum batch that fits in one bag, regardless of current inventory.</summary>
+        public static int BatchLimit(Recipe recipe)
+        {
+            if ((uint)recipe >= Recipes.Count) return 0;
+            if (recipe != Recipe.Tonic) return 1;
+            int limit = Stack;
+            var plan = Plan(recipe);
+            for (int i = 0; i < plan.Cost.Count; i++)
+                limit = Math.Min(limit, Stack / plan.Cost[i].Count);
+            return limit;
+        }
         public static IReadOnlyList<Cost> BuildCost(Piece kind) => BuildCosts[(int)kind];
         public static Cost Unlock(Piece kind) => BuildingUnlocks[(int)kind];
         public static IReadOnlyList<Cost> Upgrade(int currentLevel) => UpgradeCosts[currentLevel];

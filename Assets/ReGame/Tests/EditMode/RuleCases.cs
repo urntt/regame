@@ -22,7 +22,8 @@ namespace ReGame.Tests
             CabinRotations, CabinFootprint, CabinResume, CabinMaterials,
             RepairSequence, RestoreHelpers, FreightPrices, OrderRotation, FreightBounds, BeaconSupplies,
             UnlockSignals, InvalidBeacon, CourseGeometry, FlightClock, FlightBoundaries, PilotGrades,
-            FlightRecords, PilotColors, FlightRecovery, InvalidFlights
+            FlightRecords, PilotColors, FlightRecovery, InvalidFlights,
+            TonicBatch, BatchLimits, TonicPlan, PackCabin, PackPrerequisites, PackCapacity, StalePacking
         };
 
         private static void Assert(bool condition, string message = "Unexpected state")
