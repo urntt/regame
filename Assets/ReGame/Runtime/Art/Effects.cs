@@ -5,7 +5,7 @@ using static ReGame.Art;
 namespace ReGame
 {
     /// <summary>Short lived feedback batches. Only the two shared meshes are updated during play.</summary>
-    internal sealed class Effects
+    internal sealed partial class Effects
     {
         private struct Particle
         {
@@ -39,6 +39,8 @@ namespace ReGame
         private readonly System.Random random = new System.Random(123);
         private readonly Camera camera;
         private bool empty = true, noHints = true;
+        private Vector3 streamOrigin, streamDirection;
+        private float streamAge, streamLength;
 
         public Effects(Transform parent, Camera camera, Palette paint)
         {
@@ -52,6 +54,7 @@ namespace ReGame
             particles.Clear();
             waves.Clear();
             labels.Clear();
+            streamLength = plumeLength = 0;
             drawing.Clear();
             sparks.Clear();
             Hints.Clear();
@@ -131,6 +134,46 @@ namespace ReGame
             ui.Alpha = 1;
         }
 
+        public void Breath(Vector3 origin, Vector3 direction, float length)
+        {
+            streamOrigin = origin;
+            streamDirection = direction;
+            streamAge = 0;
+            streamLength = length;
+        }
+
+        private void Trail(float dt)
+        {
+            const float lifetime = .47f;
+            streamAge += dt;
+            if (streamAge >= lifetime) { streamLength = 0; return; }
+            float t = streamAge/lifetime;
+            var right = Vector3.Cross(Y(1),streamDirection);
+            float length = streamLength*Mathf.Clamp01(t*8);
+            var core = C(0xffc253,(byte)(220*(1-t)));
+            var blue = C(0x51eeff,(byte)(245*(1-t)));
+            float radius = .147f*(1-t);
+            var from = streamOrigin+streamDirection*Mathf.Min(.82f,length);
+            var end = streamOrigin+streamDirection*length;
+            drawing.Pipe(from,end,radius,core,9);
+            for (int strand = 0; strand < 3; strand++)
+            {
+                var previous = from;
+                var color = strand == 1 ? core : blue;
+                for (int i = 1; i <= 48; i++)
+                {
+                    float u = i/48f;
+                    float r = Mathf.Sin(Mathf.PI*u)*(.36f+t*.62f);
+                    float angle = strand*Mathf.PI*2/3+u*15-t*7;
+                    var v = Vector3.Lerp(from,end,u)+(Y(Mathf.Cos(angle))+right*Mathf.Sin(angle))*r;
+                    drawing.Beam(previous,v,radius*.58f,radius*.49f,color);
+                    if (i%14 == 0 && strand == 0)
+                        drawing.Ring(Vector3.Lerp(from,end,u),streamDirection,r+.19f,radius*.58f,core,24);
+                    previous = v;
+                }
+            }
+        }
+
         public void Update(float dt)
         {
             for (int i = labels.Count-1; i >= 0; i--)
@@ -141,8 +184,10 @@ namespace ReGame
                 if (label.Time > .9f) labels.RemoveAt(i);
                 else labels[i] = label;
             }
-            if (empty && particles.Count == 0 && waves.Count == 0) return;
+            if (empty && particles.Count == 0 && waves.Count == 0 && streamLength == 0 && plumeLength == 0) return;
             drawing.Clear();
+            if (streamLength > 0) Trail(dt);
+            if (plumeLength > 0) Steam(dt);
             Vector3 eye = camera.transform.position;
             for (int i = particles.Count-1; i >= 0; i--)
             {

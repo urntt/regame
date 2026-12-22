@@ -76,6 +76,10 @@ namespace ReGame
             Require(sounds.ScorePlayer.volume < before*.8f,"warnings lower music");
             Travel(Region.Vault);
             yield return WaitForSong(Region.Vault);
+            game.Loot(Beast.Guard,out _,out _,out _);
+            game.Loot(Beast.Warden,out _,out _,out _,new VaultFinish(false,6710));
+            Travel(Region.Tideforge);
+            yield return WaitForSong(Region.Tideforge);
             Back();
             yield return Click(ActionId.Options);
             for (int i = prefs.Music; i > 0; i--) yield return Click(new ActionKey(ActionId.Music,-1));

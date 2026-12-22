@@ -23,7 +23,8 @@ namespace ReGame
             personalBest = false;
             life?.ClearRiposte();
             whiteFlash = redFlash = hitStop = burstBuffer = 0;
-            encounter = level.Zone is Region.Wilds or Region.Vault ? new Encounter(level,fx,Hurt,sounds.Threat) : null;
+            encounter = level.Zone is Region.Wilds or Region.Vault or Region.Tideforge ?
+                new Encounter(level,fx,Hurt,sounds.Threat,game?.Tide) : null;
         }
 
         private void Swing(bool burst)
@@ -38,9 +39,20 @@ namespace ReGame
             }
             if (burst || inReach) Wield(Tool.Sword);
             hero.Strike(burst,attack.Stage);
-            sounds.Sound(burst ? Cue.Burst : Cue.Swing,1,0,burst ? 1 : .96f+attack.Stage*.053f);
+            Cue sound = burst ? game.Technique == Technique.DragonBreath ? Cue.Lance : Cue.Burst : Cue.Swing;
+            sounds.Sound(sound,1,0,burst ? 1 : .96f+attack.Stage*.053f);
             Vector3 origin = hero.Position+Y(1.15f);
-            if (burst)
+            if (burst && game.Technique == Technique.DragonBreath)
+            {
+                burstBuffer = 0;
+                var axis = hero.Facing;
+                float length = Physics.Raycast(origin,axis,out var wall,Combat.LanceReach,Hero.SceneryMask,
+                    QueryTriggerInteraction.Ignore) ? wall.distance : Combat.LanceReach;
+                fx.Breath(origin,axis,length);
+                fx.Scatter(origin+axis*length,Gold,19,1.38f);
+                hero.Kick(.4f);
+            }
+            else if (burst)
             {
                 burstBuffer = 0;
                 fx.Pulse(hero.Position+Y(.19f),Aqua,Combat.BurstRadius,.53f);
@@ -54,24 +66,28 @@ namespace ReGame
                 fx.Slash(origin,hero.Facing,color,attack.Stage,2.16f+attack.Stage*.23f);
                 if (attack.Riposte)
                 {
-                    if (hp > before) Notice(Icon.Life,"+"+(hp-before)+" HP",PaleGreen);
                     sounds.Sound(Cue.Burst,.56f,0,1.24f);
                     fx.Slash(origin+Y(.16f),hero.Facing,Aqua,attack.Stage == 2 ? 1 : 2,2.94f);
                 }
             }
             if (encounter == null) return;
+            if (hp > before) Notice(Icon.Life,"+"+(hp-before)+" HP",PaleGreen);
             bool checkpoint = false;
-            foreach (var e in encounter.Enemies)
+            for (int slot = 0; slot < encounter.Enemies.Count; slot++)
             {
-                if (!e.CanHit(hero,burst)) continue;
+                var e = encounter.Enemies[slot];
+                if (!e.CanHit(hero,burst,game.Technique)) continue;
                 life.Engage();
                 int amount = attack.Damage;
                 if (amount >= e.Health)
                 {
                     int wins = game.Defeated(Beast.Warden);
                     VaultFinish finish = e.Kind == Beast.Warden ? encounter.Finish : default;
-                    int previous = game.BestTime(finish.Eclipse);
-                    Result reward = game.Loot(e.Kind,out Item item,out int count,out int coins,finish);
+                    var trip = encounter.Tide;
+                    int previous = trip == null ? game.BestTime(finish.Eclipse) : game.TideBest(trip.Route);
+                    Result reward = trip == null ?
+                        game.Loot(e.Kind,out Item item,out int count,out int coins,finish) :
+                        game.TideLoot(trip,trip.Room,slot,out item,out count,out coins);
                     if (reward != Result.Ok)
                     {
                         // No loot may be lost to a full stack. Allow the player to leave and free space.
@@ -91,9 +107,11 @@ namespace ReGame
                         }
                         fx.Scatter(e.Center,e.Essence,32,1.67f);
                         fx.Pulse(e.Position+Y(.13f),Gold,e.Spec.Radius+1.76f);
-                        checkpoint |= RefreshStats() || e.Kind is Beast.Guard or Beast.Warden;
+                        checkpoint |= RefreshStats() || e.Kind is Beast.Guard or Beast.Warden or Beast.Leviathan;
                         if (e.Kind == Beast.Warden)
                             personalBest = previous == 0 || finish.Time < previous;
+                        if (e.Kind == Beast.Leviathan)
+                            personalBest = previous == 0 || trip.Time < previous;
                         if (e.Kind == Beast.Guard && !encounter.Vault && game.Defeated(Beast.Guard) == 1)
                             Notify(T("星坠神殿已开启   ·   按 M 启航","Starfall Vault unlocked   ·   M to travel"),Honey,5);
                     }
@@ -144,6 +162,7 @@ namespace ReGame
             encounter.Tick(hero,worldClock,dt);
             if (encounter.Fighting) life.Engage();
             if (!life.Alive) { Down(false); return; }
+            if (encounter.Tide != null) { TideStep(); return; }
             if (!encounter.Vault) return;
             if (wave != encounter.Wave)
             {
@@ -156,6 +175,7 @@ namespace ReGame
         private void Down(bool fall)
         {
             fell = fall;
+            game.EndTide();
             profiles.Flush(Now);
             Go(Page.Down);
         }
@@ -163,7 +183,7 @@ namespace ReGame
         private void Respawn(bool retry)
         {
             life.Restore();
-            Travel(retry ? Region.Vault : Region.Home,retry && level.Eclipse);
+            Travel(retry ? level.Zone : Region.Home,retry && level.Eclipse);
             Go(Page.Play);
         }
     }

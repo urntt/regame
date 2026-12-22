@@ -21,6 +21,8 @@ namespace ReGame
         {
             sky.Set(level.Zone,level.Eclipse,level.FestivalActive);
             if (level.Zone == Region.Home && game != null) sky.Daylight(SkyTime);
+            if (level.Zone == Region.Tideforge && game?.Tide?.Stage == TideStage.Fighting)
+                sky.ForgeLight(game.Tide.Room);
         }
 
         private void StoryPose()

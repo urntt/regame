@@ -30,6 +30,7 @@ namespace ReGame
             {
                 Region.Home => new Score(98,6,48),
                 Region.Wilds => new Score(94,8,32),
+                Region.Tideforge => new Score(141,9,32),
                 Region.Harbor => new Score(119,6,48),
                 _ => new Score(133,8,32)
             };
@@ -42,6 +43,7 @@ namespace ReGame
                     case Region.Home: sheet.Breeze(i); break;
                     case Region.Harbor: sheet.Waltz(i); break;
                     case Region.Wilds: sheet.Fireflies(i); break;
+                    case Region.Tideforge: sheet.Cataract(i); break;
                     case Region.Vault: sheet.Meteor(i); break;
                 }
             }

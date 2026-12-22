@@ -37,9 +37,9 @@ namespace ReGame
                 }
                 mesh.Beam(Floor(enemy.End+side),Floor(enemy.End-side),.18f,.05f,red);
             }
-            else if (enemy.Move is Pattern.Corona or Pattern.Sunburst)
+            else if (Combat.IsPolar(enemy.Move))
             {
-                Solar(mesh,enemy,attack,t,red,soft);
+                PolarArea(mesh,enemy.Position+Y(.118f),enemy.Direction,attack,t,red,soft);
             }
             else if (enemy.MarkCount > 0)
             {
@@ -98,23 +98,23 @@ namespace ReGame
             }
         }
 
-        // Both solar attacks are cast on the flat temple floor. Each arc uses the frozen combat angles.
-        private static void Solar(MeshDraft mesh, Enemy enemy, Telegraph attack, float t, Color32 red, Color32 soft)
+        // Ring and sector attacks share the frozen combat angles on a flat floor.
+        public static void PolarArea(MeshDraft mesh, Vector3 origin, Vector3 direction, Telegraph attack, float t,
+            Color32 red, Color32 soft)
         {
-            var origin = enemy.Position+Y(.118f);
-            bool ring = enemy.Move == Pattern.Corona;
+            bool ring = attack.HalfAngle >= 180;
             float near = attack.Inner, far = attack.Radius;
-            float sweep = ring ? Mathf.Lerp(far,near,t) : Mathf.Lerp(near,far,t);
-            int steps = ring ? 116 : 14;
+            float sweep = ring && near > 0 ? Mathf.Lerp(far,near,t) : Mathf.Lerp(near,far,t);
+            int steps = ring ? 116 : 24;
             for (int sector = 0; sector < attack.Sectors; sector++)
             {
                 float axis = sector*360f/attack.Sectors;
-                Vector3 At(int i) => Turn(axis+attack.HalfAngle*(2f*i/steps-1))*enemy.Direction;
+                Vector3 At(int i) => Turn(axis+attack.HalfAngle*(2f*i/steps-1))*direction;
                 Vector3 a = At(0);
                 if (!ring)
                 {
-                    mesh.Beam(origin,origin+a*far,.135f,.06f,red);
-                    mesh.Beam(origin,origin+At(steps)*far,.135f,.06f,red);
+                    mesh.Beam(origin+a*near,origin+a*far,.135f,.06f,red);
+                    mesh.Beam(origin+At(steps)*near,origin+At(steps)*far,.135f,.06f,red);
                 }
                 for (int i = 1; i <= steps; i++)
                 {
@@ -124,11 +124,11 @@ namespace ReGame
                         var c = origin+Y(height);
                         mesh.Quad(c+a*r,c+b*r,c+b*(r+width),c+a*(r+width),color);
                     }
-                    if (ring)
+                    if (near > 0)
                     {
                         Band(near,far-near,soft,0);
                         Band(near,.163f,red,.022f);
-                        if (i%4 == 0)
+                        if (ring && i%4 == 0)
                             mesh.Tri(origin+a*(near+1.24f),origin+b*(near+1.24f),
                                 origin+(a+b)*(.5f*near+.14f),Cream);
                     }

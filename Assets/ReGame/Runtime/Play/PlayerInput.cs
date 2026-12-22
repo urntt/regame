@@ -3,13 +3,35 @@ using UnityEngine.InputSystem;
 
 namespace ReGame
 {
+    /// <summary>Discard the pointer warp on relock and only the holds carried across the screen change.</summary>
+    internal struct ResumeInput
+    {
+        private bool relock, mouse, action;
+
+        public void Arm(bool recenter = true)
+        {
+            relock = recenter;
+            mouse = action = true;
+        }
+
+        public void Filter(ref PlayerInput input)
+        {
+            if (relock) input.Look = default;
+            relock = false;
+            mouse &= input.Held && !input.Attack;
+            action &= input.HeldAction && !input.Action;
+            if (mouse) input.Held = false;
+            if (action) input.HeldAction = false;
+        }
+    }
+
     internal struct PlayerInput
     {
         public Vector2 Move, Look, Pointer;
         public bool Jump, Run, Dodge, ChangeView, Action, Attack, Held, Skill, Cancel, Bag, Map, Build;
         public bool UseFood, Rotate, Salvage, Guide, Accept, Inspect, HeldAction, HeldSalvage, Track, Chimes;
         public bool BuildPage, Palette, Blueprint;
-        public bool Photo, Album, Hide, Hangar, LocalMap;
+        public bool Photo, Album, Hide, Hangar, LocalMap, Technique;
         public int Lift;
         public int Slot, Scroll, Nav;
 
@@ -67,6 +89,7 @@ namespace ReGame
             BuildPage = Hit(Key.G);
             Palette = Hit(Key.F);
             Hangar = Hit(Key.F);
+            Technique = Hit(Key.Z);
             for (int i = 0; i < 9; i++)
                 if (Hit((Key)((int)Key.Digit1+i)) || Hit((Key)((int)Key.Numpad1+i))) Slot = i+1;
         }

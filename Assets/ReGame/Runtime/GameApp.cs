@@ -27,7 +27,8 @@ namespace ReGame
         private Preferences prefs;
         private Adventure game => profiles.Current;
         private Page page, parentPage;
-        private bool reviewing, allowQuit, suppressInput;
+        private bool reviewing, allowQuit;
+        private ResumeInput resumeInput;
         private float worldTime, pageTime;
         private float bannerTime, alertTime;
         private string alert;
@@ -74,6 +75,9 @@ namespace ReGame
         private void Travel(Region zone, bool eclipse = false)
         {
             if (eclipse && (zone != Region.Vault || game?.EclipseOpen != true)) return;
+            if (zone == Region.Tideforge && game?.VaultCleared != true) return;
+            game?.EndTide();
+            forgeDoor = null;
             if (level?.FestivalActive == true) sounds.StopToll();
             site = null;
             chime = null;
@@ -107,10 +111,14 @@ namespace ReGame
             waypoint = null;
             IslandLighting();
             hero.Warp(level.Entry,0,zone == Region.Harbor ? -4 : 6);
-            Engage();
             if (game != null)
             {
                 game.Visit(zone);
+                if (zone == Region.Tideforge) game.BeginTide();
+            }
+            Engage();
+            if (game != null)
+            {
                 sounds.Sound(Cue.Travel,.82f);
                 RefreshStats();
                 profiles.Flush(Now);
@@ -173,7 +181,7 @@ namespace ReGame
             else hero.Pose(0);
             Cursor.lockState = !looking || reviewing ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = !looking || reviewing;
-            suppressInput = playing || page == Page.Gallery;
+            if (playing || page == Page.Gallery) resumeInput.Arm();
             ui.ResetInput();
         }
 
@@ -269,6 +277,8 @@ namespace ReGame
                     break;
                 case ActionId.Camera: BeginPhotos(); break;
                 case ActionId.Fitting: OpenFitting(); break;
+                case ActionId.ChooseRoom: BeginChamber((TideRoom)action.Value); break;
+                case ActionId.ChangeArt: ChangeTechnique(); break;
                 case ActionId.TryBlade:
                 case ActionId.TryCoat:
                 case ActionId.TryRelic:
@@ -404,6 +414,7 @@ namespace ReGame
 
         private void Step(PlayerInput input, float dt)
         {
+            if (page == Page.TideChart) { TideInput(input); return; }
             if (page == Page.Atlas) { AtlasInput(input); return; }
             if (gallery != null) { GalleryInput(input,dt); return; }
             if (InStory) { StoryInput(input); return; }
@@ -420,6 +431,7 @@ namespace ReGame
             if (input.Cancel) { Back(); return; }
             if (page != Page.Play)
             {
+                if (page == Page.Journal && journalTab == 1 && input.Technique) { ChangeTechnique(); return; }
                 if (page == Page.Hangar)
                 {
                     if (input.Hangar || input.Action) { Back(); return; }
@@ -442,16 +454,12 @@ namespace ReGame
                 if ((input.Map && page == Page.Map) || ((input.Bag || input.Inspect) && page == Page.Journal)
                     || (input.Guide && page == Page.Manual)) { Back(); return; }
                 if (page == Page.Journal && input.Slot is >= 1 and <= 6) journalTab = input.Slot-1;
-                if (page == Page.Map && input.Slot is >= 1 and <= 4) destination = (Region)(input.Slot-1);
+                if (page == Page.Map && input.Slot is >= 1 and <= 5) destination = (Region)(input.Slot-1);
                 if (input.Skill && page != Page.Title) { Back(); return; }
                 Dispatch(ui.Read(input));
                 return;
             }
-            if (suppressInput)
-            {
-                suppressInput = input.Held || input.HeldAction;
-                input = default;
-            }
+            resumeInput.Filter(ref input);
             Play(input,dt);
         }
 
@@ -479,6 +487,7 @@ namespace ReGame
                 case Page.Journal: Journal(); break;
                 case Page.Map: Map(); break;
                 case Page.Atlas: Atlas(); break;
+                case Page.TideChart: TideChart(); break;
                 case Page.Fitting: if (!hideFitting) FittingMenu(); break;
                 case Page.Gallery:
                 case Page.Exhibit: if (!hideGallery) GalleryMenu(); break;
@@ -500,7 +509,7 @@ namespace ReGame
                 case Page.Play: Hud(); break;
             }
             if (alertTime > 0 && (!profiles.Failed || page == Page.Pause))
-                Message(alert,alertColor,page == Page.Play ? ui.H*.71f : ui.H-49,Mathf.Clamp01(alertTime*4));
+                Message(alert,alertColor,page != Page.Play ? ui.H-49 : encounter?.Trap.Charging == true ? ui.H-288 : ui.H*.71f,Mathf.Clamp01(alertTime*4));
             if (profiles.Failed && page is not (Page.Pause or Page.Quit))
                 Message(T("未能保存。进度仍在内存中，请到暂停菜单重试或另存。",
                     "Unsaved progress. Open the pause menu to retry or save a copy."),

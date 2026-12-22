@@ -31,7 +31,7 @@ Save and clock adapters ──> interfaces defined by gameplay needs
 
 ### 操作与显示
 
-- PlayerInput 将实际键鼠输入转换成动作，GameApp 根据当前页面分发。打开菜单时停止角色与战斗操作，助手按现实时间计算。退出菜单先等按键松开，避免把确认点击当成挥剑。
+- PlayerInput 将实际键鼠输入转换成动作，GameApp 根据当前页面分发。打开菜单时停止角色与战斗操作，助手按现实时间计算。退出菜单时 ResumeInput 丢弃光标重新锁定时的位置变化，分别过滤延续的鼠标左键和 E 键长按。新的按下事件与移动、切换视角仍然有效。
 - [PhotoCamera](../../Assets/ReGame/Runtime/Play/PhotoCamera.cs) 在暂停时控制镜头，和旅人的位姿、视野与日照偏移分开。拍摄帧跳过界面绘制。[PhotoAlbum](../../Assets/ReGame/Runtime/Play/PhotoAlbum.cs) 只读写相册目录中的本游戏照片，按需解码当前一张，切换时释放纹理。岛屿存档和相册互不引用。
 - Interface 管理像素对齐、文字和命中区域。Glyphs 生成带多级纹理的图标。界面只读取 Adventure 与当前场景的状态，不根据显示内容计算支付或产量。
 - [SupplyPlan](../../Assets/ReGame/Core/SupplyPlan.cs) 根据图纸与存档状态给出下一步及当前缺口。提示层解析材料所在区域与场景目标。追踪只读现有规则，付款和产出仍由 Adventure 决定。
@@ -78,6 +78,8 @@ Save and clock adapters ──> interfaces defined by gameplay needs
 [Adventure](../../Assets/ReGame/Core/TideRun.cs) 创建当前挑战。TideRun 持有路线、已击败的敌群位置、符板进度和计时，完成前一间后才获得对应祝福。[TideHazard](../../Assets/ReGame/Core/TideHazard.cs) 记录预警出现时的攻击范围，命中时使用同一快照。挑战实例、房间和敌人位置共同标识一份掉落。过期或已经结算的请求无效。普通战利品沿用原有入口，海龙胜利、星核和路线时间一并结算。
 
 [Life](../../Assets/ReGame/Core/Battle.cs) 读取当前挑战中的祝福和档案选择的武技。玩家切换武技后仍使用同一个冷却。场景决定敌人位置、遮挡和方向，规则判定龙息射程。只有胜场、各路线最佳用时、已访问区域和武技写入档案。离开挑战会清除祝福和当前路线。参见 [RFC 0008](../rfcs/0008-tideforge.md)。
+
+[TideHall](../../Assets/ReGame/Runtime/World/TideHall.cs) 复用一张平地和环形护栏。选择时仅启用出口和对应拱门，开战后关闭它们，按需载入各房间布景。清场后先回到岔路入口再恢复门的碰撞体。[TideEncounter](../../Assets/ReGame/Runtime/World/TideEncounter.cs) 按规则顺序生成敌人，符板按实际接地位置充能。战斗计时使用游戏步长，机关与敌人共用战斗停顿。红圈判定、描边与安全提示使用同一份几何参数。近景特效在贴近镜头时淡出，避免第一人称站在喷口中时看不到退路。
 
 ### 测试边界
 

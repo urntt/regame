@@ -20,6 +20,7 @@ namespace ReGame
         private readonly Transform wheel;
         private readonly Glider ray;
         public readonly LightStation Beacon;
+        public readonly TideHall Forge;
         public readonly List<ClockKeeper> Keepers = new List<ClockKeeper>();
         private Glider companion;
 
@@ -34,6 +35,15 @@ namespace ReGame
         {
             paint = palette;
             Land = new Island(zone, Node(parent, zone.ToString()), paint);
+            if (zone == Region.Tideforge)
+            {
+                Entry = V(0,0,-11.88f);
+                Gate = V(0,0,-17.68f);
+                Portal = Node(Root,"Waygate",Gate,Turn(180));
+                wheel = Landmarks.Gate(Portal,paint);
+                Forge = new TideHall(Land,Portal);
+                return;
+            }
             Land.Terrain();
             Landscape.Horizon(Land);
             Landscape.Meadow(Land);
@@ -72,6 +82,7 @@ namespace ReGame
                     if (game.HasChime(bell.Id)) bell.Light(false);
             }
             Root.gameObject.SetActive(true);
+            Forge?.ShowDoors(0);
             if (Zone == Region.Home) RefreshLamps();
             else if (FestivalActive) UpdateLamps(Entry);
             else Shader.SetGlobalInteger("_WindLanternCount",0);
@@ -246,6 +257,7 @@ namespace ReGame
 
         public void Step(float time)
         {
+            Forge?.Animate(time);
             Beacon?.Animate(time);
             ray?.Move(time);
             foreach (var bell in Bells) bell.Animate(time);

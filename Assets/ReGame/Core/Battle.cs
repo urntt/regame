@@ -101,6 +101,9 @@ namespace ReGame.Core
             _ => eclipse ? new BeastSpec(2890,4.47f,1.27f,60,3.6f) : new BeastSpec(1440,3.48f,1.27f,60,3.6f)
         };
 
+        public static bool IsPolar(Pattern move) => move is Pattern.Sunburst or Pattern.Corona or
+            Pattern.Scald or Pattern.Backwash or Pattern.Maelstrom;
+
         public static Pattern Next(Beast kind, int attacks, bool enraged, bool eclipse = false)
         {
             switch (kind)

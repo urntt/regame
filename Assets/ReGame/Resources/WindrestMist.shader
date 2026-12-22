@@ -23,18 +23,21 @@ Shader "Windrest/Mist"
                 half _Outline;
             CBUFFER_END
             struct V { float4 p : POSITION; half4 color : COLOR; };
-            struct P { float4 p : SV_POSITION; half4 color : COLOR; };
+            struct P { float4 p : SV_POSITION; half4 color : COLOR; float depth : TEXCOORD0; };
             P vert(V v)
             {
                 P o;
                 o.p = TransformObjectToHClip(v.p.xyz);
+                o.depth = o.p.w;
                 o.color = half4(SRGBToLinear(v.color.rgb), v.color.a);
                 return o;
             }
             half4 frag(P i) : SV_Target
             {
                 half3 color = lerp(i.color.rgb, half3(1,1,1), _Outline);
-                return half4(color * _Tint.rgb * _Glow, i.color.a * _Tint.a);
+                // A falling marker can cross the first-person camera. Keep the ground warning in view.
+                half fade = smoothstep(.32, .91, i.depth);
+                return half4(color * _Tint.rgb * _Glow, i.color.a * _Tint.a * fade);
             }
             ENDHLSL
         }

@@ -14,7 +14,7 @@ namespace ReGame
         Falcon, Turtle, Sparrow, Eclipse, Coin, Star, Life, Mana, Bolt,
         Home, Harbor, Wilds, Vault, Map, Book, Bag, Burst, Compass, Crest, Waypoint,
         Check, Chevron, Lock, Gear, Close, Play, Wings, Leaf, Cross, Save, Chime, Ray, Daylight, Sunset, Starlight,
-        Lighthouse, Sunrise, Gorge, Mill, Clock, North, None
+        Lighthouse, Sunrise, Gorge, Mill, Clock, North, Leviathan, Breath, None
     }
 
     /// <summary>Small original illustrations drawn once into mipmapped transparent sprites.</summary>
@@ -29,7 +29,7 @@ namespace ReGame
         {
             if (images.TryGetValue(icon, out var image)) return image;
             bool view = icon is Icon.Daylight or Icon.Sunset or Icon.Starlight or Icon.Sunrise or Icon.Gorge;
-            scale = icon is Icon.Crest or Icon.Lighthouse ? 8 : view ? 6 : 3;
+            scale = icon is Icon.Crest or Icon.Lighthouse or Icon.Leviathan ? 8 : view ? 6 : 3;
             n = scale * 64;
             rows = scale * (view ? 36 : 64);
             pixels = new Color32[n * rows];
@@ -131,6 +131,34 @@ namespace ReGame
         {
             switch (icon)
             {
+                case Icon.Leviathan:
+                    for (int s = -1; s <= 1; s+=2)
+                    {
+                        float X(float x) => 32+s*x;
+                        Poly(Ochre,X(10),25,X(26),4,X(23),22,X(30),17,X(24),37,X(13),47,32,40);
+                        Poly(Yellow,X(9),21,X(27),2,X(19),26,X(9),32);
+                        Poly(AquaBlue,X(9),31,X(30),23,X(25),38,X(29),44,X(13),46,X(5),40);
+                        Poly(Cyan,X(20),35,X(30),30,X(22),40,X(26),49,X(12),43);
+                        Poly(0x133751,32,13,X(15),20,X(21),31,X(17),46,32,57);
+                        Poly(AquaBlue,32,13,X(13),20,X(9),26,32,36);
+                        Poly(Yellow,X(6),31,X(21),21,X(16),29,X(8),34);
+                        Poly(White,X(5),32,X(15),30,X(11),36,X(7),35);
+                        Poly(Ochre,X(2),35,X(12),39,X(15),51,X(9),56,32,58);
+                        Poly(Milk,X(11),50,X(19),47,X(13),58);
+                    }
+                    Poly(Yellow,32,31,44,45,40,53,32,49,24,53,20,45);
+                    Oval(Dark,27,45,2.1f); Oval(Dark,37,45,2.1f);
+                    Jewel(Rose,32,22,5,10);
+                    Jewel(Yellow,32,21,2,6);
+                    break;
+                case Icon.Breath:
+                    Poly(AquaBlue,5,44,33,19,28,28,51,13,44,27,57,26,23,58,8,55);
+                    Poly(Cyan,4,53,30,25,26,36,55,13,36,43,40,41,20,55);
+                    Poly(White,9,54,44,28,25,52);
+                    Spark(Yellow,50,14,13);
+                    Spark(White,17,20,5);
+                    Spark(Yellow,49,45,7);
+                    break;
                 case Icon.North:
                     Poly(White,32,3,57,55,32,43,7,55);
                     Poly(0x98ebdd,32,3,57,55,32,43);

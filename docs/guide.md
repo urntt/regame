@@ -23,7 +23,7 @@
 
 岛上的路灯会在入夜后照亮小路。天黑时照常采集和建造。菜单会暂停日夜变化，助手仍继续工作。
 
-设置里的「主音量」调节全部声音。「音乐」只调节四座岛的配乐。敌人蓄力时音乐会短暂变轻，预警声能提示左右方向。关闭声音也可以看地面预警。
+设置里的「主音量」调节全部声音。「音乐」只调节各区域的配乐。敌人蓄力时音乐会短暂变轻，预警声能提示左右方向。关闭声音也可以看地面预警。
 
 ### 操作
 
@@ -33,7 +33,8 @@
 | Shift、空格、C 或左 Ctrl | 冲刺、跳跃、向移动方向闪避。原地闪避会后撤 |
 | V 或 F5 | 第一与第三人称切换 |
 | 1–3 或滚轮 | 剑、斧头与镐。数字键也支持小键盘 |
-| 左键、右键、Q | 按住连击或采集、释放风刃、使用红莓或药剂 |
+| 左键、右键、Q | 按住连击或采集、释放当前武技、使用红莓或药剂 |
+| Z | 打通潮汐铸炉后切换风刃与龙息 |
 | E | 与门、工作台、箱子、助手、商人、风门或码头罗盘交互。再次按 E 离开设施 |
 | M、N | 群岛航图、本岛地图 |
 | Tab 或 I、J、F1 | 背包、旅程、按键说明 |
@@ -160,6 +161,21 @@
 
 踏进祭坛才开始计时，打开菜单暂停。两种难度的最快纪录分开保存。星蚀每次通关给两枚星核，首次额外获得蚀日指环。按 Tab、2，点击指环佩戴。反击命中回复 16 点生命，一剑打中多个敌人只回复一次。选择「再次挑战」会保留本局难度。
 
+### 潮汐铸炉
+
+首次打通星坠神殿后，按 M、5，选择「启航」。建议带上鸣风刃、风痕铠和药剂。走近拱门按 E 查看路线，也可以直接按 N。数字键 1、2 选择左右门，按 E 确认，或者点击对应的入场按钮。战斗中按 N 可以暂停查看机关和纪录。
+
+| 房间 | 如何过关 | 过关后获得的祝福 |
+| --- | --- | --- |
+| 第一层左门 · 涌潮水闸 | 清理守卫，躲开横纵交替的三条水道。分别站在两块蓝色符板上，亮起金光后再离开 | 甘泉，第三段近战命中回复 12 点生命 |
+| 第一层右门 · 余烬窑 | 喷口会瞄准脚下和周围四处位置。在标记停住后离开红圈 | 淬火，伤害提高 28% |
+| 第二层左门 · 晶礁庭 | 潮水交替淹没中心和外侧，留好冲刺的体力 | 回响，武技少消耗 10 点魔力，冷却缩至 2.15 秒 |
+| 第二层右门 · 雷鸣轮轴 | 躲开旋转的十字雷区，点亮两块符板。注意守卫冲锋 | 铁壁，额外减伤 30% |
+
+第三层面对黄铜海龙。沸海吐息时离开正面，回流时靠近龙头，三重涡旋时横移至扇区之间。海龙的生命降至一半后，脚下还会出现喷口。每次通关获得两枚星核和 108 金币，首次通关解锁龙息。按 Z 切换武技，右键释放。把敌人引到一条线上用龙息贯穿，陷入包围时用风刃。两种武技共用冷却。
+
+计时只包括三间房内行动的时间，选路和菜单暂停计时。四条路线分别保留最快纪录。离开、战败或退出会结束挑战，已经拿到的战利品保留，祝福只在本次挑战中有效。
+
 ### 生产与保存
 
 建造模式中 7 是共享储物箱，8 与 9 是伐木、采矿助手。采集杉木解锁伐木助手，开采赤铁矿解锁采矿助手。开航图选鸣晶林地，在入口附近寻找橙色矿脉。回岛后部署助手，靠近按 E 领取产物或升级。助手离线工作，库存满时暂停。工作台可制作装备和药剂。
@@ -195,7 +211,7 @@ Select a recipe at a workbench, a part in build mode or a helper upgrade. Press 
 
 Lanterns light the path after sunset. Keep gathering and building in the dark. Opening a menu pauses the day and night cycle. Helpers keep working.
 
-In Settings, Master volume affects all sounds. Music controls just the four island themes. The music dips when enemies charge. Listen for which side the warning comes from, or watch the marks on the ground with sound off.
+In Settings, Master volume affects all sounds. Music controls the music in each region. The music dips when enemies charge. Listen for which side the warning comes from, or watch the marks on the ground with sound off.
 
 ### Controls
 
@@ -205,7 +221,8 @@ In Settings, Master volume affects all sounds. Music controls just the four isla
 | Shift, Space, C or left Ctrl | Sprint, jump, dodge in your movement direction or backstep when stationary |
 | V or F5 | Switch between first and third person |
 | 1–3 or scroll | Select sword, axe or pick. Number shortcuts also work on the keypad |
-| Left click, right click, Q | Hold to chain strikes or gather, cast Windburst, use a berry or tonic |
+| Left click, right click, Q | Hold to chain strikes or gather, cast the selected art, use a berry or tonic |
+| Z | Switch between Windburst and Dragon breath after clearing Tideforge |
 | E | Interact with doors, benches, chests, helpers, merchants, waygates or the pier compass. Press again to leave a station |
 | M, N | Sky chart, island map |
 | Tab or I, J, F1 | Inventory, journey, control guide |
@@ -331,6 +348,21 @@ Defeat and falls preserve items, coins and progression. Leaving the vault resets
 After clearing the normal vault, return home and press M. Select **Starfall Vault** and then **Eclipse**. Bring Windcutter, the Gale mantle and a few tonics. Try taking out the two Glimmers in the second wave so you can focus on dodging Stonewatch. When the Eclipse Warden casts Sunburst, sidestep into a gap between the beams. For Corona, move close to the Warden. The center is safe.
 
 The timer starts at the altar and pauses in menus. Each mode has its own best time. Eclipse grants two star hearts per clear, plus an Eclipse ring on your first victory. Press Tab, then 2, and click the ring to equip it. A successful riposte restores 16 HP once per swing, even if it hits several targets. **Challenge again** keeps the same difficulty.
+
+### Tideforge
+
+Clear Starfall Vault once. Press M, then 5, and choose **Set sail**. Pack Windcutter, a Gale mantle and tonics. Approach an arch and press E or open the route chart with N. Press 1 or 2 to choose a gate and E to enter, or click its button. During combat, N pauses the fight so you can review hazards and records.
+
+| Chamber | How to clear it | Blessing for the rest of the run |
+| --- | --- | --- |
+| First left · The sluice | Clear the defenders and dodge three lanes of water that alternate direction. Stand on each blue seal until it turns gold | Wellspring heals 12 HP on the third melee hit |
+| First right · Ember kiln | Vents target your feet and four nearby spots. Step outside the marked circles once they lock on | Tempering adds 28% damage |
+| Second left · Glass reef | The center and rim flood in turn. Save stamina for a sprint | Echo reduces skill cost by 10 MP and cooldown to 2.15 seconds |
+| Second right · Thunder spindle | Avoid the turning cross, watch for charging guardians and light both seals | Bulwark reduces incoming damage by another 30% |
+
+In the final chamber, sidestep Scald, close in on the Brass Leviathan’s head for Backwash and slip between the arms of Maelstrom. Watch for vents at half health. Each win earns two star hearts and 108 coins. The first win unlocks Dragon breath. Press Z to switch arts and right-click to cast. Line enemies up to pierce them with Dragon breath, or use Windburst when surrounded. Both arts share a cooldown.
+
+Only active time in the three chambers counts toward your record. Choosing a route and opening menus pause the clock. Each of the four routes has its own best time. Leaving, falling or quitting ends the run. Keep your loot and choose fresh blessings next time.
 
 ### Production and saves
 

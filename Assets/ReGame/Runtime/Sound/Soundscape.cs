@@ -163,9 +163,10 @@ namespace ReGame
             Vector3 delta = (enemy.Position-hero.Position).Flat();
             float pan = Vector3.Dot(delta.normalized,Vector3.Cross(Vector3.up,hero.Facing))*.72f;
             float gain = Mathf.Lerp(1,.41f,delta.magnitude/18);
-            bool heavy = enemy.Kind is Beast.Warden or Beast.Guard;
+            bool heavy = enemy.Kind is Beast.Warden or Beast.Guard or Beast.Leviathan;
             bool ranged = enemy.Move is Pattern.Orb or Pattern.Spiral or Pattern.Shards;
             Cue cue = charging ? heavy ? Cue.Alert : Cue.Warning : ranged ? Cue.Shot : Cue.Quake;
+            if (!charging && enemy.Kind == Beast.Leviathan && !ranged) cue = Cue.Roar;
             Sound(cue,gain*(charging || heavy ? 1 : .59f),pan,heavy ? .92f : 1.1f);
         }
 
@@ -185,18 +186,23 @@ namespace ReGame
 
             bool flying = page == Page.Flight;
             float bed = flying ? (boost ? 2.27f : 1.62f) : page == Page.Play ? 1 : .49f;
-            float wind = (zone == Region.Vault ? .13f : .29f)*bed;
+            float wind = (zone is Region.Vault or Region.Tideforge ? .13f : .29f)*bed;
             gust.pitch = Mathf.MoveTowards(gust.pitch,flying ? (boost ? 1.57f : 1.09f) : .764f,dt*1.43f);
             breeze.volume = Mathf.MoveTowards(breeze.volume,wind,dt*.86f);
             gust.volume = breeze.volume*.82f;
-            Local(portal,level.Gate,8,.37f);
+            Local(portal,level.Portal.gameObject.activeSelf ? level.Gate : (Vector3?)null,8,.37f);
             Local(flame,level.Campfire,7,.46f);
-            Local(fountain,level.FountainCenter,12,.41f);
+            if (zone == Region.Tideforge)
+            {
+                fountain.volume = Mathf.MoveTowards(fountain.volume,bed*.21f,dt*.52f);
+                fountain.panStereo = 0;
+            }
+            else Local(fountain,level.FountainCenter,12,.41f);
             nature -= dt;
             if (nature <= 0)
             {
                 nature = (float)variation.NextDouble()*13+6;
-                if (!fighting && !flying && zone != Region.Vault)
+                if (!fighting && !flying && zone is not (Region.Vault or Region.Tideforge))
                     Sound(night ? Cue.Cricket : Cue.Birds,.46f*bed,(float)variation.NextDouble()*1.6f-.8f,
                         .81f+.33f*(float)variation.NextDouble());
             }

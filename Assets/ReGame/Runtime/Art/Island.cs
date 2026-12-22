@@ -27,6 +27,7 @@ namespace ReGame
                 Region.Harbor => 33,
                 Region.Wilds => 53,
                 Region.Vault => 26,
+                Region.Tideforge => 20,
                 _ => 31
             };
             Rng = new Random(2237 + (int)zone * 104729);
@@ -43,6 +44,7 @@ namespace ReGame
 
         public float Height(float x, float z)
         {
+            if (Zone == Region.Tideforge) return 0;
             float radius = Mathf.Sqrt(x * x + z * z);
             if (Zone == Region.Vault) return radius < 19 ? 0 : (radius - 19) * 0.08f;
             float t = radius / Radius;

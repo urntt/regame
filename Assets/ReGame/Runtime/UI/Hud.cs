@@ -17,6 +17,7 @@ namespace ReGame
             else
             {
                 if (waypoint?.Available == true && encounter?.Fighting != true) WaypointQuest();
+                else if (level.Forge != null) TideHud();
                 else if (level.Zone != Region.Vault)
                 {
                     if (guidingSong) SongQuest();
@@ -36,6 +37,7 @@ namespace ReGame
                     T("鸣响","Ring")+"  "+SongProgress,"E",Icon.Chime);
             else if (atBeacon && !building) Prompt(BeaconName,T("航运簿","Logbook"),"E",Icon.Lighthouse);
             else if (atMill && !building) Prompt(GalleryTitle,T("进入","Enter"),"E",Icon.Mill);
+            else if (forgeDoor.HasValue) Prompt(ChamberName(forgeDoor.Value),T("查看路线","Check route"),"E",ChamberIcon(forgeDoor.Value));
             else if (atSchool) Prompt(Courier,T("选择航线","Choose a course"),"E",Icon.Wings);
             else if (keeper != null) Prompt(KeeperName(keeper.Site),LanternHour,"E",Icon.Clock);
             else if (atNavigator) Prompt(T("弥拉","Mira"),T("云鳐的归航曲","Song of the cloud rays"),"E",Icon.Ray);
@@ -187,19 +189,22 @@ namespace ReGame
             Slot(-47,Icon.Pick,"3",tool == Tool.Pick);
             Slot(40,(Icon)QuickFood,"Q",false,game.Bag(QuickFood).ToString());
             if (eatTimer > 0) ui.Bar(ui.X+14,y+12,52,6,1-eatTimer/Combat.FoodCooldown,Sea);
-            Slot(107,Icon.Burst,En ? "RMB" : "右键");
-            if (life.SkillDelay > 0 || mana < Rules.BurstCost)
+            Slot(107,TechniqueIcon,En ? "RMB" : "右键");
+            if (life.SkillDelay > 0 || mana < life.ManaCost)
             {
                 ui.Fill(ui.X+78,y-29,58,47,ShadeColor,6);
                 ui.Mid(ui.X+80,y-29,54,47,life.SkillDelay > 0 ? life.SkillDelay.ToString("0.0") :
                     T("缺蓝","MP"),18,life.SkillDelay > 0 ? Ivory : Ice,true);
             }
-            Slot(194,Icon.Bench,"B");
+            if (game.DragonUnlocked && level.Zone != Region.Home)
+                Slot(194,game.Technique == Technique.DragonBreath ? Icon.Burst : Icon.Breath,"Z");
+            else Slot(194,Icon.Bench,"B");
             if (!prefs.Hints) return;
             ui.Key(48,y-12,"Tab",45);
             ui.Left(81,y-28,124,32,T("背包","Inventory"),16,Ivory,true,true);
             ui.Key(48,y+23,"M / N",48);
-            ui.Left(81,y+7,153,32,T("航图 / 本岛地图","Chart / Island map"),16,Ivory,true,true);
+            ui.Left(81,y+7,153,32,level.Forge != null ? T("航图 / 铸炉路线","Chart / Tideforge") :
+                T("航图 / 本岛地图","Chart / Island map"),16,Ivory,true,true);
             ui.Key(ui.W-154,y-12,"V");
             ui.Left(ui.W-130,y-28,116,32,T("切换视角","Camera"),16,Ivory,true,true);
             ui.Key(ui.W-154,y+23,"F1",32);

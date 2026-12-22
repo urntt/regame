@@ -302,10 +302,85 @@ namespace ReGame.Tests
             room.Release();
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BothDoorsAreReachableAndSealsStayClearOfColliders(bool third)
+        {
+            var level = new Level(world,Region.Tideforge,paint);
+            var adventure = new Adventure(1);
+            adventure.Loot(Beast.Guard,out _,out _,out _);
+            adventure.Loot(Beast.Warden,out _,out _,out _,new VaultFinish(false,5600));
+            adventure.Visit(Region.Tideforge);
+            Assert.That(adventure.BeginTide(),Is.EqualTo(Result.Ok));
+            level.Arrive(adventure,0,false);
+            hero.Third = third;
+            foreach (var room in new[] { TideRoom.Sluice,TideRoom.Kiln })
+            {
+                var point = level.Forge.Target(room);
+                var forward = (point-level.Entry).Flat().normalized;
+                hero.Warp(point.Flat()-forward*2.6f,Quaternion.LookRotation(forward).eulerAngles.y,0);
+                Simulate(25);
+                Assert.That(level.Forge.Focus(hero,adventure.Tide),Is.EqualTo(room));
+                Assert.That(Physics.CheckSphere(eyes.transform.position,.116f,Hero.SceneryMask),Is.False);
+            }
+            level.Forge.Enter(TideRoom.Sluice);
+            Assert.That(level.Portal.gameObject.activeSelf,Is.False);
+            Assert.That(adventure.Tide.Choose(TideRoom.Sluice),Is.EqualTo(Result.Ok));
+            for (int i = 0; i < TideRun.Seals; i++)
+            {
+                hero.Warp(V(TideRun.PlateX(i),0,TideRun.PlateZ(i)));
+                Simulate(23);
+                Assert.That(hero.Grounded);
+                Assert.That(Physics.CheckSphere(hero.Head,.37f,Hero.SceneryMask),Is.False);
+                Assert.That(adventure.Tide.Tick(.51f,hero.Position.x,hero.Position.z,hero.Grounded));
+                Assert.That(adventure.Tide.Charged(i));
+            }
+        }
+
+        [Test]
+        public void ArenaContainsDashesAcrossRailJoinsInEveryChamber()
+        {
+            var level = new Level(world,Region.Tideforge,paint);
+            hero.Third = true;
+            foreach (TideRoom room in System.Enum.GetValues(typeof(TideRoom)))
+            {
+                level.Forge.Enter(room);
+                foreach (float angle in new[] { 0f,5.625f,39.375f,142f,180f,-101f })
+                {
+                    hero.Warp(Turn(angle)*V(0,0,15.6f),angle);
+                    Simulate(22);
+                    hero.Step(new PlayerInput { Dodge = true, Move = Vector2.up },Dt);
+                    Simulate(40,new PlayerInput { Run = true, Move = Vector2.up });
+                    Assert.That(hero.Grounded);
+                    Assert.That(hero.Position.Flat().magnitude,Is.InRange(18.06f,18.42f));
+                    Assert.That(Physics.CheckSphere(eyes.transform.position,.116f,Hero.SceneryMask),Is.False);
+                }
+            }
+        }
+
+        [Test]
+        public void DragonBreathCanPierceActorsButNotSolidGeometry()
+        {
+            var level = new Level(world,Region.Tideforge,paint);
+            level.Forge.Enter(TideRoom.Nest);
+            var moss = new Enemy(level,Beast.Moss,0,-5,0);
+            var guard = new Enemy(level,Beast.Guard,0,4,0);
+            hero.Warp(level.Entry);
+            Simulate(25);
+            Assert.That(moss.CanHit(hero,true,Technique.DragonBreath));
+            Assert.That(guard.CanHit(hero,true,Technique.DragonBreath));
+            Assert.That(guard.CanHit(hero,true,Technique.Windburst),Is.False);
+            Box(world,Y(1.9f),V(4,4,.45f));
+            Physics.SyncTransforms();
+            Assert.That(moss.CanHit(hero,true,Technique.DragonBreath));
+            Assert.That(guard.CanHit(hero,true,Technique.DragonBreath),Is.False);
+        }
+
         [TestCase(Region.Home)]
         [TestCase(Region.Harbor)]
         [TestCase(Region.Wilds)]
         [TestCase(Region.Vault)]
+        [TestCase(Region.Tideforge)]
         public void EntryProvidesSolidGroundAndRoomForBothViews(Region region)
         {
             var level = new Level(world,region,paint);

@@ -28,12 +28,12 @@ namespace ReGame
         public Vector3 Direction { get; private set; }
         public Vector3 Position => Model.Root.position;
         public bool Alive => State != Behavior.Defeated;
-        public bool Angry => Kind == Beast.Warden && Health*2 <= Spec.Health;
+        public bool Angry => Kind is Beast.Warden or Beast.Leviathan && Health*2 <= Spec.Health;
         public bool Aggressive => State is Behavior.Charging or Behavior.Recovering or Behavior.Pursue;
         public Telegraph Attack => Combat.Attack(Move);
         public bool Charging => State == Behavior.Charging;
         public float Charge => Charging ? Mathf.Clamp01(1-Timer/warning) : 0;
-        public bool Flying => Kind == Beast.Wisp || Kind == Beast.Warden;
+        public bool Flying => Kind is Beast.Wisp or Beast.Warden or Beast.Leviathan;
         public float Height => Kind switch
         {
             Beast.Moss => 1.49f, Beast.Wisp => 2.26f, Beast.Guard => 3.85f, _ => 4.88f
@@ -41,7 +41,8 @@ namespace ReGame
         public Vector3 Center => Position + Y(Kind == Beast.Moss ? .72f : Kind == Beast.Wisp ? 1.47f : 1.89f);
         public Color32 Essence => Kind switch
         {
-            Beast.Moss => Mint, Beast.Guard => Aqua, Beast.Warden when Eclipse => C(0xff6f3b), _ => C(0xeb8bff)
+            Beast.Moss => Mint, Beast.Guard => Aqua, Beast.Leviathan => Angry ? C(0xff7817) : Aqua,
+            Beast.Warden when Eclipse => C(0xff6f3b), _ => C(0xeb8bff)
         };
         private readonly Island land;
         private float warning, cooldown, snap, speed, unhurt;
@@ -52,7 +53,7 @@ namespace ReGame
             Kind = kind;
             Phase = phase;
             land = level.Land;
-            Arena = level.Zone == Region.Vault;
+            Arena = level.Zone is Region.Vault or Region.Tideforge;
             Eclipse = level.Eclipse;
             Spec = Combat.Stats(kind,Eclipse);
             Model = new Monster(level.Root,land.Paint,kind,Eclipse);
@@ -89,11 +90,17 @@ namespace ReGame
             return damage;
         }
 
-        public bool CanHit(Hero hero, bool burst)
+        public bool CanHit(Hero hero, bool burst, Technique skill = Technique.Windburst)
         {
             if (!Alive) return false;
             Vector3 delta = Center - hero.Head;
             Vector3 flat = delta.Flat();
+            if (burst && skill == Technique.DragonBreath)
+            {
+                var forward = hero.Facing;
+                if (!Combat.InLance(Vector3.Dot(flat,forward),Vector3.Cross(flat,forward).y,Spec.Radius)) return false;
+                return Mathf.Abs(delta.y) <= 3.24f && Sight.Visible(hero.Head,Center,null);
+            }
             float distance = flat.magnitude;
             float reach = (burst ? Combat.BurstRadius : Combat.BladeReach) + Spec.Radius;
             if (distance > reach || Mathf.Abs(delta.y) > (burst ? 4.5f : 2.91f)) return false;
@@ -171,6 +178,9 @@ namespace ReGame
                 case Pattern.Cleave:
                 case Pattern.Sunburst:
                 case Pattern.Corona:
+                case Pattern.Scald:
+                case Pattern.Backwash:
+                case Pattern.Maelstrom:
                     Marks[MarkCount++] = Position;
                     break;
                 case Pattern.Stars:
@@ -197,7 +207,7 @@ namespace ReGame
                 return along >= 0 && along <= lengthSquared &&
                     (delta-line*(along/lengthSquared)).sqrMagnitude <= radius*radius;
             }
-            if (Move is Pattern.Corona or Pattern.Sunburst)
+            if (Combat.IsPolar(Move))
             {
                 Vector3 offset = (point-Position).Flat();
                 return Attack.Covers(offset.magnitude,Vector3.SignedAngle(Direction,offset,Vector3.up));
@@ -267,7 +277,8 @@ namespace ReGame
                 Face(delta,dt);
                 Pattern move = Combat.Next(Kind,turns,Angry,Eclipse);
                 bool ranged = move is Pattern.Orb or Pattern.Shards or Pattern.Stars or Pattern.Storm or Pattern.Spiral;
-                float range = move is Pattern.Sunburst or Pattern.Corona ? 10.3f :
+                float range = move is Pattern.Scald or Pattern.Maelstrom ? 16f :
+                    move is Pattern.Sunburst or Pattern.Corona ? 10.3f :
                     ranged ? (Arena ? 27 : Spec.Reach+3) : move == Pattern.Rush ? 10.86f : Spec.Reach;
                 bool clear = Arena || Sight.Visible(Center,target.Head,null);
                 if (cooldown <= 0 && distance <= range && clear)

@@ -71,6 +71,7 @@ namespace ReGame
         public readonly Material Preview = Create("WindrestMist");
         public readonly Material FoliagePreview = Create("WindrestMist");
         public readonly Material Beam = Create("WindrestBeacon");
+        public readonly Material Tide = Create("WindrestTide");
         public readonly Material Falls = Create("WindrestFalls");
         public readonly Material Atelier = Create("WindrestAtelier");
         public readonly Material Pyrotechnics = Create("WindrestFireworks");
@@ -102,6 +103,7 @@ namespace ReGame
             UnityEngine.Object.Destroy(FoliagePreview);
             UnityEngine.Object.Destroy(Beam);
             UnityEngine.Object.Destroy(Falls);
+            UnityEngine.Object.Destroy(Tide);
             UnityEngine.Object.Destroy(Atelier);
             UnityEngine.Object.Destroy(Pyrotechnics);
             UnityEngine.Object.Destroy(Paper);

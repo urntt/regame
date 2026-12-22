@@ -9,6 +9,7 @@ namespace ReGame
         public readonly Transform Root;
         private readonly Transform body, halo;
         private readonly Beast kind;
+        private readonly Leviathan dragon;
         private readonly Transform[] arms = new Transform[2], legs = new Transform[2], wings = new Transform[2];
         private readonly Renderer[] parts;
         private readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
@@ -18,6 +19,12 @@ namespace ReGame
         {
             this.kind = kind;
             Root = Node(parent,kind.ToString());
+            if (kind == Beast.Leviathan)
+            {
+                dragon = new Leviathan(Root,paint);
+                parts = Root.GetComponentsInChildren<Renderer>();
+                return;
+            }
             var m = new MeshDraft();
             Bestiary.Body(m,kind,eclipse);
             body = m.Spawn(Root,"Body",paint.Surface);
@@ -69,6 +76,9 @@ namespace ReGame
             float breath = Mathf.Sin(3*t);
             switch (kind)
             {
+                case Beast.Leviathan:
+                    dragon.Pose(t,speed,action,snap,rage);
+                    break;
                 case Beast.Moss:
                     float hop = Mathf.Abs(step);
                     body.localPosition = Y(.08f + hop*.271f + snap*.15f - action*.081f);

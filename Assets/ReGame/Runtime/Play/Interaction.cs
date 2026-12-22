@@ -75,14 +75,21 @@ namespace ReGame
             fixture = null;
             chime = null;
             keeper = null;
+            forgeDoor = null;
             atMill = atBeacon = false;
             atNavigator = atSchool = false;
-            float best = Sight.Score(hero,level.Gate+Y(1.9f),1.65f,1.32f,3.08f,level.Portal);
+            float best = level.Portal.gameObject.activeSelf ?
+                Sight.Score(hero,level.Gate+Y(1.9f),1.65f,1.32f,3.08f,level.Portal) : float.PositiveInfinity;
             atGate = best < float.PositiveInfinity;
             atPier = level.Boarding && Sight.Score(hero,level.Boarding.position+Y(1.22f),
                 1.47f,1.09f,3.1f,level.Boarding) < best;
             if (atPier) atGate = true;
             atMerchant = false;
+            if (level.Forge != null && game.Tide?.Stage == TideStage.Choose)
+            {
+                forgeDoor = level.Forge.Focus(hero,game.Tide);
+                if (forgeDoor.HasValue) { atGate = false; return; }
+            }
             if (level.Mill && Sight.Score(hero,level.MillDoor,.96f,1.4f,3.1f,level.Mill) < best)
             {
                 atGate = false;
@@ -237,7 +244,7 @@ namespace ReGame
             else if (hero.Jumped) sounds.Sound(Cue.Jump);
             else if (hero.Grounded && !grounded && pageTime > .4f) sounds.Sound(Cue.Land);
             else if (hero.Stepped && !hero.Dodging)
-                sounds.Sound(gallery != null || level.Zone is Region.Harbor or Region.Vault ? Cue.Paving : Cue.Boots,.78f);
+                sounds.Sound(gallery != null || level.Zone is Region.Harbor or Region.Vault or Region.Tideforge ? Cue.Paving : Cue.Boots,.78f);
         }
 
         private void Play(PlayerInput input, float dt)
@@ -259,6 +266,7 @@ namespace ReGame
             if (!building)
             {
                 if (input.Track) ToggleTracking();
+                if (input.Technique) ChangeTechnique();
                 if (input.Slot is >= 1 and <= 3) Wield((Tool)(input.Slot-1));
                 if (input.Scroll != 0) Wield((Tool)(((int)tool-input.Scroll+3)%3));
             }
@@ -278,6 +286,7 @@ namespace ReGame
             attackTimer = Mathf.Max(0,attackTimer-dt);
             life.Tick(dt,level.Zone == Region.Home || level.Zone == Region.Harbor);
             MoveHero(input,dt);
+            encounter?.AdvanceTide(hero,dt);
             if (hero.Position.y < -7) { Down(true); return; }
             if (hero.Dodged) fx.Scatter(hero.Position+Y(.4f),Aqua,16,.56f,0);
             level.Regrow(dt,worldClock,hero.Position);
@@ -294,6 +303,7 @@ namespace ReGame
                 site = null;
             if (input.UseFood) Eat(QuickFood);
             if (atGate && input.Action) { OpenMap(); return; }
+            if (forgeDoor.HasValue && input.Action) { OpenTideChart(forgeDoor); return; }
             if (atBeacon && input.Action) { OpenBeacon(); return; }
             if (atMill && input.Action) { EnterGallery(); return; }
             if (chime != null && input.Action) { RingBell(chime); return; }

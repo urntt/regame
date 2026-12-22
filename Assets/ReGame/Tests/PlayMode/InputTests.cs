@@ -45,6 +45,31 @@ namespace ReGame.Tests
         }
 
         [Test]
+        public void ClosingAMenuBlocksCarriedClicksButKeepsFreshKeysAndMovement()
+        {
+            var input = new ResumeInput();
+            var held = new MouseState().WithButton(MouseButton.Left);
+            Frame(held,Key.E);
+            input.Arm();
+            var resume = Frame(held,Key.E,Key.W,Key.Z,Key.V);
+            input.Filter(ref resume);
+            Assert.That(resume.Move,Is.EqualTo(Vector2.up));
+            Assert.That(resume.Technique && resume.ChangeView);
+            Assert.That(resume.Held || resume.HeldAction,Is.False);
+            var partlyReleased = Frame(held,Key.D);
+            input.Filter(ref partlyReleased);
+            Assert.That(partlyReleased.Held,Is.False);
+            var again = Frame(held,Key.E);
+            input.Filter(ref again);
+            Assert.That(again.Action && again.HeldAction && !again.Held);
+            var released = Frame(default,Key.E);
+            input.Filter(ref released);
+            var pressed = Frame(held,Key.E);
+            input.Filter(ref pressed);
+            Assert.That(pressed.Attack && pressed.Held && pressed.HeldAction);
+        }
+
+        [Test]
         public void MouseDeltaAndWheelOperateForOneUpdateOnly()
         {
             var position = new Vector2(423,191);

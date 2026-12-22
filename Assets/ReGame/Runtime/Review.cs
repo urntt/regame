@@ -76,12 +76,13 @@ namespace ReGame
             if (type == LogType.Exception) Application.Quit(1);
         }
 
-        private IEnumerator Snap(string name)
+        private IEnumerator Snap(string name, Action<Texture2D> inspect = null)
         {
             int last = rendered;
             for (int i = 0; i < 5; i++) yield return null;
             yield return new WaitForEndOfFrame();
             var capture = ScreenCapture.CaptureScreenshotAsTexture();
+            inspect?.Invoke(capture);
             var bytes = capture.EncodeToPNG();
             int dark = 0, bright = 0, magenta = 0;
             for (int y = 0; y < 20; y++)
@@ -103,7 +104,7 @@ namespace ReGame
             if (reviewScene is not ("tour" or "ui" or "field" or "build" or "battle" or "port" or "journey" or "resume"
                 or "audio" or "plans" or "chimes" or "home" or "trial" or "photo" or "performance" or "crossings"
                 or "lettering" or "storage" or "cabin" or "beacon" or "flight" or "atlas" or "workshop" or "fitting"
-                or "lanterns" or "gallery"))
+                or "lanterns" or "gallery" or "tideforge"))
                 throw new InvalidOperationException("Unknown review scene " + reviewScene);
             for (int i = 0; i < 28; i++) yield return null;
             yield return Snap("menu");
@@ -172,6 +173,7 @@ namespace ReGame
             if (reviewScene == "workshop") yield return WorkshopReview();
             if (reviewScene == "lanterns") yield return LanternReview();
             if (reviewScene == "gallery") yield return GalleryReview();
+            if (reviewScene == "tideforge") yield return TideReview();
             if (reviewScene == "fitting") yield return FittingReview();
             if (reviewScene == "battle") yield return BattleReview();
             if (reviewScene == "trial") yield return TrialReview();

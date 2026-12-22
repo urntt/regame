@@ -85,6 +85,9 @@ namespace ReGame
                     LightScene(0x428ac0, 0xfff3cd, 0xffefc9, 0x90abc3, 0xb8eddf,
                         V(-0.54f, 0.83f, -0.40f), 1.21f, 0.010f);
                     break;
+                case Region.Tideforge:
+                    ForgeLight(null);
+                    break;
                 case Region.Vault when eclipse:
                     LightScene(0x1d0e38,0xd87a7f,0xffc395,0x9c78ac,0xb44a62,
                         V(.435f,.277f,.842f),1.08f,.011f,true);
@@ -109,6 +112,16 @@ namespace ReGame
 
         public void GalleryLight() => LightScene(0x081545,0x445590,0xffedc2,0xa392b2,0x75678e,
             V(-.37f,.93f,-.35f),1.16f,.01f,true);
+
+        public void ForgeLight(TideRoom? room)
+        {
+            if (room is TideRoom.Kiln or TideRoom.Spindle)
+                LightScene(0x201136,0xb05e46,0xffc584,0xa09cd3,0xa25044,V(-.54f,.84f,.27f),1.26f,.012f,true);
+            else if (room == TideRoom.Nest)
+                LightScene(0x110d38,0x764489,0xffd8ad,0x9698ce,0x6c568c,V(.38f,.69f,.72f),1.23f,.014f,true);
+            else
+                LightScene(0x051537,0x2874a3,0xbafbff,0x879cd0,0x1a6f82,V(-.51f,.86f,.41f),1.09f,.014f,true);
+        }
 
         // A visual clock, independent of save and production time. Keep even the darkest paths legible.
         public void Daylight(float seconds)

@@ -7,7 +7,7 @@ using static ReGame.Art;
 namespace ReGame
 {
     /// <summary>Owns the current room's actors and projectiles. A new visit starts a fresh encounter.</summary>
-    internal sealed class Encounter
+    internal sealed partial class Encounter
     {
         private struct Bolt
         {
@@ -29,7 +29,7 @@ namespace ReGame
         private Vector3 echoPoint;
         public int Wave { get; private set; }
         public bool Vault => level.Zone == Region.Vault;
-        public bool Won => Vault && Wave == 3 && cleared;
+        public bool Won => Vault && Wave == 3 && cleared || Tide?.Stage == TideStage.Won;
         public Enemy Boss { get; private set; }
         public float Intermission { get; private set; }
         public int Remaining => alive;
@@ -42,8 +42,9 @@ namespace ReGame
             if (Vault && Wave > 0 && !Won) elapsed += seconds;
         }
 
-        public Encounter(Level level, Effects effects, Action<int> hurt, Action<Enemy,Hero,bool> threat)
+        public Encounter(Level level, Effects effects, Action<int> hurt, Action<Enemy,Hero,bool> threat, TideRun tide = null)
         {
+            Tide = tide;
             this.level = level;
             fx = effects;
             this.hurt = hurt;
@@ -70,7 +71,7 @@ namespace ReGame
         private void Add(Beast type, float x, float z)
         {
             var spot = level.Land.Point(x,z);
-            if (!Vault)
+            if (!Vault && Tide == null)
             {
                 for (int attempt = 0; attempt < 9; attempt++)
                 {
@@ -83,8 +84,8 @@ namespace ReGame
             var creature = new Enemy(level,type,spot.x,spot.z,Enemies.Count*.773f);
             Enemies.Add(creature);
             alive++;
-            if (type == Beast.Warden || type == Beast.Guard) Boss = creature;
-            if (!Vault) return;
+            if (type is Beast.Warden or Beast.Leviathan || type == Beast.Guard && Tide == null) Boss = creature;
+            if (!Vault && Tide == null) return;
             fx.Pulse(creature.Position+Y(.19f),Aqua,2.07f);
             fx.Scatter(creature.Position+Y(.9f),Lilac,20,1,1);
         }
@@ -192,6 +193,9 @@ namespace ReGame
                     break;
                 case Pattern.Corona:
                 case Pattern.Sunburst:
+                case Pattern.Scald:
+                case Pattern.Backwash:
+                case Pattern.Maelstrom:
                     SolarImpact(e);
                     if (e.Covers(player.Position)) hurt(power);
                     break;
@@ -218,7 +222,9 @@ namespace ReGame
         private void SolarImpact(Enemy e)
         {
             var hit = e.Attack;
-            if (e.Move == Pattern.Corona)
+            if (e.Kind == Beast.Leviathan && hit.HalfAngle < 180)
+                fx.Scald(e.Position,e.Direction,hit,e.Angry);
+            if (hit.HalfAngle >= 180)
             {
                 for (int i = 0; i < 26; i++)
                 {
@@ -251,7 +257,8 @@ namespace ReGame
                 {
                     if (area == null || area.Timer > e.Timer) area = e;
                 }
-                else if (e.MarkCount == 0 && e.Move != Pattern.Rush && (ranged == null || ranged.Timer > e.Timer))
+                else if (e.Move is Pattern.Orb or Pattern.Spiral or Pattern.Shards &&
+                    (ranged == null || ranged.Timer > e.Timer))
                     ranged = e;
             }
             return area ?? ranged;
@@ -296,6 +303,7 @@ namespace ReGame
 
         public void Tick(Hero hero, float time, float dt)
         {
+            if (Tide != null && !TickChamber(hero,dt)) return;
             if (Vault)
             {
                 if (Wave == 0 && hero.Position.z > -11.46f) NextWave();

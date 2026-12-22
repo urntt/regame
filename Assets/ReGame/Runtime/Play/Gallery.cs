@@ -91,11 +91,7 @@ namespace ReGame
                 if (!hideGallery) Dispatch(action);
                 return;
             }
-            if (suppressInput)
-            {
-                suppressInput = input.Held || input.HeldAction;
-                input = default;
-            }
+            resumeInput.Filter(ref input);
             MoveHero(input,dt);
             hero.Pose(dt,true);
             nearExit = gallery.NearExit(hero);

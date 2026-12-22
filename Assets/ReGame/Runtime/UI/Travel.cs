@@ -20,7 +20,10 @@ namespace ReGame
             Go(Page.Map);
         }
 
-        private bool CanTravel(Region zone) => zone != level.Zone && (zone != Region.Vault || game.VaultOpen);
+        private bool CanTravel(Region zone) => zone != level.Zone && !Locked(zone);
+
+        private bool Locked(Region zone) => zone == Region.Vault && !game.VaultOpen ||
+            zone == Region.Tideforge && !game.VaultCleared;
 
         private void Fly()
         {
@@ -42,7 +45,7 @@ namespace ReGame
                 "An altar in the starlight. Defeat the Warden for a star heart and a relic. Bring iron gear and tonics.")
         };
 
-        private static Icon Emblem(Region zone) => (Icon)((int)Icon.Home+(int)zone);
+        private static Icon Emblem(Region zone) => zone == Region.Tideforge ? Icon.Leviathan : (Icon)((int)Icon.Home+(int)zone);
 
         private void Map()
         {
@@ -50,7 +53,7 @@ namespace ReGame
             const float w = 1030, h = 639;
             float x = ui.X-w/2, y = ui.Y-h/2;
             ui.Sheet(x,y,w,h);
-            Heading(x,y,w,T("群岛航图","Sky chart"),T("数字键 1–4 选择目的地    ·    M 收起","1–4   Choose a destination     /     M   Close"),Icon.Map);
+            Heading(x,y,w,T("群岛航图","Sky chart"),T("数字键 1–5 选择目的地    ·    M 收起","1–5   Choose a destination     /     M   Close"),Icon.Map);
             float chartX = x+27, chartY = y+111;
             ui.Fill(chartX,chartY,590,495,C(0x0d3446),9);
             ui.FromTop(chartX+2,chartY+2,586,490,C(0x205563,155));
@@ -63,8 +66,8 @@ namespace ReGame
             ui.IconAt(Icon.Compass,chartX+56,chartY+58,64,Fade(Pale,.58f));
             Vector2 At(int index) => new Vector2(chartX,chartY) + (index switch
             {
-                0 => new Vector2(106,319), 1 => new Vector2(235,146),
-                2 => new Vector2(402,323), _ => new Vector2(481,92)
+                0 => new Vector2(88,321), 1 => new Vector2(161,120),
+                2 => new Vector2(302,289), 3 => new Vector2(372,87), _ => new Vector2(500,296)
             });
             void Route(int a, int b)
             {
@@ -79,12 +82,12 @@ namespace ReGame
                     ui.Line(p.x,p.y,q.x,q.y,current ? Edge : Divider,2);
                 }
             }
-            Route(0,1); Route(1,2); Route(0,2); Route(1,3); Route(2,3);
-            for (int i = 0; i < 4; i++)
+            Route(0,1); Route(1,2); Route(0,2); Route(1,3); Route(2,3); Route(3,4);
+            for (int i = 0; i < 5; i++)
             {
                 var place = (Region)i;
                 Vector2 p = At(i);
-                bool locked = place == Region.Vault && !game.VaultOpen;
+                bool locked = Locked(place);
                 bool hot = ui.Area(p.x-78,p.y-60,156,155,new ActionKey(ActionId.Destination,i));
                 bool chosen = place == destination;
                 float radius = chosen ? 56 : 47;
@@ -104,14 +107,17 @@ namespace ReGame
             ui.Left(col,y+167,317,50,NameOf(destination),30,Ivory,true);
             ui.Fill(col,y+239,339,1,Divider);
             bool difficulty = destination == Region.Vault && game.EclipseOpen && !here;
-            if (!difficulty) ui.Para(col,y+264,330,158,Description(destination),19,Pearl);
-            if (difficulty) VaultOptions(col,y);
+            if (!difficulty && destination != Region.Tideforge) ui.Para(col,y+264,330,158,Description(destination),19,Pearl);
+            if (destination == Region.Tideforge) TideDestination(col,y);
+            else if (difficulty) VaultOptions(col,y);
             else if (here) ui.Left(col,y+425,337,46,T("你已在这里","You are here"),17,Pale);
             else if (!canGo) ui.Para(col,y+413,334,70,T("先在鸣晶林地击败遗迹守卫。","Defeat Stonewatch in the Wilds to open this route."),17,Sunset);
             else ui.Left(col,y+425,337,46,game.Visited(destination) ? T("曾经到访","Visited") : T("尚未探索","Unexplored"),17,Sea);
             ui.Button(col,y+491,338,53,canGo ? T("启航","Set sail") : here ? T("已抵达","Current island") :
                 T("尚未开启","Locked"),ActionId.Travel,true,Icon.None,canGo);
-            ui.Mid(col,y+557,338,38,T("出发前自动保存岛屿进度","Your island saves when you travel."),15,Muted);
+            ui.Mid(col,y+557,338,38,game.Tide?.Active == true ?
+                T("离开将结束本次挑战","Leaving ends this run.") :
+                T("出发前自动保存岛屿进度","Your island saves when you travel."),15,game.Tide?.Active == true ? Sunset : Muted);
             ui.Button(x+w-297,y+27,207,39,T("本岛地图    ·    N","Island map    /    N"),ActionId.Atlas,false,Icon.Compass);
             CloseButton(x+w-69,y+26);
         }
@@ -149,7 +155,7 @@ namespace ReGame
             Tip("Space",T("跳跃","Jump"));
             Tip("V   /   F5",T("切换第一、第三人称","Switch first / third person"));
             Tip(T("左键","LMB"),T("按住攻击或采集，自动切换工具","Hold to attack or auto-gather"));
-            Tip(T("右键","RMB"),T("释放范围风刃","Cast Windburst"));
+            Tip(T("右键 / Z","RMB / Z"),T("释放武技   ·   解锁后切换龙息","Cast   ·   Switch arts after Tideforge"));
             Tip("C / Ctrl",T("闪避来袭，成功后可用左键反击","Dodge a hit and riposte with LMB"));
             Tip("Q",T("吃红莓或喝药剂","Use a berry or tonic"));
             Tip("E",T("交互   ·   按住采集","Interact   ·   Hold to gather"));

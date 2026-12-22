@@ -50,7 +50,7 @@ namespace ReGame
             else
             {
                 fx.SubmitHints();
-                suppressInput = true;
+                resumeInput.Arm(false);
             }
             hero.Pose(0,building);
         }

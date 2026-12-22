@@ -60,6 +60,8 @@ namespace ReGame
             ui.Sheet(x,y,w,h);
             Heading(x,y,w,T("旅人手记","Traveler’s journal"),T("数字键 1–6 切换分页   ·   Tab 收起","1–6   Switch tabs     /     Tab   Close"),Icon.Book);
             if (journalTab == 1) FittingButton(x+w-387,y+26);
+            if (journalTab == 1 && game.DragonUnlocked)
+                ui.Button(x+w-612,y+26,207,42,"Z   "+TechniqueName,ActionId.ChangeArt,false,TechniqueIcon);
             Money(x+w-107,y+46);
             CloseButton(x+w-69,y+26);
             for (int i = 0; i < 6; i++)

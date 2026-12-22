@@ -8,7 +8,7 @@ namespace ReGame
         Tap, Turn, Toggle, Denied, Boots, Paving, Jump, Land, Dash, Parry, Swing, Burst,
         Impact, Critical, Hurt, Down, Alert, Warning, Shot, Quake, Vanish, Win, Travel,
         Chop, Chip, Mine, Bush, Take, Place, Salvage, Door, Forge, Exchange, Upgrade, Heal,
-        Progress, Wind, Birds, Cricket, Fire, Spring, Gate, Bell, Melody, Toll, Firework
+        Progress, Wind, Birds, Cricket, Fire, Spring, Gate, Bell, Melody, Toll, Firework, Roar, Lance
     }
 
     internal static class SoundDesign
@@ -28,7 +28,7 @@ namespace ReGame
                 Cue.Bell => 2.4f,
                 Cue.Melody => 4.6f,
                 Cue.Toll => 9.58f,
-                Cue.Firework => 1.45f,
+                Cue.Roar or Cue.Lance or Cue.Firework => 1.45f,
                 Cue.Down or Cue.Travel or Cue.Progress or Cue.Upgrade or Cue.Birds => 1.85f,
                 Cue.Alert or Cue.Burst or Cue.Cricket or Cue.Warning or Cue.Forge => 1.1f,
                 Cue.Tap or Cue.Boots or Cue.Paving or Cue.Land or Cue.Jump or Cue.Chop => .28f,
@@ -57,6 +57,21 @@ namespace ReGame
                         w.Tone(at+.337f,2.5f,438.76f,.027f,3.7f,0,.053f,.81f);
                     }
                     Flourish(w,6.032f,.252f,.062f,76,78,81,83,86,90,93);
+                    break;
+                case Cue.Roar:
+                    w.Air(0,1.36f,74,1391,.79f,2,.089f,.48f);
+                    for (int i = 1; i <= 5; i++)
+                        w.Tone(.01f*i,1.22f,99*i,.26f/i,1.76f,48*i,.14f,.36f,.105f);
+                    w.Tone(.13f,1.18f,418,.066f,2,114,.21f,.32f,.052f);
+                    break;
+                case Cue.Lance:
+                    w.Air(0,.21f,351,5084,.56f,1.44f,.026f,.042f);
+                    w.Air(.095f,1.24f,125,2575,.66f,2,.043f,.38f);
+                    w.Thud(.098f,93,.24f);
+                    w.Tone(0,.12f,214,.098f,1,1182,.015f);
+                    w.Tone(.104f,.99f,266,.19f,2.8f,65,.012f,.24f,.035f);
+                    w.Tone(.11f,.67f,425,.11f,3.16f,123,.032f,.28f);
+                    w.Chime(.129f,90,.081f,.82f);
                     break;
                 case Cue.Firework:
                     w.Thud(.033f,84,.189f);

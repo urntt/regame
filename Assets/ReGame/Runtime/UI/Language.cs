@@ -86,6 +86,7 @@ namespace ReGame
             Region.Home => T("风栖岛","Windrest"),
             Region.Harbor => T("晚霞港","Emberport"),
             Region.Wilds => T("鸣晶林地","Chiming Wilds"),
+            Region.Tideforge => T("潮汐铸炉","Tideforge"),
             _ => T("星坠神殿","Starfall Vault")
         };
 
@@ -132,6 +133,7 @@ namespace ReGame
             Beast.Moss => T("苔团兽","Mossling"),
             Beast.Wisp => T("晶灯灵","Glimmer"),
             Beast.Guard => T("遗迹守卫","Stonewatch"),
+            Beast.Leviathan => T("黄铜海龙","Brass Leviathan"),
             _ => T("星冕守望者","Astral Warden")
         };
 

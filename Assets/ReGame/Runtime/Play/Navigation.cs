@@ -32,6 +32,7 @@ namespace ReGame
 
         private void PrepareChart()
         {
+            if (level.Forge != null) return;
             if (game == null || page != Page.Atlas &&
                 (page != Page.Play || building || encounter?.Fighting == true)) return;
             var target = CurrentChart();
@@ -46,6 +47,7 @@ namespace ReGame
 
         private void OpenAtlas()
         {
+            if (level.Forge != null) { OpenTideChart(forgeDoor); return; }
             chart = CurrentChart();
             Go(Page.Atlas);
         }
