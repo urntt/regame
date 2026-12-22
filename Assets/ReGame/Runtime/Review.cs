@@ -97,10 +97,17 @@ namespace ReGame
         private IEnumerator Review()
         {
             if (reviewScene is not ("tour" or "ui" or "field" or "build" or "battle" or "port" or "journey" or "resume"
-                or "audio" or "plans" or "chimes" or "home" or "trial" or "photo" or "performance" or "crossings"))
+                or "audio" or "plans" or "chimes" or "home" or "trial" or "photo" or "performance" or "crossings"
+                or "lettering"))
                 throw new InvalidOperationException("Unknown review scene " + reviewScene);
             for (int i = 0; i < 28; i++) yield return null;
             yield return Snap("menu");
+            if (reviewScene == "lettering")
+            {
+                yield return LetteringReview();
+                FinishReview();
+                yield break;
+            }
             if (reviewScene is "journey" or "resume")
             {
                 if (reviewScene == "journey") yield return FreshStart();

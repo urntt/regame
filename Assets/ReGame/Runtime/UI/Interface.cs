@@ -240,6 +240,27 @@ namespace ReGame
             return s;
         }
 
+        public int Prepared { get; private set; }
+
+        /// <summary>Spread first-use font rasterization over frames. Missing characters still render on demand.</summary>
+        public void Prime(string characters, bool english, bool atTitle)
+        {
+            if (string.IsNullOrEmpty(characters) || Prepared >= characters.Length) return;
+            if (english && characters[Prepared] > '~') return;
+            var style = Style(Mathf.RoundToInt(18*Scale),TextAnchor.MiddleLeft,false,FontFace.Body);
+            long start = System.Diagnostics.Stopwatch.GetTimestamp();
+            long budget = System.Diagnostics.Stopwatch.Frequency/(atTitle ? 200 : 1000);
+            // Use individual characters so a slow machine stops after its first expensive glyph.
+            do
+            {
+                char c = characters[Prepared];
+                if (english && c > '~') return;
+                label.text = c.ToString();
+                style.CalcSize(label);
+                Prepared++;
+            } while (Prepared < characters.Length && System.Diagnostics.Stopwatch.GetTimestamp()-start < budget);
+        }
+
         public float Width(string text, float size, bool bold = false, FontFace face = FontFace.Body)
         {
             label.text = text;

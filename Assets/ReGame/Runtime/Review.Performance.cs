@@ -25,6 +25,46 @@ namespace ReGame
             Debug.Log("ReGame: metric "+text);
         }
 
+        private IEnumerator LetteringReview()
+        {
+            Require(ui.Han && !En && ui.Prepared > 0 && ui.Prepared < interfaceCharacters.Length,
+                "prepare characters progressively");
+            yield return Click(ActionId.Language);
+            for (int i = 0; i < 50; i++) yield return null;
+            int prepared = ui.Prepared;
+            for (int i = 0; i < 12; i++) yield return null;
+            Require(En && ui.Prepared == prepared && prepared < interfaceCharacters.Length,
+                "suspend Chinese preloading in English");
+            yield return Click(ActionId.Language);
+            int frames = 0;
+            double maximum = 0;
+            while (ui.Prepared < interfaceCharacters.Length && frames < 1800)
+            {
+                yield return null;
+                if (!ui.PositionOf(ActionId.Begin,out _))
+                    throw new InvalidOperationException("The start button disappeared while preparing text.");
+                maximum = Math.Max(lastUiMs,maximum);
+                frames++;
+            }
+            Require(!En && ui.Prepared == interfaceCharacters.Length,"finish preparing the available character set");
+            Metric($"glyphs={ui.Prepared} start={prepared} frames={frames} warm_max_ms={maximum:F2}");
+            yield return Click(ActionId.Begin);
+            Ticks(30);
+            yield return null;
+            Metric($"first_hud_ms={lastUiMs:F2}");
+            OpenMap();
+            yield return null;
+            Metric($"first_map_ms={lastUiMs:F2}");
+            yield return Snap("map");
+            Back();
+            OpenJournal(0);
+            yield return null;
+            Metric($"first_journal_ms={lastUiMs:F2}");
+            yield return Snap("bag");
+            Back();
+            yield return TrialReview();
+        }
+
         private void BenchmarkTown()
         {
             Supply();

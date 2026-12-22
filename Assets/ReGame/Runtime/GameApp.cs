@@ -21,6 +21,7 @@ namespace ReGame
         private Soundscape sounds;
         private Level level;
         private readonly Dictionary<Region,Level> islands = new Dictionary<Region,Level>();
+        [SerializeField,HideInInspector] private string interfaceCharacters = "";
         private Interface ui;
         private Profiles profiles;
         private Preferences prefs;
@@ -352,6 +353,7 @@ namespace ReGame
             long paintStart = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
             ui.Begin();
+            ui.Prime(interfaceCharacters,En,game == null);
             switch (page)
             {
                 case Page.Title: Title(); break;
