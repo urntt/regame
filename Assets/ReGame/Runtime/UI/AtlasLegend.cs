@@ -85,10 +85,10 @@ namespace ReGame
             ui.Fill(x-2,y+2,3,61,Honey,2);
             ui.IconAt(PointIcon(waypoint),x+26,y+17,29);
             ui.Left(x+49,y,180,33,PointName(waypoint),19,Honey,true);
-            ui.Key(x+255,y+16,"T");
+            ui.Key(x+255,y+16,Hot(Bind.Track));
             ui.Right(x+274,y,46,32,T("清除","Clear"),14,Pearl);
             ui.Left(x+19,y+35,83,28,d > 3 ? $"{d} m" : T("已到达","Nearby"),16,Sea,true);
-            ui.Right(x+106,y+35,210,28,PointDetail(waypoint) ?? T("N  本岛地图","N   Island map"),16,Pearl);
+            ui.Right(x+106,y+35,210,28,PointDetail(waypoint) ?? T($"{Hot(Bind.Atlas)}  本岛地图",$"{Hot(Bind.Atlas)}   Island map"),16,Pearl);
             if (d > 3) Marker(waypoint.Target,Honey,PointIcon(waypoint));
         }
     }

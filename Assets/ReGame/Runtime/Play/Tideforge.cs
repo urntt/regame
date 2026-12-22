@@ -98,7 +98,7 @@ namespace ReGame
             sky.ForgeLight(null);
             sounds.Sound(Cue.Upgrade);
             Notice(ChamberIcon(trip.Room),BoonTitle(trip.Room),Honey);
-            Notify(T("祝福生效   ·   按 N 选择下一程","Blessing active   ·   N   Next chamber"),Sea,4);
+            Notify(T($"祝福生效   ·   按 {Hot(Bind.Atlas)} 选择下一程",$"Blessing active   ·   {Hot(Bind.Atlas)}   Next chamber"),Sea,4);
         }
     }
 }

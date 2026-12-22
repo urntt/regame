@@ -61,7 +61,7 @@ namespace ReGame
             Heading(x,y,w,T("旅人手记","Traveler’s journal"),T("数字键 1–6 切换分页   ·   Tab 收起","1–6   Switch tabs     /     Tab   Close"),Icon.Book);
             if (journalTab == 1) FittingButton(x+w-387,y+26);
             if (journalTab == 1 && game.DragonUnlocked)
-                ui.Button(x+w-612,y+26,207,42,"Z   "+TechniqueName,ActionId.ChangeArt,false,TechniqueIcon);
+                ui.Button(x+w-612,y+26,207,42,$"{Hot(Bind.Technique)}   "+TechniqueName,ActionId.ChangeArt,false,TechniqueIcon);
             Money(x+w-107,y+46);
             CloseButton(x+w-69,y+26);
             for (int i = 0; i < 6; i++)
@@ -163,8 +163,8 @@ namespace ReGame
                 "A fragment of the Astral Warden. Forge dawn gear, build a star relay or light your beacon. Unavailable in shops."),
             Item.Berry => T($"采摘灌木或让花圃助手种植。恢复 {Rules.BerryHeal} 点生命并暂时加快回魔。两颗可以酿成一瓶药剂。",
                 $"Restores {Rules.BerryHeal} HP and speeds mana recovery. Gather from bushes or a gardener. Brew two into a tonic."),
-            _ => T($"在工作台酿造，恢复 {Rules.TonicHeal} 点生命并暂时加快魔力回复。受重伤时 Q 优先使用药剂。",
-                $"Brew at a bench. Restores {Rules.TonicHeal} HP and speeds up mana recovery. Q favors a tonic for large wounds.")
+            _ => T($"在工作台酿造，恢复 {Rules.TonicHeal} 点生命并暂时加快魔力回复。受重伤时 {Hot(Bind.Food)} 优先使用药剂。",
+                $"Brew at a bench. Restores {Rules.TonicHeal} HP and speeds up mana recovery. {Hot(Bind.Food)} favors a tonic for large wounds.")
         };
 
         private void EquipmentPage(float x, float y)
@@ -265,7 +265,7 @@ namespace ReGame
             ui.Fill(x+497,y+405,482,50,Glass,6);
             ui.IconAt(Icon.Gardener,x+530,y+430,37);
             ui.Left(x+566,y+405,180,50,T("助手","Helpers")+$"   {helpers} / {game.HelperCapacity}",17,Ivory,true);
-            ui.Right(x+744,y+405,213,50,helpers == 0 ? T("B 建造   ·   G 切换家居","B Build   ·   G Furnishings") :
+            ui.Right(x+744,y+405,213,50,helpers == 0 ? T($"{Hot(Bind.Build)} 建造   ·   {Hot(Bind.Tools)} 切换家居",$"{Hot(Bind.Build)} Build   ·   {Hot(Bind.Tools)} Furnishings") :
                 T($"回岛可领 {output} 份",$"{output} items ready at home"),15,output > 0 ? Honey : Pearl);
         }
 

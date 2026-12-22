@@ -34,12 +34,14 @@ namespace ReGame
         public bool Photo, Album, Hide, Hangar, LocalMap, Technique;
         public int Lift;
         public int Slot, Scroll, Nav;
+        public Key Letter;
+        public bool UnsupportedKey;
 
-        public static PlayerInput Read()
+        public static PlayerInput Read(KeyMap layout = null, bool listen = false)
         {
             PlayerInput frame = default;
             if (Mouse.current != null) frame.ReadPointer(Mouse.current);
-            if (Keyboard.current != null) frame.ReadKeys(Keyboard.current);
+            if (Keyboard.current != null) frame.ReadKeys(Keyboard.current,layout ?? KeyMap.Standard,listen);
             return frame;
         }
 
@@ -54,42 +56,53 @@ namespace ReGame
             Scroll = wheel == 0 ? 0 : (int)Mathf.Sign(wheel);
         }
 
-        private void ReadKeys(Keyboard k)
+        private void ReadKeys(Keyboard k, KeyMap layout, bool listen)
         {
+            if (listen)
+            {
+                foreach (var key in k.allKeys)
+                {
+                    if (!key.wasPressedThisFrame) continue;
+                    if (KeyMap.Allowed(key.keyCode)) { Letter = key.keyCode; break; }
+                    if (key.keyCode != Key.Escape) UnsupportedKey = true;
+                }
+                Cancel = k.escapeKey.wasPressedThisFrame;
+                return;
+            }
             bool Hit(Key key) => k[key].wasPressedThisFrame;
             float Axis(Key negative, Key positive) =>
                 (k[positive].isPressed ? 1 : 0) - (k[negative].isPressed ? 1 : 0);
-            Move = Vector2.ClampMagnitude(new Vector2(Axis(Key.A,Key.D),Axis(Key.S,Key.W)),1);
+            Move = Vector2.ClampMagnitude(new Vector2(Axis(layout[Bind.Left],layout[Bind.Right]),Axis(layout[Bind.Back],layout[Bind.Forward])),1);
             Nav = Hit(Key.UpArrow) || Hit(Key.LeftArrow) ? -1 : Hit(Key.DownArrow) || Hit(Key.RightArrow) ? 1 : 0;
             Accept = Hit(Key.Enter) || Hit(Key.NumpadEnter) || Hit(Key.Space);
             Jump = Hit(Key.Space);
             Run = k.leftShiftKey.isPressed || k.rightShiftKey.isPressed;
-            Dodge = Hit(Key.LeftCtrl) || Hit(Key.C);
-            ChangeView = Hit(Key.V) || Hit(Key.F5);
-            Action = Hit(Key.E);
-            HeldAction = k.eKey.isPressed;
+            Dodge = Hit(Key.LeftCtrl) || Hit(layout[Bind.Dodge]);
+            ChangeView = Hit(layout[Bind.View]) || Hit(Key.F5);
+            Action = Hit(layout[Bind.Use]);
+            HeldAction = k[layout[Bind.Use]].isPressed;
             Cancel = Hit(Key.Escape);
-            Bag = Hit(Key.Tab) || Hit(Key.I);
-            Map = Hit(Key.M);
-            LocalMap = Hit(Key.N);
-            Build = Hit(Key.B);
-            UseFood = Hit(Key.Q);
-            Rotate = Hit(Key.R);
-            Salvage = Hit(Key.X);
-            HeldSalvage = k.xKey.isPressed;
+            Bag = Hit(Key.Tab) || Hit(layout[Bind.Inventory]);
+            Map = Hit(layout[Bind.Map]);
+            LocalMap = Hit(layout[Bind.Atlas]);
+            Build = Hit(layout[Bind.Build]);
+            UseFood = Hit(layout[Bind.Food]);
+            Rotate = Hit(layout[Bind.Rotate]);
+            Salvage = Hit(layout[Bind.Remove]);
+            HeldSalvage = k[layout[Bind.Remove]].isPressed;
             Guide = Hit(Key.F1);
             Photo = Hit(Key.F2);
-            Album = Hit(Key.P);
-            Hide = Hit(Key.H);
-            Blueprint = Hit(Key.H);
-            Lift = (int)Axis(Key.Q,Key.E);
-            Inspect = Hit(Key.J);
-            Track = Hit(Key.T);
-            Chimes = Hit(Key.K);
-            BuildPage = Hit(Key.G);
-            Palette = Hit(Key.F);
-            Hangar = Hit(Key.F);
-            Technique = Hit(Key.Z);
+            Album = Hit(layout[Bind.Album]);
+            Hide = Hit(layout[Bind.Assist]);
+            Blueprint = Hit(layout[Bind.Assist]);
+            Lift = (int)Axis(layout[Bind.Food],layout[Bind.Use]);
+            Inspect = Hit(layout[Bind.Journey]);
+            Track = Hit(layout[Bind.Track]);
+            Chimes = Hit(layout[Bind.Chimes]);
+            BuildPage = Hit(layout[Bind.Tools]);
+            Palette = Hit(layout[Bind.Style]);
+            Hangar = Hit(layout[Bind.Style]);
+            Technique = Hit(layout[Bind.Technique]);
             for (int i = 0; i < 9; i++)
                 if (Hit((Key)((int)Key.Digit1+i)) || Hit((Key)((int)Key.Numpad1+i))) Slot = i+1;
         }

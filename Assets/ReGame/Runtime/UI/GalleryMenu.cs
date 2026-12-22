@@ -46,10 +46,10 @@ namespace ReGame
             ui.Fill(ui.X-4,ui.Y-4,8,8,Fade(Depth,.76f),4);
             ui.Fill(ui.X-2,ui.Y-2,4,4,Snow,2);
             if (nearStamp is Stamp stamp)
-                Prompt(StampName(stamp),game.Progress(stamp).Earned ? T("鉴赏","Inspect") : T("查看条件","How to earn"),"E",StampIcon(stamp));
-            else if (nearExit) Prompt(NameOf(Region.Home),T("回到岛上","Leave"),"E",Icon.Home);
-            ui.Mid(30,ui.H-64,ui.W-60,45,T("WASD  漫步      E  查看藏品      V  视角      F2  拍照      H  隐藏界面      Esc  离开",
-                "WASD  Move      E  Inspect      V  View      F2  Photo      H  Hide      Esc  Leave"),18,Ivory,true,true);
+                Prompt(StampName(stamp),game.Progress(stamp).Earned ? T("鉴赏","Inspect") : T("查看条件","How to earn"),Hot(Bind.Use),StampIcon(stamp));
+            else if (nearExit) Prompt(NameOf(Region.Home),T("回到岛上","Leave"),Hot(Bind.Use),Icon.Home);
+            ui.Mid(30,ui.H-64,ui.W-60,45,T($"{MoveKeys}  漫步      {Hot(Bind.Use)}  查看藏品      {Hot(Bind.View)}  视角      F2  拍照      {Hot(Bind.Assist)}  隐藏界面      Esc  离开",
+                $"{MoveKeys}  Move      {Hot(Bind.Use)}  Inspect      {Hot(Bind.View)}  View      F2  Photo      {Hot(Bind.Assist)}  Hide      Esc  Leave"),18,Ivory,true,true);
         }
 
         private void ExhibitMenu()
@@ -75,8 +75,8 @@ namespace ReGame
             ui.Mid(x+148,y+498,w-296,53,$"{(int)stamp+1:00}   /   {Passport.All.Count}",17,Sea,true);
             ui.Button(x+w-147,y+498,121,53,T("下一件","Next"),new ActionKey(ActionId.BrowseExhibit,(int)stamp+1));
             ui.FromBottom(0,ui.H-109,ui.W,109,Fade(Depth,.83f));
-            ui.Mid(12,ui.H-70,ui.W-24,54,T("拖动或 A D  旋转      滚轮  换展品      R  复位      F2  拍照      H  隐藏界面      E  返回",
-                "Drag or A D  Rotate      Wheel  Browse      R  Reset      F2  Photo      H  Hide      E  Back"),17,Ivory,true,true);
+            ui.Mid(12,ui.H-70,ui.W-24,54,T($"拖动或 {Hot(Bind.Left)} {Hot(Bind.Right)}  旋转      滚轮  换展品      {Hot(Bind.Rotate)}  复位      F2  拍照      {Hot(Bind.Assist)}  隐藏界面      {Hot(Bind.Use)}  返回",
+                $"Drag or {Hot(Bind.Left)} {Hot(Bind.Right)}  Rotate      Wheel  Browse      {Hot(Bind.Rotate)}  Reset      F2  Photo      {Hot(Bind.Assist)}  Hide      {Hot(Bind.Use)}  Back"),17,Ivory,true,true);
         }
     }
 }

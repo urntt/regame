@@ -15,7 +15,7 @@ namespace ReGame
             bool choose = trip.Stage == TideStage.Choose;
             string title = choose ? trip.Depth == TideRun.Blessings ? T("前往龙巢","The lair awaits") :
                 T("选择一道门","Choose a gate") : ChamberName(trip.Room);
-            string info = choose ? T("N   查看路线和祝福","N   View routes and blessings") :
+            string info = choose ? T($"{Hot(Bind.Atlas)}   查看路线和祝福",$"{Hot(Bind.Atlas)}   View routes and blessings") :
                 T("剩余   ","Foes   ")+trip.Remaining + "    ·    "+VaultTime(trip.Time);
             ui.FromRight(x-26,17,384,trip.RequiresSeals ? 157 : 113,ShadeColor);
             ui.Right(x,24,322,34,title,20,Pale,true,true);
@@ -86,7 +86,7 @@ namespace ReGame
             Reward(first ? -166 : -85,Icon.Heart,NameOf(Item.Heart)+"  ×"+TideRun.Hearts);
             Reward(first ? 0 : 85,Icon.Coin,"+"+TideRun.Coins);
             if (first) Reward(166,Icon.Breath,BoonTitle(TideRoom.Nest));
-            ui.Mid(x+24,y+419,w-48,37,first ? T("已解锁龙息，按 Z 切换武技。","Dragon breath unlocked. Switch arts with Z.") :
+            ui.Mid(x+24,y+419,w-48,37,first ? T($"已解锁龙息，按 {Hot(Bind.Technique)} 切换武技。",$"Dragon breath unlocked. Switch arts with {Hot(Bind.Technique)}.") :
                 T("下一次远征可以选择不同的祝福组合。","Try another pair of blessings on your next run."),17,Pearl);
         }
     }

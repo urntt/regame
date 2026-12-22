@@ -156,9 +156,9 @@ namespace ReGame
         {
             ui.FromBottom(0,ui.H-195,ui.W,195,Fade(Depth,.89f));
             ui.Left(44,ui.H-99,344,49,LanternHour,28,Pale,true,true);
-            ui.Left(46,ui.H-54,417,30,T("晚霞港    /    H 隐藏界面","Emberport    /    H   Hide interface"),16,Pearl,true,true);
+            ui.Left(46,ui.H-54,417,30,T($"晚霞港    /    {Hot(Bind.Assist)} 隐藏界面",$"Emberport    /    {Hot(Bind.Assist)}   Hide interface"),16,Pearl,true,true);
             float x = ui.W-742, y = ui.H-87;
-            ui.Button(x,y,239,52,T("V    切换视角","V    Next view")+$"   {festivalAngle+1}/{LanternFestival.Views}",ActionId.Angle);
+            ui.Button(x,y,239,52,T($"{Hot(Bind.View)}    切换视角",$"{Hot(Bind.View)}    Next view")+$"   {festivalAngle+1}/{LanternFestival.Views}",ActionId.Angle);
             ui.Button(x+253,y,253,52,T("空格    留影","Space    Take photo"),ActionId.Portrait,true);
             ui.Button(x+520,y,181,52,T("回到钟楼","To the tower"),ActionId.Back);
         }

@@ -90,7 +90,7 @@ namespace ReGame
             ui.Left(col+29,y+253,370,36,BellName(readingBell),20,Ivory,true);
             bool found = game.HasChime(readingBell);
             ui.Right(col+368,y+253,202,36,found ? T("已鸣响   ·   点击重听","Found   ·   Select to hear") :
-                T("靠近按 E 鸣响","Use E to ring"),15,found ? Sea : Honey);
+                T($"靠近按 {Hot(Bind.Use)} 鸣响",$"Use {Hot(Bind.Use)} to ring"),15,found ? Sea : Honey);
             ui.Para(col+30,y+301,545,77,BellClue(readingBell),17,Pearl);
             bool welcome = game.SongComplete && !game.HasRay && atNavigator;
             if (game.SongComplete)
@@ -112,12 +112,12 @@ namespace ReGame
             var where = SongRegion;
             string objective = game.SongComplete ? T("回港找领航员弥拉","Meet Mira in Emberport") : BellName(wantedBell);
             string hint = level.Zone != where ? ToIsland(where) : game.SongComplete ?
-                T("E   蓝绿色顶篷前交谈","E   Talk by the teal canopy") : T("E   鸣响风铃   ·   K   查看线索","E   Ring chime   ·   K   Clues");
+                T($"{Hot(Bind.Use)}   蓝绿色顶篷前交谈",$"{Hot(Bind.Use)}   Talk by the teal canopy") : T($"{Hot(Bind.Use)}   鸣响风铃   ·   {Hot(Bind.Chimes)}   查看线索",$"{Hot(Bind.Use)}   Ring chime   ·   {Hot(Bind.Chimes)}   Clues");
             ui.Fill(x-2,y-9,335,111,C(0x091d2e,181),9);
             ui.Fill(x-2,y+3,3,87,Sea,2);
             ui.IconAt(Icon.Chime,x+24,y+15,28);
             ui.Left(x+44,y,196,30,T("归航曲   ","Homecoming   ")+SongProgress,19,Sea,true);
-            ui.Key(x+255,y+15,"T");
+            ui.Key(x+255,y+15,Hot(Bind.Track));
             ui.Right(x+277,y,43,30,T("取消","Unpin"),14,Pearl);
             ui.Left(x+18,y+34,303,29,objective,17,Ivory,true,true);
             ui.Left(x+18,y+65,303,25,hint,15,Pearl,false,true);

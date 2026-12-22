@@ -10,6 +10,8 @@ namespace ReGame
         private readonly bool isolated;
         private readonly bool han;
         public bool English, Hints = true;
+        [SerializeField] private string letters;
+        public KeyMap Keyboard { get; private set; } = KeyMap.Standard;
         public int Volume = 7, Music = 5, Look = 5, Fov = 68, Sway = 5, Quality = 2;
 
         public Preferences(bool test, bool chinese)
@@ -20,7 +22,7 @@ namespace ReGame
             {
                 try
                 {
-                    JsonUtility.FromJsonOverwrite(PlayerPrefs.GetString(Name), this);
+                    Restore(PlayerPrefs.GetString(Name));
                 }
                 catch (System.ArgumentException) { Debug.LogWarning("Resetting unreadable preferences."); }
             }
@@ -31,6 +33,19 @@ namespace ReGame
             Fov = Mathf.Clamp(Fov,55,92);
             Sway = Mathf.Clamp(Sway,0,10);
             Quality = Mathf.Clamp(Quality,0,2);
+        }
+
+        internal void Restore(string json)
+        {
+            JsonUtility.FromJsonOverwrite(json,this);
+            Keyboard = KeyMap.Restore(letters);
+        }
+
+        public void SetLayout(KeyMap next)
+        {
+            Keyboard = next;
+            letters = next.Letters;
+            Store();
         }
 
         public void Change(ActionKey key)
@@ -78,6 +93,8 @@ namespace ReGame
 
     public sealed partial class GameApp
     {
+        private string Hot(Bind key) => prefs.Keyboard.Label(key);
+        private string MoveKeys => prefs.Keyboard.Move;
         private bool En => prefs.English;
         private string T(string chinese, string english) => En ? english : chinese;
 

@@ -31,7 +31,7 @@ namespace ReGame
             ui.Mid(left+19,y+491,w-38,31,kit.Relic == Relic.None ? T("尚未选择饰品","No relic selected") :
                 RelicPower(kit.Relic),16,Sea,true);
             ui.Mid(left+18,y+529,w-36,33,T("锁定的装备也能试穿","Locked equipment can be previewed"),15,Muted);
-            ui.Button(left+22,y+571,141,47,T("复位   ·   R","Reset   /   R"),ActionId.ResetSet);
+            ui.Button(left+22,y+571,141,47,T($"复位   ·   {Hot(Bind.Rotate)}",$"Reset   /   {Hot(Bind.Rotate)}"),ActionId.ResetSet);
             ui.Button(left+171,y+571,150,47,T("拍照   ·   F2","Photo   /   F2"),ActionId.Portrait);
 
             ui.Left(right+26,y+17,230,54,T("属性对比","Compare stats"),23,Pale,true);
@@ -62,7 +62,7 @@ namespace ReGame
             bool same = game.Worn.Equals(kit);
             PlanTarget? pin = MissingGear();
             bool ready = game.Owns(kit);
-            string text = pin.HasValue ? T("尚未制作，按 T 可追踪材料。","Not crafted. Press T to track supplies.") :
+            string text = pin.HasValue ? T($"尚未制作，按 {Hot(Bind.Track)} 可追踪材料。",$"Not crafted. Press {Hot(Bind.Track)} to track supplies.") :
                 !ready ? kit.Relic == Relic.Eclipse ? T("首次赢得星蚀试炼可获得。","Clear the Eclipse trial to earn this ring.") :
                     T("在星坠神殿击败守望者收集饰品。","Defeat the Warden to collect vault relics.") :
                 same ? T("这就是旅人现在的装束。","You are wearing this outfit.") :
@@ -75,8 +75,8 @@ namespace ReGame
             else ui.Button(right+22,y+571,w-44,47,same ? T("当前搭配","Equipped") :
                 ready ? T("换上整套装备","Equip outfit") : T("尚未获得","Locked"),ActionId.ApplySet,true,enabled:ready && !same);
 
-            ui.Mid(ui.X-233,8,466,30,T("左右拖动旋转    ·    滚轮缩放    ·    H 隐藏界面",
-                "Drag to rotate    /    Scroll to zoom    /    H hides panels"),16,Pearl,true,true);
+            ui.Mid(ui.X-233,8,466,30,T($"左右拖动旋转    ·    滚轮缩放    ·    {Hot(Bind.Assist)} 隐藏界面",
+                $"Drag to rotate    /    Scroll to zoom    /    {Hot(Bind.Assist)} hides panels"),16,Pearl,true,true);
         }
 
         private void SlotChoices(float x, float y, int slot, int active, string title, string name)

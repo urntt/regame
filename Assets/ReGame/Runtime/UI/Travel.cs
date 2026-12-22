@@ -53,7 +53,7 @@ namespace ReGame
             const float w = 1030, h = 639;
             float x = ui.X-w/2, y = ui.Y-h/2;
             ui.Sheet(x,y,w,h);
-            Heading(x,y,w,T("群岛航图","Sky chart"),T("数字键 1–5 选择目的地    ·    M 收起","1–5   Choose a destination     /     M   Close"),Icon.Map);
+            Heading(x,y,w,T("群岛航图","Sky chart"),T($"数字键 1–5 选择目的地    ·    {Hot(Bind.Map)} 收起",$"1–5   Choose a destination     /     {Hot(Bind.Map)}   Close"),Icon.Map);
             float chartX = x+27, chartY = y+111;
             ui.Fill(chartX,chartY,590,495,C(0x0d3446),9);
             ui.FromTop(chartX+2,chartY+2,586,490,C(0x205563,155));
@@ -118,7 +118,7 @@ namespace ReGame
             ui.Mid(col,y+557,338,38,game.Tide?.Active == true ?
                 T("离开将结束本次挑战","Leaving ends this run.") :
                 T("出发前自动保存岛屿进度","Your island saves when you travel."),15,game.Tide?.Active == true ? Sunset : Muted);
-            ui.Button(x+w-297,y+27,207,39,T("本岛地图    ·    N","Island map    /    N"),ActionId.Atlas,false,Icon.Compass);
+            ui.Button(x+w-297,y+27,207,39,T($"本岛地图    ·    {Hot(Bind.Atlas)}",$"Island map    /    {Hot(Bind.Atlas)}"),ActionId.Atlas,false,Icon.Compass);
             CloseButton(x+w-69,y+26);
         }
 
@@ -140,7 +140,7 @@ namespace ReGame
             float x = ui.X-w/2, y = ui.Y-h/2;
             Dim();
             ui.Sheet(x,y,w,h);
-            Heading(x,y,w,T("旅行手册","Field guide"),T("按 J 看目标提示，按 6 翻到旅行印章册。","Press J for journey tips, then 6 for your passport."),Icon.Book);
+            Heading(x,y,w,T("旅行手册","Field guide"),T($"按 {Hot(Bind.Journey)} 看目标提示，按 6 翻到旅行印章册。",$"Press {Hot(Bind.Journey)} for journey tips, then 6 for your passport."),Icon.Book);
             int index = 0;
             void Tip(string key, string title)
             {
@@ -150,27 +150,27 @@ namespace ReGame
                 ui.Left(px+119,py,345,43,title,17,Pearl,true);
                 index++;
             }
-            Tip("WASD",T("移动   ·   按住 Shift 冲刺","Move   ·   Hold Shift to run"));
+            Tip(MoveKeys,T("移动   ·   按住 Shift 冲刺","Move   ·   Hold Shift to run"));
             Tip(T("鼠标","Mouse"),T("转动视角，瞄准白色准星","Look and aim with the crosshair"));
             Tip("Space",T("跳跃","Jump"));
-            Tip("V   /   F5",T("切换第一、第三人称","Switch first / third person"));
+            Tip($"{Hot(Bind.View)}   /   F5",T("切换第一、第三人称","Switch first / third person"));
             Tip(T("左键","LMB"),T("按住攻击或采集，自动切换工具","Hold to attack or auto-gather"));
-            Tip(T("右键 / Z","RMB / Z"),T("释放武技   ·   解锁后切换龙息","Cast   ·   Switch arts after Tideforge"));
-            Tip("C / Ctrl",T("闪避来袭，成功后可用左键反击","Dodge a hit and riposte with LMB"));
-            Tip("Q",T("吃红莓或喝药剂","Use a berry or tonic"));
-            Tip("E",T("交互   ·   按住采集","Interact   ·   Hold to gather"));
+            Tip(T($"右键 / {Hot(Bind.Technique)}",$"RMB / {Hot(Bind.Technique)}"),T("释放武技   ·   解锁后切换龙息","Cast   ·   Switch arts after Tideforge"));
+            Tip($"{Hot(Bind.Dodge)} / Ctrl",T("闪避来袭，成功后可用左键反击","Dodge a hit and riposte with LMB"));
+            Tip(Hot(Bind.Food),T("吃红莓或喝药剂","Use a berry or tonic"));
+            Tip(Hot(Bind.Use),T("交互   ·   按住采集","Interact   ·   Hold to gather"));
             Tip(T("1–3 / 滚轮","1–3 / Scroll"),T("切换佩剑、斧头与矿镐","Select sword, axe or pick"));
-            Tip("Tab / I",T("背包、装备、技能与收集","Inventory, gear and skills"));
-            Tip("J    /    K",T("查看旅程目标   ·   风铃线索","Journey tips   ·   Wind chime clues"));
-            Tip("M / N / F",T("航图传送   ·   本岛地图   ·   港口起飞","Travel   ·   Island map   ·   Fly at port"));
-            Tip("B   /   G",T("风栖岛建造   ·   切换家居栏","Build on Windrest   ·   Change toolbar"));
-            Tip("1–9 / R",T("选择构件   ·   旋转构件","Select part   ·   Rotate"));
-            Tip(T("左键 / X","LMB / X"),T("放置   ·   长按 X 拆除并回收","Place   ·   Hold X to dismantle"));
+            Tip($"Tab / {Hot(Bind.Inventory)}",T("背包、装备、技能与收集","Inventory, gear and skills"));
+            Tip($"{Hot(Bind.Journey)}    /    {Hot(Bind.Chimes)}",T("查看旅程目标   ·   风铃线索","Journey tips   ·   Wind chime clues"));
+            Tip($"{Hot(Bind.Map)} / {Hot(Bind.Atlas)} / {Hot(Bind.Style)}",T("航图传送   ·   本岛地图   ·   港口起飞","Travel   ·   Island map   ·   Fly at port"));
+            Tip($"{Hot(Bind.Build)}   /   {Hot(Bind.Tools)}",T("风栖岛建造   ·   切换家居栏","Build on Windrest   ·   Change toolbar"));
+            Tip($"1–9 / {Hot(Bind.Rotate)}",T("选择构件   ·   旋转构件","Select part   ·   Rotate"));
+            Tip(T($"左键 / {Hot(Bind.Remove)}",$"LMB / {Hot(Bind.Remove)}"),T($"放置   ·   长按 {Hot(Bind.Remove)} 拆除并回收",$"Place   ·   Hold {Hot(Bind.Remove)} to dismantle"));
             Tip("Esc",T("关闭界面、取消建造或暂停","Close, cancel building or pause"));
-            Tip("T",T("在建造、制作或升级时追踪材料","Track building, crafting or upgrade costs"));
+            Tip(Hot(Bind.Track),T("在建造、制作或升级时追踪材料","Track building, crafting or upgrade costs"));
             ui.Fill(x+33,y+566,w-66,1,Divider);
-            ui.Para(x+43,y+592,w-86,70,T("建造时按 H 打开小屋图纸，F 选配色，E 给构件上色。F2 拍照，取景时按 P 查看相册。坠落或战败保留物品与成长。游戏定期保存，也会在暂停、旅行和重要操作后保存。",
-                "While building, H opens a cabin plan, F changes finishes and E repaints. F2 opens photo mode, then P opens the album. Falling or losing a fight keeps your items. Your island saves automatically, on pause and when traveling."),17,Muted);
+            ui.Para(x+43,y+592,w-86,70,T($"建造时按 {Hot(Bind.Assist)} 打开小屋图纸，{Hot(Bind.Style)} 选配色，{Hot(Bind.Use)} 给构件上色。F2 拍照，取景时按 {Hot(Bind.Album)} 查看相册。坠落或战败保留物品与成长。游戏定期保存，也会在暂停、旅行和重要操作后保存。",
+                $"While building, {Hot(Bind.Assist)} opens a cabin plan, {Hot(Bind.Style)} changes finishes and {Hot(Bind.Use)} repaints. F2 opens photo mode, then {Hot(Bind.Album)} opens the album. Falling or losing a fight keeps your items. Your island saves automatically, on pause and when traveling."),17,Muted);
             CloseButton(x+w-69,y+26);
         }
     }

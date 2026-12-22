@@ -144,7 +144,7 @@ namespace ReGame
                 {
                     Pattern.Corona or Pattern.Backwash => T("贴近首领","Close in"),
                     Pattern.Sunburst or Pattern.Maelstrom or Pattern.Scald => T("横移到空隙","Find a gap"),
-                    _ => inArea ? T("C  闪避","C   Dodge") : T("侧移躲避","Sidestep")
+                    _ => inArea ? T($"{Hot(Bind.Dodge)}  闪避",$"{Hot(Bind.Dodge)}   Dodge") : T("侧移躲避","Sidestep")
                 };
                 ui.Mid(ui.X-143,y+1,286,35,AttackName(p)+"    ·    "+response,18,Sunset,true);
                 ui.Bar(ui.X-135,y+35,270,7,danger.Charge,Honey);

@@ -115,7 +115,7 @@ namespace ReGame
                 capture = ScreenCapture.CaptureScreenshotAsTexture();
                 album.Save(capture,level.Zone);
                 sounds.Sound(Cue.Take);
-                Notify(origin == Page.Photo ? T("照片已保存   ·   P  查看相册","Photo saved   ·   P   Open album") :
+                Notify(origin == Page.Photo ? T($"照片已保存   ·   {Hot(Bind.Album)}  查看相册",$"Photo saved   ·   {Hot(Bind.Album)}   Open album") :
                     T("已存入旅行相册","Saved to your travel album"),Sea,1.8f);
             }
             catch (Exception error) when (PhotoError(error))

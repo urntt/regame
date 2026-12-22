@@ -111,49 +111,49 @@ namespace ReGame
             return goal switch
             {
                 Goal.Gather => T("走近树木或岩石，按住左键","Approach a tree or rock and hold LMB"),
-                Goal.Bench => T("B   建造模式    ·    6   工作台","B   Build mode    ·    6   Workbench"),
+                Goal.Bench => T($"{Hot(Bind.Build)}   建造模式    ·    6   工作台",$"{Hot(Bind.Build)}   Build mode    ·    6   Workbench"),
                 Goal.Roof => CabinHint,
                 Goal.Ore => T("橙色矿脉    ·    按住左键","Hold LMB on the orange veins"),
                 Goal.Battle => T("左键攻击    ·    右键释放风刃","LMB   Strike    ·    RMB   Windburst"),
-                Goal.Helper => T("B   建造    ·    8、9 选择助手","B   Build    ·    8 or 9   Helpers"),
-                Goal.Forge => T("靠近工作台按 E，灵珀来自怪物","E at a bench   ·   Creatures drop amber"),
-                Goal.Elite => T("避开红色区域    ·    C 闪避","Avoid red areas    ·    C   Dodge"),
-                Goal.Vault => T("C   闪避    ·    Q   恢复","C   Dodge    ·    Q   Heal"),
-                Goal.Collect => T("靠近助手按 E 查看产量","E   Inspect a helper"),
-                Goal.Trade => T("与摊位前的商人按 E 交谈","E   Visit the market stall"),
+                Goal.Helper => T($"{Hot(Bind.Build)}   建造    ·    8、9 选择助手",$"{Hot(Bind.Build)}   Build    ·    8 or 9   Helpers"),
+                Goal.Forge => T($"靠近工作台按 {Hot(Bind.Use)}，灵珀来自怪物",$"{Hot(Bind.Use)} at a bench   ·   Creatures drop amber"),
+                Goal.Elite => T($"避开红色区域    ·    {Hot(Bind.Dodge)} 闪避",$"Avoid red areas    ·    {Hot(Bind.Dodge)}   Dodge"),
+                Goal.Vault => T($"{Hot(Bind.Dodge)}   闪避    ·    {Hot(Bind.Food)}   恢复",$"{Hot(Bind.Dodge)}   Dodge    ·    {Hot(Bind.Food)}   Heal"),
+                Goal.Collect => T($"靠近助手按 {Hot(Bind.Use)} 查看产量",$"{Hot(Bind.Use)}   Inspect a helper"),
+                Goal.Trade => T($"与摊位前的商人按 {Hot(Bind.Use)} 交谈",$"{Hot(Bind.Use)}   Visit the market stall"),
                 Goal.Beyond when game.NextRepair.HasValue => level.Zone == Region.Home ?
-                    T("过西北吊桥，靠近航运簿按 E","Cross the NW bridge. E at the logbook") : ToIsland(Region.Home),
+                    T($"过西北吊桥，靠近航运簿按 {Hot(Bind.Use)}",$"Cross the NW bridge. {Hot(Bind.Use)} at the logbook") : ToIsland(Region.Home),
                 Goal.Beyond when !game.Has(Relic.Sparrow) => T("重返神殿可获得下一枚饰品","Replay the vault for your next relic"),
-                Goal.Beyond when !game.Has(Relic.Eclipse) => T("M   神殿    ·    选择星蚀试炼","M   Vault    ·    Select Eclipse"),
-                Goal.Beyond => T("在工作台按 T 追踪制作材料","T   Track a recipe at a workbench"),
-                _ => T("J   查看旅程","J   View your journey")
+                Goal.Beyond when !game.Has(Relic.Eclipse) => T($"{Hot(Bind.Map)}   神殿    ·    选择星蚀试炼",$"{Hot(Bind.Map)}   Vault    ·    Select Eclipse"),
+                Goal.Beyond => T($"在工作台按 {Hot(Bind.Track)} 追踪制作材料",$"{Hot(Bind.Track)}   Track a recipe at a workbench"),
+                _ => T($"{Hot(Bind.Journey)}   查看旅程",$"{Hot(Bind.Journey)}   View your journey")
             };
         }
 
         private string GuideFor(Goal goal) => goal switch
         {
-            Goal.Gather => T("左边的枫树和右边的青石都是好起点。走近后对准树干或岩石，按住左键或 E。会自动换上工具。走远些，留给树木和矿石一点时间重新生长。",
-                "Walk up to the maple on your left or the rocks on your right. Aim and hold LMB or E. Your tool changes automatically. Step away to let resources grow back."),
-            Goal.Bench => T("在风栖岛按 B，数字键 6 选择工作台。瞄准中央小路两边的空地，左键放下。绿色轮廓表示可建造。把工作台放在户外也可以。",
-                "Press B at home and choose 6. Aim at a clear plot beside the path. A green outline means you can click to build. A workbench works outdoors too."),
-            Goal.Roof => T("按 B 再按 H 打开小屋图纸。按 R 旋转入口，左键逐件放置，缺料时按 T 追踪。也可用 1 铺地基，2 立墙或 3 安门，4 盖屋顶。长按 X 拆除。",
-                "Press B, then H for a cabin plan. R turns the door. Click for each piece. T tracks supplies. Or build freely with 1 for a floor, 2 or 3 for a wall or door, and 4 for a roof. Hold X to dismantle."),
-            Goal.Harbor => T("M 打开航图，也可以走到蓝色风门前按 E。选择晚霞港，点击启航。商人罗茜在广场的红色顶篷旁。建议先带上红莓再出城。",
-                "Use M or press E near a waygate. Select Emberport and set sail. Look for Rosie’s striped canopy in the square. Pack some sunberries for the next trip."),
+            Goal.Gather => T($"左边的枫树和右边的青石都是好起点。走近后对准树干或岩石，按住左键或 {Hot(Bind.Use)}。会自动换上工具。走远些，留给树木和矿石一点时间重新生长。",
+                $"Walk up to the maple on your left or the rocks on your right. Aim and hold LMB or {Hot(Bind.Use)}. Your tool changes automatically. Step away to let resources grow back."),
+            Goal.Bench => T($"在风栖岛按 {Hot(Bind.Build)}，数字键 6 选择工作台。瞄准中央小路两边的空地，左键放下。绿色轮廓表示可建造。把工作台放在户外也可以。",
+                $"Press {Hot(Bind.Build)} at home and choose 6. Aim at a clear plot beside the path. A green outline means you can click to build. A workbench works outdoors too."),
+            Goal.Roof => T($"按 {Hot(Bind.Build)} 再按 {Hot(Bind.Assist)} 打开小屋图纸。按 {Hot(Bind.Rotate)} 旋转入口，左键逐件放置，缺料时按 {Hot(Bind.Track)} 追踪。也可用 1 铺地基，2 立墙或 3 安门，4 盖屋顶。长按 {Hot(Bind.Remove)} 拆除。",
+                $"Press {Hot(Bind.Build)}, then {Hot(Bind.Assist)} for a cabin plan. {Hot(Bind.Rotate)} turns the door. Click for each piece. {Hot(Bind.Track)} tracks supplies. Or build freely with 1 for a floor, 2 or 3 for a wall or door, and 4 for a roof. Hold {Hot(Bind.Remove)} to dismantle."),
+            Goal.Harbor => T($"{Hot(Bind.Map)} 打开航图，也可以走到蓝色风门前按 {Hot(Bind.Use)}。选择晚霞港，点击启航。商人罗茜在广场的红色顶篷旁。建议先带上红莓再出城。",
+                $"Use {Hot(Bind.Map)} or press {Hot(Bind.Use)} near a waygate. Select Emberport and set sail. Look for Rosie’s striped canopy in the square. Pack some sunberries for the next trip."),
             Goal.Ore => T("在鸣晶林地入口两侧找到橙色矿石。主动开采会增加采矿经验和收集进度。商店买来的矿石能用作材料，无法解锁图纸。",
                 "In the Chiming Wilds, look for orange veins beside the entrance. Mine them to earn skill XP and unlock blueprints. Bought ore only counts as materials."),
-            Goal.Battle => T("先找绿色苔团兽。按住左键攻击，右键释放范围风刃。红圈即将命中时按 C，闪避成功后用左键反击。击败生物能取得灵珀。",
-                "Hold LMB to strike a green Mossling. RMB casts Windburst. Dodge with C just before impact, then land a stronger hit with LMB. Creatures drop amber."),
-            Goal.Helper => T("回岛建造时，8 和 9 是伐木、采矿助手。按 G 切到家居栏还可用 3 选花圃助手。它们在离线期间生产。按 E 领取和升级。",
-                "Build a forester (8), driller (9) or gardener (G then 3) at home. They work while you’re away. Use E to collect and upgrade."),
-            Goal.Forge => T("在工作台前按 E。赤铁剑能显著提升伤害，赤铁胸甲则让你承受更多攻击。两种装备都需要灵珀，材料不足时可去晚霞港补货。",
-                "Use E near your bench. The iron blade increases damage, while iron mail helps you survive. Both use amber. Emberport sells extra materials."),
+            Goal.Battle => T($"先找绿色苔团兽。按住左键攻击，右键释放范围风刃。红圈即将命中时按 {Hot(Bind.Dodge)}，闪避成功后用左键反击。击败生物能取得灵珀。",
+                $"Hold LMB to strike a green Mossling. RMB casts Windburst. Dodge with {Hot(Bind.Dodge)} just before impact, then land a stronger hit with LMB. Creatures drop amber."),
+            Goal.Helper => T($"回岛建造时，8 和 9 是伐木、采矿助手。按 {Hot(Bind.Tools)} 切到家居栏还可用 3 选花圃助手。它们在离线期间生产。按 {Hot(Bind.Use)} 领取和升级。",
+                $"Build a forester (8), driller (9) or gardener ({Hot(Bind.Tools)} then 3) at home. They work while you’re away. Use {Hot(Bind.Use)} to collect and upgrade."),
+            Goal.Forge => T($"在工作台前按 {Hot(Bind.Use)}。赤铁剑能显著提升伤害，赤铁胸甲则让你承受更多攻击。两种装备都需要灵珀，材料不足时可去晚霞港补货。",
+                $"Use {Hot(Bind.Use)} near your bench. The iron blade increases damage, while iron mail helps you survive. Both use amber. Emberport sells extra materials."),
             Goal.Elite => T("遗迹守卫在鸣晶林地北部。建议先备好赤铁装备与药剂。等它抬手后离开红色预警，趁它停顿时用风刃反击。击败它可以永久开启神殿。",
                 "Look for Stonewatch in the north. Take iron gear and tonics. Evade its telegraphed attacks, then counter with Windburst. A win permanently opens the vault."),
             Goal.Vault => T("从航图进入星坠神殿。先清理守卫，再挑战星冕守望者。观察地面的红圈和飞行的法球，留好一次闪避。失败后可以重新挑战。",
                 "Fly to Starfall Vault. Clear the defenders before confronting the Warden. Watch for danger rings and flying orbs. Keep a dodge in reserve. You can retry after a defeat."),
-            Goal.Collect => T("回岛靠近助手按 E。领取后能继续生产，满仓会暂停。升级可同时提高产量和容量。产物会计入收集进度。",
-                "Use E by a helper at home. Collect to keep it working. A full bin pauses production. Upgrades improve speed and capacity. Output counts for collections."),
+            Goal.Collect => T($"回岛靠近助手按 {Hot(Bind.Use)}。领取后能继续生产，满仓会暂停。升级可同时提高产量和容量。产物会计入收集进度。",
+                $"Use {Hot(Bind.Use)} by a helper at home. Collect to keep it working. A full bin pauses production. Upgrades improve speed and capacity. Output counts for collections."),
             Goal.Trade => T("与晚霞港的罗茜交谈。卖出多余木石或灵珀可以为助手升级筹钱。想打造破晓装备的话，记得留好星核。",
                 "Trade with Rosie in Emberport. Sell extra supplies to fund your next upgrade. Keep some star hearts if you want to forge dawn equipment."),
             _ => T("过风栖岛西北的吊桥，修复归航灯塔，开通货运。把星核留给灯塔，或锻造破晓装备去挑战星蚀试炼。重返神殿可收齐三枚饰品。",
@@ -173,7 +173,7 @@ namespace ReGame
             ui.Fill(x-2,y+3,3,height-24,accent,2);
             ui.IconAt(pinned ? Icon.Waypoint : Icon.Star,x+23,y+15,24,accent);
             ui.Left(x+43,y,w-(pinned ? 137 : 90),30,pinned ? Label(tracking.Value) : GoalName(goal),20,accent,true,true);
-            ui.Key(x+w-(pinned ? 77 : 25),y+15,pinned ? "T" : "J");
+            ui.Key(x+w-(pinned ? 77 : 25),y+15,pinned ? Hot(Bind.Track) : Hot(Bind.Journey));
             if (pinned) ui.Right(x+w-55,y,43,30,T("取消","Unpin"),14,Pearl);
             string details = supply.HasValue && (pinned || supply.Value.Need != SupplyNeed.None)
                 ? NeedText(supply.Value) : Objective(goal);

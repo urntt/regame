@@ -66,7 +66,7 @@ namespace ReGame
                     $"Signal   ·   {NameOf(game.Signal)}    /    {Lighthouse.PricePercent(game.Beacon)}% freight rate")
             };
             ui.Mid(ui.X-441,ui.H-135,882,38,effect,20,Pale,true,true);
-            ui.Button(ui.X-137,ui.H-81,274,49,T("E   返回航运簿","E   Back to logbook"),ActionId.Back);
+            ui.Button(ui.X-137,ui.H-81,274,49,T($"{Hot(Bind.Use)}   返回航运簿",$"{Hot(Bind.Use)}   Back to logbook"),ActionId.Back);
         }
 
         private void Logbook()

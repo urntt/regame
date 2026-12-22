@@ -16,7 +16,7 @@ namespace ReGame
                 ? pinnedProject : null;
             set => pinnedProject = value;
         }
-        private string CabinHint => T("B   建造    ·    H   小屋图纸","B   Build    ·    H   Cabin plan");
+        private string CabinHint => T($"{Hot(Bind.Build)}   建造    ·    {Hot(Bind.Assist)}   小屋图纸",$"{Hot(Bind.Build)}   Build    ·    {Hot(Bind.Assist)}   Cabin plan");
         private SupplyPlan? ActivePlan => (tracking ?? PlanTarget.Suggest(game))?.Next(game);
 
         private bool Following(PlanTarget target) => tracking.HasValue && tracking.Value.Equals(target);
@@ -77,7 +77,7 @@ namespace ReGame
         }
 
         private string TrackLabel(PlanTarget target) => Following(target) ?
-            T("T   取消追踪","T   Unpin") : T("T   追踪材料","T   Track");
+            T($"{Hot(Bind.Track)}   取消追踪",$"{Hot(Bind.Track)}   Unpin") : T($"{Hot(Bind.Track)}   追踪材料",$"{Hot(Bind.Track)}   Track");
 
         private Region SupplyRegion(SupplyPlan plan)
         {
@@ -117,19 +117,19 @@ namespace ReGame
             switch (plan.Need)
             {
                 case SupplyNeed.Coins: return T("找罗茜卖出多余材料","Sell spare materials to Rosie");
-                case SupplyNeed.Output: return T("靠近助手按 E 领取","E   Collect from the helper");
-                case SupplyNeed.Storage: return T("靠近储物箱按 E 取出","E   Withdraw from a storage chest");
+                case SupplyNeed.Output: return T($"靠近助手按 {Hot(Bind.Use)} 领取",$"{Hot(Bind.Use)}   Collect from the helper");
+                case SupplyNeed.Storage: return T($"靠近储物箱按 {Hot(Bind.Use)} 取出",$"{Hot(Bind.Use)}   Withdraw from a storage chest");
                 case SupplyNeed.None:
-                    if (plan.Step.Order.HasValue) return T("E   在西北灯塔打开航运簿","E   At the NW lighthouse logbook");
-                    if (plan.Step.House.HasValue) return T("B   继续按图纸建造","B   Continue the cabin plan");
+                    if (plan.Step.Order.HasValue) return T($"{Hot(Bind.Use)}   在西北灯塔打开航运簿",$"{Hot(Bind.Use)}   At the NW lighthouse logbook");
+                    if (plan.Step.House.HasValue) return T($"{Hot(Bind.Build)}   继续按图纸建造",$"{Hot(Bind.Build)}   Continue the cabin plan");
                     if (plan.Step.Part.HasValue)
                     {
                         if (!tracking.HasValue && game.CurrentGoal == Goal.Roof) return CabinHint;
                         var piece = plan.Step.Part.Value;
-                        return T("B   建造","B   Build")+"    ·    "+ PartSlot(piece)+"   "+NameOf(piece);
+                        return T($"{Hot(Bind.Build)}   建造",$"{Hot(Bind.Build)}   Build")+"    ·    "+ PartSlot(piece)+"   "+NameOf(piece);
                     }
-                    return plan.Step.Craft.HasValue ? T("E   在工作台制作","E   Craft at the workbench") :
-                        T("E   升级这台助手","E   Upgrade this helper");
+                    return plan.Step.Craft.HasValue ? T($"{Hot(Bind.Use)}   在工作台制作",$"{Hot(Bind.Use)}   Craft at the workbench") :
+                        T($"{Hot(Bind.Use)}   升级这台助手",$"{Hot(Bind.Use)}   Upgrade this helper");
             }
             return plan.Required.Item switch
             {
@@ -144,7 +144,7 @@ namespace ReGame
             };
         }
 
-        private string ToIsland(Region where) => T("M   航图    ·    前往","M   Map    ·    Visit ")+NameOf(where);
+        private string ToIsland(Region where) => T($"{Hot(Bind.Map)}   航图    ·    前往",$"{Hot(Bind.Map)}   Map    ·    Visit ")+NameOf(where);
 
         private Vector3? SupplyPoint(SupplyPlan plan)
         {

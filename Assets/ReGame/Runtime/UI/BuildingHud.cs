@@ -21,20 +21,20 @@ namespace ReGame
                 Piece.Relay => T("查看全岛产物","View all output"),
                 _ => $"{s.Stored} / {Rules.Capacity(s.Rank)}"
             };
-            Prompt(NameOf(s.Kind),action,"E",PartIcon(s.Kind));
+            Prompt(NameOf(s.Kind),action,Hot(Bind.Use),PartIcon(s.Kind));
         }
 
         private string BuildingTip(Piece id) => id switch
         {
             Piece.Floor => T("小路两侧可建造，原有植物与岩石会暂时隐藏。","Build beside the path. Natural resources move out of the way."),
-            Piece.Wall => T("瞄准地基，R 切换所在的一边。","Aim at a foundation. R cycles its four edges."),
-            Piece.Door => T("建好后离开建造模式，按 E 开门。","Leave build mode and press E to open."),
+            Piece.Wall => T($"瞄准地基，{Hot(Bind.Rotate)} 切换所在的一边。",$"Aim at a foundation. {Hot(Bind.Rotate)} cycles its four edges."),
+            Piece.Door => T($"建好后离开建造模式，按 {Hot(Bind.Use)} 开门。",$"Leave build mode and press {Hot(Bind.Use)} to open."),
             Piece.Roof => T("需要地基和至少一面墙或一扇门。","Needs a foundation and a wall or door."),
             Piece.Stairs => T("从地基向外延伸，前方需要空地。","Stairs lead out from a foundation into a free plot."),
             Piece.Bench => T("制作装备与药剂，可直接放在草地上。","Craft gear and tonics. Can stand on bare ground."),
             Piece.Chest => T("同一座岛的所有箱子共享仓库。","All chests on this island share one inventory."),
             Piece.Lantern => T("入夜后点亮，照亮周围的草地与家园。","Lights up your home and garden after dark."),
-            Piece.Bed => T("离开建造后按 E 休息，选择醒来时的天色。","Exit build mode and press E to rest or change the time of day."),
+            Piece.Bed => T($"离开建造后按 {Hot(Bind.Use)} 休息，选择醒来时的天色。",$"Exit build mode and press {Hot(Bind.Use)} to rest or change the time of day."),
             Piece.Relay => T("一处领取全岛助手产物，拆除时退还星核。","Collect from every helper here. Dismantle to recover the heart."),
             Piece.Railing => T("沿地基边缘铺设。栏杆不能支撑屋顶。","Fits on a foundation edge. Cannot support a roof."),
             Piece.Gardener => T("种植红莓，用来恢复生命或酿造药剂。","Grows sunberries for food and tonics."),
@@ -44,7 +44,7 @@ namespace ReGame
         private void PaintSwatches()
         {
             ui.Fill(25,153,229,75,ShadeColor,9);
-            ui.Key(51,176,"F",26,24);
+            ui.Key(51,176,Hot(Bind.Style),26,24);
             ui.Left(77,155,165,41,T("配色   ","Finish   ")+NameOf(finish),16,Pale,true);
             for (int i = 0; i < Rules.Finishes.Count; i++)
             {
@@ -66,13 +66,13 @@ namespace ReGame
             ui.FromRight(ui.W-420,15,420,231,ShadeColor);
             ui.Right(ui.W-398,27,366,36,Furnishing ? T("家居与庭院   2 / 2","Furnishings   2 / 2") :
                 T("家园建造   1 / 2","Building   1 / 2"),22,Honey,true,true);
-            ui.Right(ui.W-348,68,316,30,T("左键  放置    ·    R  旋转","LMB   Place    /    R   Rotate"),17,Ivory,true,true);
-            ui.Right(ui.W-348,102,316,30,T("长按 X  回收    ·    B  离开","Hold X   Dismantle    /    B   Leave"),17,Ivory,true,true);
+            ui.Right(ui.W-348,68,316,30,T($"左键  放置    ·    {Hot(Bind.Rotate)}  旋转",$"LMB   Place    /    {Hot(Bind.Rotate)}   Rotate"),17,Ivory,true,true);
+            ui.Right(ui.W-348,102,316,30,T($"长按 {Hot(Bind.Remove)}  回收    ·    {Hot(Bind.Build)}  离开",$"Hold {Hot(Bind.Remove)}   Dismantle    /    {Hot(Bind.Build)}   Leave"),17,Ivory,true,true);
             ui.Right(ui.W-406,137,374,27,T("数字键或滚轮选构件","Number keys / scroll")+"    ·    "+
                 TrackLabel(new PlanTarget(part)),15,Pearl,false,true);
-            ui.Right(ui.W-378,170,346,29,Furnishing ? T("G   切换到建造栏","G   Switch to building") :
-                T("G   切换到家居与庭院","G   Switch to furnishings"),17,Sea,true,true);
-            ui.Right(ui.W-378,201,346,29,T("H   小屋图纸","H   Cabin plan"),17,Honey,true,true);
+            ui.Right(ui.W-378,170,346,29,Furnishing ? T($"{Hot(Bind.Tools)}   切换到建造栏",$"{Hot(Bind.Tools)}   Switch to building") :
+                T($"{Hot(Bind.Tools)}   切换到家居与庭院",$"{Hot(Bind.Tools)}   Switch to furnishings"),17,Sea,true,true);
+            ui.Right(ui.W-378,201,346,29,T($"{Hot(Bind.Assist)}   小屋图纸",$"{Hot(Bind.Assist)}   Cabin plan"),17,Honey,true,true);
 
             float y = bottom-97;
             float step = 95;
@@ -110,7 +110,7 @@ namespace ReGame
             if (targeted != null)
             {
                 string text = NameOf(targeted.Kind)+"   ·   "+NameOf(targeted.Style) +
-                    T("      E 上色     长按 X 回收","      E Paint     Hold X to remove");
+                    T($"      {Hot(Bind.Use)} 上色     长按 {Hot(Bind.Remove)} 回收",$"      {Hot(Bind.Use)} Paint     Hold {Hot(Bind.Remove)} to remove");
                 ui.Fill(ui.X-214,ui.Y+66,428,41,ShadeColor,8);
                 ui.Mid(ui.X-204,ui.Y+66,408,41,text,16,Pale,true);
                 if (salvageProgress > 0) ui.Bar(ui.X-209,ui.Y+111,418,9,salvageProgress/DismantleTime,Sunset);

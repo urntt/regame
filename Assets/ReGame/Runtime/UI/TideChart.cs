@@ -34,7 +34,7 @@ namespace ReGame
             TideRoom.Reef => T($"武技少消耗 {TideRun.ReefDiscount} 魔力，冷却缩至 {TideRun.ReefCooldown:0.00} 秒。",
                 $"Arts cost {TideRun.ReefDiscount} less MP and recharge in {TideRun.ReefCooldown:0.00} s."),
             TideRoom.Spindle => T($"在护甲之外额外减伤 {TideRun.Ward}%。",$"Take {TideRun.Ward}% less damage before armor."),
-            _ => T("首胜永久解锁直线贯穿武技，按 Z 切换。","First clear unlocks a piercing art. Z switches arts.")
+            _ => T($"首胜永久解锁直线贯穿武技，按 {Hot(Bind.Technique)} 切换。",$"First clear unlocks a piercing art. {Hot(Bind.Technique)} switches arts.")
         };
 
         private string Challenge(TideRoom room) => room switch
@@ -71,7 +71,7 @@ namespace ReGame
             ui.Left(x,y+359,178,35,T("征服路线   ","Routes   ")+$"{count} / {TideRun.Routes}",17,Sea,true);
             ui.Right(x+141,y+359,197,35,T("最快   ","Best   ")+VaultTime(best),17,Honey,true);
             ui.Left(x,y+414,339,43,level.Forge != null ? T("你已在这里","You are here") :
-                T("进入后按 N 查看路线和机关","Press N inside for routes and hazards."),16,Pale,true);
+                T($"进入后按 {Hot(Bind.Atlas)} 查看路线和机关",$"Press {Hot(Bind.Atlas)} inside for routes and hazards."),16,Pale,true);
         }
 
         private void TideChart()
@@ -83,9 +83,9 @@ namespace ReGame
             float x = ui.X-w*.5f, y = ui.Y-h*.5f;
             Dim();
             ui.Sheet(x,y,w,h);
-            string info = !choose ? T("当前房间   ·   N 返回战斗","In this chamber   /   N to resume") :
-                single ? T("前往龙巢   ·   按 E 进入","Final passage   /   E to enter") :
-                T("1、2 选择路线   ·   E 进入   ·   祝福保留到本次挑战结束","1–2   Choose    /    E   Enter    /    Blessings last for this run");
+            string info = !choose ? T($"当前房间   ·   {Hot(Bind.Atlas)} 返回战斗",$"In this chamber   /   {Hot(Bind.Atlas)} to resume") :
+                single ? T($"前往龙巢   ·   按 {Hot(Bind.Use)} 进入",$"Final passage   /   {Hot(Bind.Use)} to enter") :
+                T($"1、2 选择路线   ·   {Hot(Bind.Use)} 进入   ·   祝福保留到本次挑战结束",$"1–2   Choose    /    {Hot(Bind.Use)}   Enter    /    Blessings last for this run");
             Heading(x,y,w,NameOf(Region.Tideforge),info,Icon.Leviathan);
             CloseButton(x+w-69,y+26);
             for (int i = 0; i < 3; i++)
@@ -126,7 +126,7 @@ namespace ReGame
             if (single) TideRecords(x+518,y+175);
             else Card(x+518,trip.Option(true),true);
             ui.Left(x+34,y+553,493,42,T("挑战用时   ","Run time   ")+VaultTime(trip.Time),17,Pale,true);
-            ui.Right(x+441,y+553,538,42,T("只统计战斗时间   ·   M 离开挑战","Only battles are timed    /    M to travel away"),16,Muted);
+            ui.Right(x+441,y+553,538,42,T($"只统计战斗时间   ·   {Hot(Bind.Map)} 离开挑战",$"Only battles are timed    /    {Hot(Bind.Map)} to travel away"),16,Muted);
             ui.Mid(x+27,y+601,w-54,37,T("离开或战败会失去本次祝福，保留获得的物品。","Leaving or falling ends your blessings. All loot is kept."),16,Pearl);
         }
 

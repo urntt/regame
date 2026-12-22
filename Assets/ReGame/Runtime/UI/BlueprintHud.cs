@@ -52,8 +52,8 @@ namespace ReGame
             ui.Fill(player.x-7,player.y-7,14,14,Navy,7);
             ui.Fill(player.x-5,player.y-5,10,10,Sea,5);
             ui.Line(player.x,player.y,player.x+look.x*10,player.y+look.y*10,Sea,3);
-            ui.Mid(x+8,y+153,213,25,hero.Third ? T("V   第一人称","V   First person") :
-                T("V  看全屋   ·   或向后退","V   Wider view or step back"),15,Pearl,true);
+            ui.Mid(x+8,y+153,213,25,hero.Third ? T($"{Hot(Bind.View)}   第一人称",$"{Hot(Bind.View)}   First person") :
+                T($"{Hot(Bind.View)}  看全屋   ·   或向后退",$"{Hot(Bind.View)}   Wider view or step back"),15,Pearl,true);
         }
 
         private void BlueprintHud()
@@ -66,11 +66,11 @@ namespace ReGame
             ui.Left(x+57,32,178,40,T("小屋图纸","Cabin plan"),21,Honey,true);
             ui.Right(x+218,32,90,40,$"{guide.Installed} / {CabinPlan.Steps}",18,Pale,true);
             ui.Bar(x+21,80,288,7,guide.Installed/(float)CabinPlan.Steps,Sea);
-            ui.Left(x+23,96,288,26,fixedPlot ? T("选址已固定   ·   V  切换视角","Site locked   /   V   Change view") :
-                T("左键  逐件放置    ·    R  旋转","LMB   Place one    /    R   Turn"),17,Ivory,true);
+            ui.Left(x+23,96,288,26,fixedPlot ? T($"选址已固定   ·   {Hot(Bind.View)}  切换视角",$"Site locked   /   {Hot(Bind.View)}   Change view") :
+                T($"左键  逐件放置    ·    {Hot(Bind.Rotate)}  旋转",$"LMB   Place one    /    {Hot(Bind.Rotate)}   Turn"),17,Ivory,true);
             ui.Left(x+23,131,288,26,TrackLabel(new PlanTarget(guide.Plan))+
-                T("    ·    B  离开","    /    B   Leave"),16,Sea,true);
-            ui.Left(x+23,164,288,33,T("H   返回自由建造","H   Return to free building"),16,Pearl,true);
+                T($"    ·    {Hot(Bind.Build)}  离开",$"    /    {Hot(Bind.Build)}   Leave"),16,Sea,true);
+            ui.Left(x+23,164,288,33,T($"{Hot(Bind.Assist)}   返回自由建造",$"{Hot(Bind.Assist)}   Return to free building"),16,Pearl,true);
             if (fixedPlot && (!facingPlot || placement == Result.OutOfRange))
                 Marker(Building.Foundation(guide.Plan.X,guide.Plan.Z)+Y(1.3f),Sea);
 

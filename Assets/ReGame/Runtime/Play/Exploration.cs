@@ -40,7 +40,7 @@ namespace ReGame
             if (game.SongComplete)
                 Notify(T("旋律已完整   ·   回晚霞港找弥拉","Song complete   ·   Find Mira in Emberport"),Honey,5);
             else if (game.ChimeCount == 1)
-                Notify(T("风铃记录已开启   ·   按 K 查看线索","Wind chimes   ·   Press K for clues"),Honey,5);
+                Notify(T($"风铃记录已开启   ·   按 {Hot(Bind.Chimes)} 查看线索",$"Wind chimes   ·   Press {Hot(Bind.Chimes)} for clues"),Honey,5);
             if (guidingSong && game.HasChime(wantedBell)) wantedBell = NextBell(level.Zone) ?? stand.Id;
             readingBell = wantedBell;
             profiles.Flush(Now);
@@ -74,7 +74,7 @@ namespace ReGame
             {
                 sounds.Sound(Cue.Melody);
                 fx.Scatter(hero.Head+hero.Facing,Gold,34,1.36f,1);
-                Notify(T("小满加入了旅程   ·   V 切换视角看看它","Pip joins you   ·   Switch to third person with V"),Honey,5);
+                Notify(T($"小满加入了旅程   ·   {Hot(Bind.View)} 切换视角看看它",$"Pip joins you   ·   Switch to third person with {Hot(Bind.View)}"),Honey,5);
             }
             else Notify(game.RayFollowing ? T("小满飞回来了","Pip is back") : T("小满在云层里歇息","Pip is resting in the clouds"),Sea);
         }

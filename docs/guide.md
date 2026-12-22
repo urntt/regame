@@ -27,6 +27,8 @@
 
 ### 操作
 
+以下按键均为默认布局。从标题或暂停页进入「设置」→「自定义键位」，选中一项，再按 A 到 Z 中的一个字母。已占用的按键会显示两项操作的交换预览。按 Esc 取消，或选择「恢复默认键位」重置全部字母。游戏内提示和 F1 手册跟随当前布局，所有岛屿共用。字母指美式键盘上的物理位置。数字键、功能键、鼠标和菜单导航等固定键不受影响。
+
 | 按键 | 动作 |
 | --- | --- |
 | WASD、鼠标 | 移动、瞄准与转身 |
@@ -214,6 +216,8 @@ Lanterns light the path after sunset. Keep gathering and building in the dark. O
 In Settings, Master volume affects all sounds. Music controls the music in each region. The music dips when enemies charge. Listen for which side the warning comes from, or watch the marks on the ground with sound off.
 
 ### Controls
+
+This guide uses the defaults. Open **Settings → Key bindings** from the title or pause menu, choose an action and press a letter from A to Z. If the letter is taken, preview both changes before swapping. Press Esc to cancel, or use **Restore defaults** to reset all letters. In-game prompts and the F1 field guide follow your layout across all islands. Letters refer to physical US keyboard positions. Number keys, function keys, mouse buttons and menu navigation stay fixed.
 
 | Input | Action |
 | --- | --- |

@@ -31,8 +31,8 @@ namespace ReGame
             if (prefs.Hints || launchIn > 0)
             {
                 ui.Fill(ui.W-287,bottom-38,258,77,ShadeColor,11);
-                ui.Mid(ui.W-276,bottom-34,237,34,T("W / S  升降     A / D  转向","W / S  Height    A / D  Steer"),16,Ivory,true);
-                ui.Mid(ui.W-276,bottom,237,32,T("V  视角      Esc  暂停","V  Camera    Esc  Pause"),16,Pearl,true);
+                ui.Mid(ui.W-276,bottom-34,237,34,T($"{Hot(Bind.Forward)} / {Hot(Bind.Back)}  升降     {Hot(Bind.Left)} / {Hot(Bind.Right)}  转向",$"{Hot(Bind.Forward)} / {Hot(Bind.Back)}  Height    {Hot(Bind.Left)} / {Hot(Bind.Right)}  Steer"),16,Ivory,true);
+                ui.Mid(ui.W-276,bottom,237,32,T($"{Hot(Bind.View)}  视角      Esc  暂停",$"{Hot(Bind.View)}  Camera    Esc  Pause"),16,Pearl,true);
             }
             if (launchIn > 0)
             {

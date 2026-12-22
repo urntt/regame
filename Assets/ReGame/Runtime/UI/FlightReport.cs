@@ -16,10 +16,10 @@ namespace ReGame
             ui.Mid(x+24,y+26,w-48,46,T("飞行暂停","Flight paused"),28,Ivory,true);
             ui.Mid(x+38,y+76,w-76,38,CourseName(run.Course.Route)+$"    ·    {run.Hits} / {run.Course.Length}",18,Honey,true);
             ui.Button(x+41,y+138,w-82,46,T("继续飞行    ·    Esc","Resume    /    Esc"),ActionId.Back,true,Icon.Wings);
-            ui.Button(x+41,y+196,w-82,46,T("重新起飞    ·    R","Try again    /    R"),ActionId.RetryFlight);
+            ui.Button(x+41,y+196,w-82,46,T($"重新起飞    ·    {Hot(Bind.Rotate)}",$"Try again    /    {Hot(Bind.Rotate)}"),ActionId.RetryFlight);
             ui.Button(x+41,y+254,w-82,46,T("保存照片    ·    F2","Save photo    /    F2"),ActionId.FlightPhoto);
             ui.Button(x+41,y+312,w-82,46,T("放弃并返航","Abandon flight"),ActionId.Land);
-            ui.Mid(x+15,y+370,w-30,33,T("V 切换视角。未飞完全程不会登记成绩。","V changes view. Only finished flights count."),15,Muted);
+            ui.Mid(x+15,y+370,w-30,33,T($"{Hot(Bind.View)} 切换视角。未飞完全程不会登记成绩。",$"{Hot(Bind.View)} changes view. Only finished flights count."),15,Muted);
         }
 
         private void FlightReport()
@@ -62,7 +62,7 @@ namespace ReGame
                 summary = T($"穿过 {run.Course.BronzeHits} 个光环即可获得铜牌，不限时间。",
                     $"Fly through {run.Course.BronzeHits} hoops for bronze. No time limit.");
             ui.Mid(x+64,y+410,w-128,60,summary,18,Sea,true);
-            ui.Button(x+52,y+504,272,53,T("再飞一次    ·    R","Fly again    /    R"),ActionId.RetryFlight,true,Icon.Wings);
+            ui.Button(x+52,y+504,272,53,T($"再飞一次    ·    {Hot(Bind.Rotate)}",$"Fly again    /    {Hot(Bind.Rotate)}"),ActionId.RetryFlight,true,Icon.Wings);
             ui.Button(x+347,y+504,272,53,T("返回码头    ·    Esc","Return to quay    /    Esc"),ActionId.Land);
         }
     }

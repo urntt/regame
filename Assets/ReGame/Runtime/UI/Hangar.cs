@@ -67,10 +67,10 @@ namespace ReGame
                 ui.Key(x+dx,y+642,key,67,30);
                 ui.Left(x+dx+46,y+612,142,59,label,17,Pearl,true);
             }
-            Key(94,"W / S",T("上升 / 下降","Climb / dive"));
-            Key(308,"A / D",T("左右转向","Steer"));
+            Key(94,$"{Hot(Bind.Forward)} / {Hot(Bind.Back)}",T("上升 / 下降","Climb / dive"));
+            Key(308,$"{Hot(Bind.Left)} / {Hot(Bind.Right)}",T("左右转向","Steer"));
             Key(489,"Shift",T("按住加速","Hold to boost"));
-            Key(727,"V",T("切换视角","Camera"));
+            Key(727,Hot(Bind.View),T("切换视角","Camera"));
             Key(902,"Esc",T("暂停","Pause"));
         }
 

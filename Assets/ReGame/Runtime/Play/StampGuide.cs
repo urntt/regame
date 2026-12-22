@@ -37,7 +37,7 @@ namespace ReGame
                 if (seenStamps[i] || !game.Progress(stamp).Earned) continue;
                 seenStamps[i] = true;
                 readingStamp = stamp;
-                Notice(StampIcon(stamp),T("印章   ","Stamp   ")+StampName(stamp)+"    ·   J  6",Honey);
+                Notice(StampIcon(stamp),T("印章   ","Stamp   ")+StampName(stamp)+$"    ·   {Hot(Bind.Journey)}  6",Honey);
                 sounds.Sound(Cue.Melody,.57f);
             }
         }

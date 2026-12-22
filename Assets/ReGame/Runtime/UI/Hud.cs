@@ -34,18 +34,18 @@ namespace ReGame
             if (level.Merchant) MerchantLabel();
             if (chime != null)
                 Prompt(BellName(chime.Id),game.HasChime(chime.Id) ? T("再听一次","Play again") :
-                    T("鸣响","Ring")+"  "+SongProgress,"E",Icon.Chime);
-            else if (atBeacon && !building) Prompt(BeaconName,T("航运簿","Logbook"),"E",Icon.Lighthouse);
-            else if (atMill && !building) Prompt(GalleryTitle,T("进入","Enter"),"E",Icon.Mill);
-            else if (forgeDoor.HasValue) Prompt(ChamberName(forgeDoor.Value),T("查看路线","Check route"),"E",ChamberIcon(forgeDoor.Value));
-            else if (atSchool) Prompt(Courier,T("选择航线","Choose a course"),"E",Icon.Wings);
-            else if (keeper != null) Prompt(KeeperName(keeper.Site),LanternHour,"E",Icon.Clock);
-            else if (atNavigator) Prompt(T("弥拉","Mira"),T("云鳐的归航曲","Song of the cloud rays"),"E",Icon.Ray);
+                    T("鸣响","Ring")+"  "+SongProgress,Hot(Bind.Use),Icon.Chime);
+            else if (atBeacon && !building) Prompt(BeaconName,T("航运簿","Logbook"),Hot(Bind.Use),Icon.Lighthouse);
+            else if (atMill && !building) Prompt(GalleryTitle,T("进入","Enter"),Hot(Bind.Use),Icon.Mill);
+            else if (forgeDoor.HasValue) Prompt(ChamberName(forgeDoor.Value),T("查看路线","Check route"),Hot(Bind.Use),ChamberIcon(forgeDoor.Value));
+            else if (atSchool) Prompt(Courier,T("选择航线","Choose a course"),Hot(Bind.Use),Icon.Wings);
+            else if (keeper != null) Prompt(KeeperName(keeper.Site),LanternHour,Hot(Bind.Use),Icon.Clock);
+            else if (atNavigator) Prompt(T("弥拉","Mira"),T("云鳐的归航曲","Song of the cloud rays"),Hot(Bind.Use),Icon.Ray);
             else if (site != null)
-                Prompt(NameOf(site.Kind),T("按住采集","Hold to gather"),"E",(Icon)site.Kind,1-(float)site.Remaining/site.Hits);
+                Prompt(NameOf(site.Kind),T("按住采集","Hold to gather"),Hot(Bind.Use),(Icon)site.Kind,1-(float)site.Remaining/site.Hits);
             else if (atGate) Prompt(atPier ? T("飞艇码头","Airship pier") : T("风门","Waygate"),
-                T("打开航图","Open map"),"E",Icon.Map);
-            else if (atMerchant) Prompt(T("罗茜","Rosie"),T("交易","Trade"),"E",Icon.Coin);
+                T("打开航图","Open map"),Hot(Bind.Use),Icon.Map);
+            else if (atMerchant) Prompt(T("罗茜","Rosie"),T("交易","Trade"),Hot(Bind.Use),Icon.Coin);
             else if (fixture != null) FacilityPrompt(fixture);
             ui.Fill(ui.X-3.8f,ui.Y-3.8f,7.6f,7.6f,Fade(Depth,.66f),4);
             ui.Fill(ui.X-2.3f,ui.Y-2.3f,4.6f,4.6f,Snow,3);
@@ -78,7 +78,7 @@ namespace ReGame
                 else ui.Key(left+33,y+27,key,65,28);
                 ui.Left(left+78,y,81,53,action,16,done ? Sea : Ivory,true);
             }
-            Action(ui.X-168,"WASD",T("移动","Move"),hasWalked);
+            Action(ui.X-168,MoveKeys,T("移动","Move"),hasWalked);
             ui.Fill(ui.X-9,y+14,1,25,Divider);
             Action(ui.X+12,T("鼠标","Mouse"),T("转动视角","Look"),hasLooked);
             ui.Alpha = 1;
@@ -146,7 +146,7 @@ namespace ReGame
             if (level.School && prefs.Hints)
             {
                 ui.Fill(x+129,y+76,177,34,ShadeColor,16);
-                ui.Key(x+153,y+93,"F");
+                ui.Key(x+153,y+93,Hot(Bind.Style));
                 ui.IconAt(Icon.Wings,x+188,y+93,26,Honey);
                 ui.Left(x+207,y+76,95,34,Courier,15,Ivory,true);
             }
@@ -187,7 +187,7 @@ namespace ReGame
             Slot(-181,GearIcon(Gear.Blade,game.Blade),"1",tool == Tool.Sword);
             Slot(-114,Icon.Axe,"2",tool == Tool.Axe);
             Slot(-47,Icon.Pick,"3",tool == Tool.Pick);
-            Slot(40,(Icon)QuickFood,"Q",false,game.Bag(QuickFood).ToString());
+            Slot(40,(Icon)QuickFood,Hot(Bind.Food),false,game.Bag(QuickFood).ToString());
             if (eatTimer > 0) ui.Bar(ui.X+14,y+12,52,6,1-eatTimer/Combat.FoodCooldown,Sea);
             Slot(107,TechniqueIcon,En ? "RMB" : "右键");
             if (life.SkillDelay > 0 || mana < life.ManaCost)
@@ -197,15 +197,15 @@ namespace ReGame
                     T("缺蓝","MP"),18,life.SkillDelay > 0 ? Ivory : Ice,true);
             }
             if (game.DragonUnlocked && level.Zone != Region.Home)
-                Slot(194,game.Technique == Technique.DragonBreath ? Icon.Burst : Icon.Breath,"Z");
-            else Slot(194,Icon.Bench,"B");
+                Slot(194,game.Technique == Technique.DragonBreath ? Icon.Burst : Icon.Breath,Hot(Bind.Technique));
+            else Slot(194,Icon.Bench,Hot(Bind.Build));
             if (!prefs.Hints) return;
             ui.Key(48,y-12,"Tab",45);
             ui.Left(81,y-28,124,32,T("背包","Inventory"),16,Ivory,true,true);
-            ui.Key(48,y+23,"M / N",48);
+            ui.Key(48,y+23,$"{Hot(Bind.Map)} / {Hot(Bind.Atlas)}",48);
             ui.Left(81,y+7,153,32,level.Forge != null ? T("航图 / 铸炉路线","Chart / Tideforge") :
                 T("航图 / 本岛地图","Chart / Island map"),16,Ivory,true,true);
-            ui.Key(ui.W-154,y-12,"V");
+            ui.Key(ui.W-154,y-12,Hot(Bind.View));
             ui.Left(ui.W-130,y-28,116,32,T("切换视角","Camera"),16,Ivory,true,true);
             ui.Key(ui.W-154,y+23,"F1",32);
             ui.Left(ui.W-130,y+7,116,32,T("旅行手册","Field guide"),16,Ivory,true,true);

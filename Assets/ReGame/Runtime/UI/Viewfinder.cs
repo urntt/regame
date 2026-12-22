@@ -18,10 +18,10 @@ namespace ReGame
             ui.IconAt(Emblem(level.Zone),54,47,41);
             ui.Left(88,19,435,32,NameOf(level.Zone),21,Ivory,true,true);
             string mode = level.Zone == Region.Home
-                ? T("T  天色    ·    ","T   Light    /    ")+(lens.Light == -1 ? T("当前","Current") : PeriodName(lens.Light))
+                ? T($"{Hot(Bind.Track)}  天色    ·    ",$"{Hot(Bind.Track)}   Light    /    ")+(lens.Light == -1 ? T("当前","Current") : PeriodName(lens.Light))
                 : T("拍照模式","Photo mode");
             ui.Left(88,51,431,25,mode,16,Pale,true,true);
-            ui.Key(w-296,46,"P",28,27);
+            ui.Key(w-296,46,Hot(Bind.Album),28,27);
             ui.Left(w-270,24,95,44,T("相册","Album"),17,Ivory,true,true);
             ui.Key(w-144,46,"Esc",47,27);
             ui.Left(w-111,24,98,44,T("返回","Return"),17,Ivory,true,true);
@@ -53,11 +53,11 @@ namespace ReGame
             ui.IconAt(Icon.Star,ui.X,bottomY+14,28,SlateBlue);
             ui.Right(ui.X-280,bottomY-12,234,51,T("空格或左键","Space or LMB"),19,Ivory,true,true);
             ui.Left(ui.X+46,bottomY-12,180,51,T("拍照","Take photo"),19,Ivory,true,true);
-            ui.Left(43,bottomY-23,359,35,T("WASD  移动     Q / E  升降     Shift  加速","WASD  Move     Q / E  Height     Shift  Fast"),16,Ivory,true,true);
-            ui.Left(43,bottomY+13,349,34,T("鼠标  转向     滚轮  变焦     R  复位","Mouse  Look     Scroll  Zoom     R  Reset"),16,Ivory,true,true);
+            ui.Left(43,bottomY-23,359,35,T($"{MoveKeys}  移动     {Hot(Bind.Food)} / {Hot(Bind.Use)}  升降     Shift  加速",$"{MoveKeys}  Move     {Hot(Bind.Food)} / {Hot(Bind.Use)}  Height     Shift  Fast"),16,Ivory,true,true);
+            ui.Left(43,bottomY+13,349,34,T($"鼠标  转向     滚轮  变焦     {Hot(Bind.Rotate)}  复位",$"Mouse  Look     Scroll  Zoom     {Hot(Bind.Rotate)}  Reset"),16,Ivory,true,true);
             ui.Right(w-397,bottomY-23,354,35,lens.Traveler
-                ? T("V   隐藏旅人","V   Hide traveler") : T("V   显示旅人","V   Show traveler"),16,Ivory,true,true);
-            ui.Right(w-397,bottomY+13,354,34,T("G   构图网格      H   隐藏界面","G   Grid      H   Hide controls"),16,Ivory,true,true);
+                ? T($"{Hot(Bind.View)}   隐藏旅人",$"{Hot(Bind.View)}   Hide traveler") : T($"{Hot(Bind.View)}   显示旅人",$"{Hot(Bind.View)}   Show traveler"),16,Ivory,true,true);
+            ui.Right(w-397,bottomY+13,354,34,T($"{Hot(Bind.Tools)}   构图网格      {Hot(Bind.Assist)}   隐藏界面",$"{Hot(Bind.Tools)}   Grid      {Hot(Bind.Assist)}   Hide controls"),16,Ivory,true,true);
         }
 
         private void AlbumPage()
@@ -72,7 +72,7 @@ namespace ReGame
                 string prompt = album.Count == 0 ? T("还没有照片","Your album is empty") :
                     T("这张照片无法读取","Unable to read this photo");
                 ui.Mid(ui.X-412,ui.Y+114,824,56,prompt,27,Ivory,true);
-                ui.Mid(ui.X-425,ui.Y+172,850,40,T("按 P 返回取景，按空格拍照。","Press P to return to the viewfinder. Space takes a photo."),18,Pearl);
+                ui.Mid(ui.X-425,ui.Y+172,850,40,T($"按 {Hot(Bind.Album)} 返回取景，按空格拍照。",$"Press {Hot(Bind.Album)} to return to the viewfinder. Space takes a photo."),18,Pearl);
             }
             if (albumHidden && album.Image) return;
             ui.FromTop(0,0,w,133,Fade(Depth,.78f));
@@ -85,9 +85,9 @@ namespace ReGame
                 ui.Left(ui.X-94,50,244,26,album.Taken.ToString("yyyy-MM-dd    HH:mm:ss",CultureInfo.InvariantCulture),16,Pearl,true,true);
                 ui.Mid(ui.X-137,h-73,274,54,$"‹      {album.Index+1}   /   {album.Count}      ›",22,Ivory,true,true);
             }
-            ui.Right(w-364,24,327,44,T("P  /  Esc    返回取景","P  /  Esc    Viewfinder"),17,Ivory,true,true);
+            ui.Right(w-364,24,327,44,T($"{Hot(Bind.Album)}  /  Esc    返回取景",$"{Hot(Bind.Album)}  /  Esc    Viewfinder"),17,Ivory,true,true);
             if (album.Count > 0)
-                ui.Left(40,h-70,433,46,T("方向键或滚轮    翻页      H    隐藏界面","Arrows or scroll    Browse      H    Hide controls"),16,Ivory,true,true);
+                ui.Left(40,h-70,433,46,T($"方向键或滚轮    翻页      {Hot(Bind.Assist)}    隐藏界面",$"Arrows or scroll    Browse      {Hot(Bind.Assist)}    Hide controls"),16,Ivory,true,true);
             ui.Right(w-467,h-70,428,46,"LocalLow / ReGame / ReGame / Photos",15,Pearl,true,true);
         }
 

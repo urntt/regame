@@ -70,6 +70,46 @@ namespace ReGame.Tests
         }
 
         [Test]
+        public void AChangedLayoutDrivesHoldsAxesSharedActionsAndFixedAlternates()
+        {
+            var map = KeyMap.Standard.With(Bind.Use,Key.Q).With(Bind.Forward,Key.I)
+                .With(Bind.Left,Key.J).With(Bind.Dodge,Key.U).With(Bind.Assist,Key.O)
+                .With(Bind.Style,Key.L).With(Bind.Technique,Key.F);
+            Frame(default,Key.Q,Key.I,Key.J,Key.U,Key.O,Key.L,Key.F);
+            var first = Input.Read(map);
+            Assert.That(first.Action && first.HeldAction && !first.UseFood && first.Lift == 1);
+            Assert.That(first.Move.x,Is.LessThan(-.69f));
+            Assert.That(first.Move.y,Is.GreaterThan(.69f));
+            Assert.That(first.Dodge && first.Hide && first.Blueprint && first.Hangar && first.Palette && first.Technique);
+            Assert.That(first.Inspect || first.Bag,Is.False);
+            Frame(default,Key.Q,Key.O,Key.L,Key.F,Key.LeftCtrl,Key.Tab);
+            var held = Input.Read(map);
+            Assert.That(held.Dodge && held.Bag && held.HeldAction);
+            Assert.That(held.Action || held.Hide || held.Blueprint || held.Hangar || held.Technique,Is.False);
+            Frame(default,Key.E,Key.A,Key.W);
+            var swapped = Input.Read(map);
+            Assert.That(swapped.Lift,Is.EqualTo(-1));
+            Assert.That(swapped.Inspect && swapped.UseFood && swapped.Bag);
+            Assert.That(swapped.Move,Is.EqualTo(Vector2.zero));
+        }
+
+        [Test]
+        public void OnlyNewLettersAreCapturedAndEscapeAlwaysCancels()
+        {
+            Frame(default,Key.H);
+            var letter = Input.Read(KeyMap.Standard,true);
+            Assert.That(letter.Letter,Is.EqualTo(Key.H));
+            Assert.That(letter.Hide || letter.Blueprint || letter.UnsupportedKey,Is.False);
+            Frame(default,Key.H);
+            Assert.That(Input.Read(KeyMap.Standard,true).Letter,Is.EqualTo(Key.None));
+            Frame(default,Key.F1);
+            var other = Input.Read(KeyMap.Standard,true);
+            Assert.That(other.UnsupportedKey && !other.Guide);
+            Frame(default,Key.Escape,Key.Space);
+            Assert.That(Input.Read(KeyMap.Standard,true).Cancel);
+        }
+
+        [Test]
         public void MouseDeltaAndWheelOperateForOneUpdateOnly()
         {
             var position = new Vector2(423,191);

@@ -113,7 +113,7 @@ namespace ReGame
                         if (e.Kind == Beast.Leviathan)
                             personalBest = previous == 0 || trip.Time < previous;
                         if (e.Kind == Beast.Guard && !encounter.Vault && game.Defeated(Beast.Guard) == 1)
-                            Notify(T("星坠神殿已开启   ·   按 M 启航","Starfall Vault unlocked   ·   M to travel"),Honey,5);
+                            Notify(T($"星坠神殿已开启   ·   按 {Hot(Bind.Map)} 启航",$"Starfall Vault unlocked   ·   {Hot(Bind.Map)} to travel"),Honey,5);
                     }
                 }
                 int lost = e.Damage(amount);

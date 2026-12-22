@@ -224,7 +224,8 @@ namespace ReGame
                 T("窗口","Windowed"),ActionId.Window);
             Entry(T("操作提示","Control hints"),prefs.Hints ? T("显示","Show") : T("隐藏","Hide"),ActionId.Hints);
             ui.Button(x+w-238,y+h-92,196,53,T("完成","Done"),ActionId.Back,true);
-            ui.Left(x+44,y+h-90,340,49,T("Esc   返回","Esc   Back"),15,Muted);
+            ui.Button(x+43,y+h-92,236,53,T("自定义键位","Key bindings"),ActionId.Controls,false,Icon.Gear);
+            ui.Left(x+306,y+h-90,157,49,T("Esc   返回","Esc   Back"),15,Muted);
             CloseButton(x+w-69,y+26);
         }
     }

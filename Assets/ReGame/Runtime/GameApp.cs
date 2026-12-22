@@ -167,7 +167,7 @@ namespace ReGame
             confirmSaleUntil = 0;
             confirmRepairUntil = 0;
             pageTime = 0;
-            if (next == Page.Options || next == Page.Manual || next == Page.Quit) parentPage = page;
+            if (next == Page.Options && page != Page.Controls || next is Page.Manual or Page.Quit) parentPage = page;
             page = next;
             bool playing = page == Page.Play;
             bool looking = playing || page is Page.Photo or Page.Flight or Page.Gallery;
@@ -223,6 +223,7 @@ namespace ReGame
                 case Page.Fitting: Go(fittingOrigin); break;
                 case Page.Exhibit: Go(Page.Gallery); break;
                 case Page.Gallery: Go(Page.Play); break;
+                case Page.Controls: CloseBindings(); break;
                 case Page.Title: Go(Page.Quit); break;
                 case Page.Quit:
                 case Page.Options:
@@ -263,6 +264,7 @@ namespace ReGame
                     else Notify(T("无法移动档案，请检查存储权限","Archive failed. Check your storage permissions."),Sunset);
                     break;
                 case ActionId.Options: Go(Page.Options); break;
+                case ActionId.Controls: Go(Page.Controls); break;
                 case ActionId.Manual: Go(Page.Manual); break;
                 case ActionId.Resume: Go(Page.Play); break;
                 case ActionId.RetrySave:
@@ -390,7 +392,7 @@ namespace ReGame
                 run?.Accelerating == true);
             if (reviewing) return;
             profiles.Tick(Now);
-            Step(PlayerInput.Read(),dt);
+            Step(PlayerInput.Read(prefs.Keyboard,Listening),dt);
         }
 
         private void UpdateIsland(float dt)
@@ -414,6 +416,7 @@ namespace ReGame
 
         private void Step(PlayerInput input, float dt)
         {
+            if (page == Page.Controls) { BindingInput(input); return; }
             if (page == Page.TideChart) { TideInput(input); return; }
             if (page == Page.Atlas) { AtlasInput(input); return; }
             if (gallery != null) { GalleryInput(input,dt); return; }
@@ -483,6 +486,7 @@ namespace ReGame
                 case Page.Archive:
                 case Page.Quit: Confirm(); break;
                 case Page.Options: Options(); break;
+                case Page.Controls: Controls(); break;
                 case Page.Manual: Manual(); break;
                 case Page.Journal: Journal(); break;
                 case Page.Map: Map(); break;
@@ -542,12 +546,14 @@ namespace ReGame
 
         private void OnApplicationFocus(bool hasFocus)
         {
-            if (reviewing || hasFocus || profiles == null || game == null) return;
+            if (reviewing || hasFocus || profiles == null) return;
             PauseForFocusLoss();
         }
 
         private void PauseForFocusLoss()
         {
+            if (page == Page.Controls && PendingBinding) CancelBinding();
+            if (game == null) return;
             if (page == Page.Photo)
             {
                 EndPhotos(true);

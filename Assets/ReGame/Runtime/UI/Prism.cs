@@ -146,8 +146,8 @@ namespace ReGame
             ui.Fill(right,y+397,w,58,hint ? Active : Glass,8);
             ui.Mid(right+9,y+397,w-18,58,hint ? T("试着转动金框里的镜片。","Turn the mirror in the gold frame.") :
                 BeamReport(),18,hint ? Ivory : Pale,true);
-            ui.Button(right,y+487,207,49,T("H    提示","H    Hint"),ActionId.ClockHint,true);
-            ui.Button(right+218,y+487,207,49,T("R    复位","R    Reset"),ActionId.RestoreDials);
+            ui.Button(right,y+487,207,49,T($"{Hot(Bind.Assist)}    提示",$"{Hot(Bind.Assist)}    Hint"),ActionId.ClockHint,true);
+            ui.Button(right+218,y+487,207,49,T($"{Hot(Bind.Rotate)}    复位",$"{Hot(Bind.Rotate)}    Reset"),ActionId.RestoreDials);
             ui.Button(right,y+550,w,48,clockPractice ? T("结束练习","End practice") :
                 T("返回对话  ·  保留进度","Return   ·   Keep progress"),ActionId.Back);
             ui.Mid(right,y+615,w,31,T("方向键切换    /    回车旋转    /    Esc 返回",

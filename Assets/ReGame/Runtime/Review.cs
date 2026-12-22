@@ -104,10 +104,16 @@ namespace ReGame
             if (reviewScene is not ("tour" or "ui" or "field" or "build" or "battle" or "port" or "journey" or "resume"
                 or "audio" or "plans" or "chimes" or "home" or "trial" or "photo" or "performance" or "crossings"
                 or "lettering" or "storage" or "cabin" or "beacon" or "flight" or "atlas" or "workshop" or "fitting"
-                or "lanterns" or "gallery" or "tideforge"))
+                or "lanterns" or "gallery" or "tideforge" or "controls"))
                 throw new InvalidOperationException("Unknown review scene " + reviewScene);
             for (int i = 0; i < 28; i++) yield return null;
             yield return Snap("menu");
+            if (reviewScene == "controls")
+            {
+                yield return ControlsReview();
+                FinishReview();
+                yield break;
+            }
             if (reviewScene == "cabin")
             {
                 yield return CabinReview();

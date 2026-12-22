@@ -53,8 +53,8 @@ namespace ReGame
                 ? hasPlan
                     ? T("保留下一步用料、红莓和药剂。仓库放不下的部分仍留在背包里。",
                         "Keep supplies for the next step, berries and tonics. Overflow stays in your bag.")
-                    : T("红莓和药剂留在背包里。想保留下一步的用料，可以先去工作台或建造模式下按 T 追踪。",
-                        "Keep berries and tonics. Press T at a bench, helper, logbook or in build mode to pin materials for a quick withdrawal.")
+                    : T($"红莓和药剂留在背包里。想保留下一步的用料，可以先去工作台或建造模式下按 {Hot(Bind.Track)} 追踪。",
+                        $"Keep berries and tonics. Press {Hot(Bind.Track)} at a bench, helper, logbook or in build mode to pin materials for a quick withdrawal.")
                 : T("按下一步补齐背包，只取仓库里已有的材料。取出物品不会增加累计收集。",
                     "Withdraw what you need for the next step, up to the amount stored. This does not change your collection totals.");
             ui.Para(col+25,y+313,312,139,note,17,Pearl);
