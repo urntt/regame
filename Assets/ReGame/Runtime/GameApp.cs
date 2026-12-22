@@ -12,7 +12,7 @@ namespace ReGame
     [DisallowMultipleComponent]
     public sealed partial class GameApp : MonoBehaviour
     {
-        private const int TargetFrameRate = 120;
+        private const int TargetFrameRate = Preferences.DefaultCap;
         private const float MaximumStep = .05f;
         private Palette paint;
         private Camera eyes;
@@ -26,7 +26,7 @@ namespace ReGame
         private Profiles profiles;
         private Preferences prefs;
         private Adventure game => profiles.Current;
-        private Page page, parentPage;
+        private Page page, parentPage, quitOrigin;
         private bool reviewing, allowQuit;
         private ResumeInput resumeInput;
         private float worldTime, pageTime;
@@ -167,7 +167,10 @@ namespace ReGame
             confirmSaleUntil = 0;
             confirmRepairUntil = 0;
             pageTime = 0;
-            if (next == Page.Options && page != Page.Controls || next is Page.Manual or Page.Quit) parentPage = page;
+            if (page == Page.Options) { prefs.Store(); draggingOption = ActionId.None; }
+            if (next == Page.Options && page is not (Page.Controls or Page.Quit) || next == Page.Manual && page != Page.Quit)
+                parentPage = page;
+            if (next == Page.Quit) quitOrigin = page;
             page = next;
             bool playing = page == Page.Play;
             bool looking = playing || page is Page.Photo or Page.Flight or Page.Gallery;
@@ -225,10 +228,9 @@ namespace ReGame
                 case Page.Gallery: Go(Page.Play); break;
                 case Page.Controls: CloseBindings(); break;
                 case Page.Title: Go(Page.Quit); break;
-                case Page.Quit:
+                case Page.Quit: Go(quitOrigin); break;
                 case Page.Options:
                 case Page.Manual:
-                    if (page == Page.Options) prefs.Store();
                     Go(parentPage);
                     break;
                 case Page.Slots: Go(Page.Title); break;
@@ -363,7 +365,7 @@ namespace ReGame
                 case ActionId.RestAt: RestAt(action.Value); break;
                 case ActionId.CollectAll: ReceiveAll(); break;
                 default:
-                    if (action.Id >= ActionId.Language && action.Id <= ActionId.Window || action.Id == ActionId.Hints)
+                    if (action.Id >= ActionId.Language && action.Id <= ActionId.Window)
                     {
                         if (action.Id == ActionId.Language)
                         {
@@ -416,6 +418,7 @@ namespace ReGame
 
         private void Step(PlayerInput input, float dt)
         {
+            if (prefs.InvertY && page is Page.Play or Page.Photo or Page.Gallery) input.Look.y = -input.Look.y;
             if (page == Page.Controls) { BindingInput(input); return; }
             if (page == Page.TideChart) { TideInput(input); return; }
             if (page == Page.Atlas) { AtlasInput(input); return; }
@@ -459,7 +462,9 @@ namespace ReGame
                 if (page == Page.Journal && input.Slot is >= 1 and <= 6) journalTab = input.Slot-1;
                 if (page == Page.Map && input.Slot is >= 1 and <= 5) destination = (Region)(input.Slot-1);
                 if (input.Skill && page != Page.Title) { Back(); return; }
-                Dispatch(ui.Read(input));
+                var selection = ui.Read(input);
+                if (page == Page.Options && DragSetting(input)) return;
+                Dispatch(selection);
                 return;
             }
             resumeInput.Filter(ref input);
@@ -535,6 +540,7 @@ namespace ReGame
         private bool CanQuit()
         {
             if (allowQuit || reviewing || profiles == null) return true;
+            if (page == Page.Options) prefs.Store();
             if (profiles.Flush(Now)) return true;
             if (page == Page.Photo) EndPhotos(true);
             if (page == Page.Flight) Go(Page.FlightPause);
@@ -553,6 +559,7 @@ namespace ReGame
         private void PauseForFocusLoss()
         {
             if (page == Page.Controls && PendingBinding) CancelBinding();
+            draggingOption = ActionId.None;
             if (game == null) return;
             if (page == Page.Photo)
             {

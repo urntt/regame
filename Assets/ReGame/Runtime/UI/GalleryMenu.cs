@@ -43,8 +43,7 @@ namespace ReGame
             ui.IconAt(Icon.Mill,54,52,49);
             ui.Left(94,26,282,44,GalleryTitle,25,Ivory,true,true);
             ui.Left(95,69,430,27,T("馆藏   ","Keepsakes   ")+$"{gallery.Count} / {Passport.All.Count}",17,Pale,true,true);
-            ui.Fill(ui.X-4,ui.Y-4,8,8,Fade(Depth,.76f),4);
-            ui.Fill(ui.X-2,ui.Y-2,4,4,Snow,2);
+            DrawReticle(ui.X,ui.Y);
             if (nearStamp is Stamp stamp)
                 Prompt(StampName(stamp),game.Progress(stamp).Earned ? T("鉴赏","Inspect") : T("查看条件","How to earn"),Hot(Bind.Use),StampIcon(stamp));
             else if (nearExit) Prompt(NameOf(Region.Home),T("回到岛上","Leave"),Hot(Bind.Use),Icon.Home);

@@ -192,41 +192,5 @@ namespace ReGame
                 archive ? (ActionKey)ActionId.ConfirmArchive : new ActionKey(ActionId.ConfirmQuit,loss ? 1 : 0),
                 true,Icon.None,true,archive || loss);
         }
-
-        private void Options()
-        {
-            Dim();
-            float w = 704, h = 708, x = ui.X-w/2, y = ui.Y-h/2;
-            ui.Sheet(x,y,w,h);
-            Heading(x,y,w,T("设置","Settings"),T("更改即时生效","Changes take effect immediately."));
-            int row = 0;
-            void Entry(string text, string value, ActionId id, float percent = -1, bool enabled = true)
-            {
-                float sy = y+106+row++*51;
-                ui.Left(x+44,sy,209,41,text,18,Ivory,true);
-                ui.Button(x+275,sy+2,46,36,"−",new ActionKey(id,-1),false,Icon.None,enabled);
-                ui.Mid(x+333,sy,258,percent < 0 ? 41 : 28,value,17,enabled ? Pale : Muted);
-                if (percent >= 0) ui.Bar(x+354,sy+32,216,6,percent,Sea);
-                ui.Button(x+w-90,sy+2,46,36,"+",new ActionKey(id,1),false,Icon.None,enabled);
-                ui.Fill(x+40,sy+45,w-80,1,Fade(Divider,.62f));
-            }
-            Entry("语言   /   Language",En ? "English" : "简体中文",ActionId.Language,-1,ui.Han);
-            Entry(T("主音量","Master volume"),prefs.Volume * 10 + "%",ActionId.Volume,prefs.Volume/10f);
-            Entry(T("音乐","Music"),prefs.Music * 10 + "%",ActionId.Music,prefs.Music/10f);
-            Entry(T("鼠标灵敏度","Mouse sensitivity"),prefs.Look.ToString(),ActionId.Sensitivity,prefs.Look/12f);
-            Entry(T("视野","Field of view"),prefs.Fov + "°",ActionId.ViewAngle,(prefs.Fov-55)/37f);
-            Entry(T("镜头晃动","Camera motion"),prefs.Sway * 10 + "%",ActionId.Motion,prefs.Sway/10f);
-            Entry(T("画面质量","Graphics"),prefs.Quality switch
-            {
-                0 => T("流畅","Low"), 1 => T("均衡","Balanced"), _ => T("精细","High")
-            },ActionId.Quality);
-            Entry(T("屏幕模式","Display"),Screen.fullScreen ? T("无边框全屏","Borderless") :
-                T("窗口","Windowed"),ActionId.Window);
-            Entry(T("操作提示","Control hints"),prefs.Hints ? T("显示","Show") : T("隐藏","Hide"),ActionId.Hints);
-            ui.Button(x+w-238,y+h-92,196,53,T("完成","Done"),ActionId.Back,true);
-            ui.Button(x+43,y+h-92,236,53,T("自定义键位","Key bindings"),ActionId.Controls,false,Icon.Gear);
-            ui.Left(x+306,y+h-90,157,49,T("Esc   返回","Esc   Back"),15,Muted);
-            CloseButton(x+w-69,y+26);
-        }
     }
 }

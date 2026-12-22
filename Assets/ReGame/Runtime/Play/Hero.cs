@@ -24,6 +24,7 @@ namespace ReGame
         public float Sensitivity = 0.115f;
         public float FieldOfView = 68;
         public float Motion = 1;
+        public bool LeftShoulder;
         public bool Third;
         public bool Moving => planar.sqrMagnitude > 0.42f && Grounded;
         public bool Grounded => motor.isGrounded;
@@ -257,7 +258,7 @@ namespace ReGame
             if (Third)
             {
                 float target = 4.15f;
-                Vector3 offset = aim * V(0.57f,0.70f,-4.02f);
+                Vector3 offset = aim * V(LeftShoulder ? -.57f : .57f,.70f,-4.02f);
                 if (Physics.SphereCast(eye, 0.205f, offset.normalized, out var hit, target,
                     SceneryMask, QueryTriggerInteraction.Ignore))
                 {

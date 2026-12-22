@@ -25,6 +25,8 @@
 
 设置里的「主音量」调节全部声音。「音乐」只调节各区域的配乐。敌人蓄力时音乐会短暂变轻，预警声能提示左右方向。关闭声音也可以看地面预警。
 
+觉得镜头太晃时，可在「设置」把「镜头晃动」拖到 0%，再调视野和灵敏度。第三人称可左右换肩。鼠标纵向反转也适用于藏馆漫步和取景。圆点准星看不清时试试金色圆环或青色十字。关闭「战斗飘字」仍会保留地面预警和血条。想降低显卡负载时可调低帧率上限或画面质量。
+
 ### 操作
 
 以下按键均为默认布局。从标题或暂停页进入「设置」→「自定义键位」，选中一项，再按 A 到 Z 中的一个字母。已占用的按键会显示两项操作的交换预览。按 Esc 取消，或选择「恢复默认键位」重置全部字母。游戏内提示和 F1 手册跟随当前布局，所有岛屿共用。字母指美式键盘上的物理位置。数字键、功能键、鼠标和菜单导航等固定键不受影响。
@@ -214,6 +216,8 @@ Select a recipe at a workbench, a part in build mode or a helper upgrade. Press 
 Lanterns light the path after sunset. Keep gathering and building in the dark. Opening a menu pauses the day and night cycle. Helpers keep working.
 
 In Settings, Master volume affects all sounds. Music controls the music in each region. The music dips when enemies charge. Listen for which side the warning comes from, or watch the marks on the ground with sound off.
+
+For a steadier view, drag **Camera motion** to 0%, then adjust field of view and sensitivity. Choose either shoulder in third person. Inverting the mouse Y axis also affects gallery walks and photo mode. Try the gold ring or teal cross if you lose sight of the dot. Hiding combat numbers keeps floor warnings and health bars visible. Lower the frame limit or graphics quality to ease the load on your GPU.
 
 ### Controls
 

@@ -28,7 +28,7 @@ namespace ReGame
                 BattleHud();
             }
             DrawNotices();
-            fx.DrawNumbers(ui,encounter?.Boss is { Alive: true, Aggressive: true } ? 207 : 107);
+            if (prefs.Numbers) fx.DrawNumbers(ui,encounter?.Boss is { Alive: true, Aggressive: true } ? 207 : 107);
             ExplorationLabels();
             if (level.Keepers.Count > 0) KeeperLabels();
             if (level.Merchant) MerchantLabel();
@@ -47,8 +47,7 @@ namespace ReGame
                 T("打开航图","Open map"),Hot(Bind.Use),Icon.Map);
             else if (atMerchant) Prompt(T("罗茜","Rosie"),T("交易","Trade"),Hot(Bind.Use),Icon.Coin);
             else if (fixture != null) FacilityPrompt(fixture);
-            ui.Fill(ui.X-3.8f,ui.Y-3.8f,7.6f,7.6f,Fade(Depth,.66f),4);
-            ui.Fill(ui.X-2.3f,ui.Y-2.3f,4.6f,4.6f,Snow,3);
+            DrawReticle(ui.X,ui.Y);
             if (bannerTime > 0 && !building && !(encounter?.Fighting ?? false))
             {
                 ui.Alpha = Mathf.Clamp01(Mathf.Min(bannerTime * 1.8f,(3.2f-bannerTime)*4));
@@ -75,7 +74,7 @@ namespace ReGame
             void Action(float left, string key, string action, bool done)
             {
                 if (done) ui.IconAt(Icon.Check,left+33,y+26,23,Sea);
-                else ui.Key(left+33,y+27,key,65,28);
+                else ui.Key(left+33,y+27,key,72,28);
                 ui.Left(left+78,y,81,53,action,16,done ? Sea : Ivory,true);
             }
             Action(ui.X-168,MoveKeys,T("移动","Move"),hasWalked);

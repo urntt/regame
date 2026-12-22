@@ -151,7 +151,7 @@ namespace ReGame
                 index++;
             }
             Tip(MoveKeys,T("移动   ·   按住 Shift 冲刺","Move   ·   Hold Shift to run"));
-            Tip(T("鼠标","Mouse"),T("转动视角，瞄准白色准星","Look and aim with the crosshair"));
+            Tip(T("鼠标","Mouse"),T("转动视角，用准星瞄准","Look and aim with the crosshair"));
             Tip("Space",T("跳跃","Jump"));
             Tip($"{Hot(Bind.View)}   /   F5",T("切换第一、第三人称","Switch first / third person"));
             Tip(T("左键","LMB"),T("按住攻击或采集，自动切换工具","Hold to attack or auto-gather"));

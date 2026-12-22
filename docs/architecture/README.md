@@ -32,7 +32,7 @@ Save and clock adapters ──> interfaces defined by gameplay needs
 ### 操作与显示
 
 - PlayerInput 将实际键鼠输入转换成动作，GameApp 根据当前页面分发。打开菜单时停止角色与战斗操作，助手按现实时间计算。退出菜单时 ResumeInput 丢弃光标重新锁定时的位置变化，分别过滤延续的鼠标左键和 E 键长按。新的按下事件与移动、切换视角仍然有效。
-- [KeyMap](../../Assets/ReGame/Runtime/Play/KeyMap.cs) 按 Bind 序号保存 22 个字母位置。Preferences 负责本机布局的写入和恢复。[PlayerInput](../../Assets/ReGame/Runtime/Play/PlayerInput.cs) 读取动作，Hot 和 MoveKeys 用当前映射生成提示。相同物理键负责多个页面的操作时共同引用同一个 Bind。游戏逻辑和岛屿存档不保存键码。
+- [KeyMap](../../Assets/ReGame/Runtime/Play/KeyMap.cs) 按 Bind 序号保存 22 个字母位置。[Preferences](../../Assets/ReGame/Runtime/Play/Preferences.cs) 负责本机布局、镜头、音画设置的范围、写入和恢复。滑块、按钮和旧设置共用相同的数值范围。[PlayerInput](../../Assets/ReGame/Runtime/Play/PlayerInput.cs) 读取动作，Hot 和 MoveKeys 用当前映射生成提示。相同物理键负责多个页面的操作时共同引用同一个 Bind。游戏逻辑和岛屿存档不保存键码。
 - [PhotoCamera](../../Assets/ReGame/Runtime/Play/PhotoCamera.cs) 在暂停时控制镜头，和旅人的位姿、视野与日照偏移分开。拍摄帧跳过界面绘制。[PhotoAlbum](../../Assets/ReGame/Runtime/Play/PhotoAlbum.cs) 只读写相册目录中的本游戏照片，按需解码当前一张，切换时释放纹理。岛屿存档和相册互不引用。
 - Interface 管理像素对齐、文字和命中区域。Glyphs 生成带多级纹理的图标。界面只读取 Adventure 与当前场景的状态，不根据显示内容计算支付或产量。
 - [SupplyPlan](../../Assets/ReGame/Core/SupplyPlan.cs) 根据图纸与存档状态给出下一步及当前缺口。提示层解析材料所在区域与场景目标。追踪只读现有规则，付款和产出仍由 Adventure 决定。

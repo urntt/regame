@@ -22,7 +22,7 @@ namespace ReGame
             start = camera.transform.position;
             initialYaw = hero.Yaw;
             initialPitch = hero.Pitch;
-            initialFov = hero.FieldOfView;
+            initialFov = Mathf.Clamp(hero.FieldOfView,MinFov,MaxFov);
             Reset();
         }
 
