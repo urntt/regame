@@ -25,9 +25,7 @@ namespace ReGame
             Landmark.Navigator => T("领航员弥拉","Mira the navigator"),
             Landmark.School => Courier,
             Landmark.Quay => T("飞艇码头","Airship pier"),
-            Landmark.Clock => T("钟楼","Clock tower"),
-            Landmark.Camp => T("勘探营地","Prospectors’ camp"),
-            Landmark.Mine => T("矿车终点","Quarry siding"),
+            Landmark.Clock or Landmark.Camp or Landmark.Mine => ClockPlace(point.Keeper.Site),
             Landmark.Ruins => T("北方遗迹","Stonewatch ruins"),
             Landmark.Altar => T("神殿祭坛","Starfall altar"),
             Landmark.Resource => NameOf(point.Site.Kind),
@@ -64,6 +62,7 @@ namespace ReGame
 
         private string PointDetail(ChartPoint point)
         {
+            if (point.Keeper != null) return KeeperProgress(point.Keeper.Site);
             if (point.Kind == Landmark.Bell)
                 return game.HasChime(point.Bell.Id) ? T("已鸣响","Played") : T("未鸣响","Unplayed");
             if (point.Kind == Landmark.Resource && !point.Available)

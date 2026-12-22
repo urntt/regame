@@ -63,7 +63,7 @@ namespace ReGame
 
         private readonly Tonemapping gradeTone;
 
-        public void Set(Region region, bool eclipse = false)
+        public void Set(Region region, bool eclipse = false, bool festival = false)
         {
             Shader.SetGlobalFloat("_WindEclipse",eclipse ? 1 : 0);
             switch (region)
@@ -71,6 +71,11 @@ namespace ReGame
                 case Region.Home:
                     lastPhase = -1;
                     Daylight(0);
+                    break;
+                case Region.Harbor when festival:
+                    LightScene(0x060e31,0x494585,0x8ebfff,0x435693,0x423b72,
+                        V(-.41f,.65f,-.794f),.383f,.006f,true);
+                    bloom.intensity.value = .54f;
                     break;
                 case Region.Harbor:
                     LightScene(0x608bcc, 0xffdfae, 0xffda91, 0xb4a9d1, 0xffd6af,

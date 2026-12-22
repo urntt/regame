@@ -120,6 +120,11 @@ namespace ReGame
             if (next[index] > now) return;
             next[index] = now + (id == Cue.Denied ? .33 : id == Cue.Melody ? 4.5 : id == Cue.Bell ? .2 : .054);
             if (id is Cue.Melody or Cue.Bell) duck = id == Cue.Bell ? 1.25f : 4;
+            if (id == Cue.Toll)
+            {
+                StopToll();
+                duck = 7;
+            }
             if (id is Cue.Warning or Cue.Alert or Cue.Hurt) duck = .74f;
             if (id is Cue.Progress or Cue.Win) duck = 1.56f;
 
@@ -138,9 +143,19 @@ namespace ReGame
             source.panStereo = Mathf.Clamp(pan,-1,1);
             source.volume = Mathf.Clamp01(gain);
             bool fixedPitch = id is Cue.Progress or Cue.Win or Cue.Upgrade or Cue.Travel or Cue.Turn or Cue.Take
-                or Cue.Bell or Cue.Melody;
+                or Cue.Bell or Cue.Melody or Cue.Toll;
             source.pitch = pitch*(fixedPitch ? 1 : .943f+.114f*(float)variation.NextDouble());
             source.Play();
+        }
+
+        public void StopToll()
+        {
+            foreach (var source in voices)
+                if (source.clip == clips[(int)Cue.Toll] && source.isPlaying)
+                {
+                    source.Stop();
+                    duck = 0;
+                }
         }
 
         public void Threat(Enemy enemy, Hero hero, bool charging)

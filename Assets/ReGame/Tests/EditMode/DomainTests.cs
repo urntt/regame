@@ -47,5 +47,9 @@ namespace ReGame.Tests
         [Test]
         public void UnitySaveCodecMigratesAndPreservesV5() =>
             RuleCases.MigrateFlights(profile => JsonUtility.ToJson(profile), JsonUtility.FromJson<Profile>);
+
+        [Test]
+        public void UnitySaveCodecMigratesAndPreservesV6() =>
+            RuleCases.MigrateClocks(profile => JsonUtility.ToJson(profile), JsonUtility.FromJson<Profile>);
     }
 }

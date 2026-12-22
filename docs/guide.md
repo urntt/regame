@@ -104,6 +104,14 @@
 
 想继续探险，按 M 或走到西边飞艇码头的罗盘前按 E 打开航图。按数字键 1–4 选择目的地，再点击「启航」。
 
+### 七点的灯
+
+钟楼停在六点五十九分。到晚霞港北边的钟楼找塔薇，或到鸣晶林地找营地的阿朔、铁轨尽头的机械鸮啾时。靠近对准角色按 E。三面报时镜可以任意顺序修理，按 N 可以在地标里找到守镜人。对话右上方也能直接选择要拜访的人。跨岛时会先抵达风门，再跟着路标走。
+
+- 点击圆镜让它转向。也可用方向键切换镜片，按回车旋转。让光从左侧出发，穿过所有星晶，再到右边的菱形出口。光可以交叉，也能两次经过同一块镜片。
+- 按 H 会标出一块值得调整的镜片，按 R 将本盘复位。按 E 或 Esc 返回，未完成的进度会保留。修好后可以自由练习。
+- 三处全亮后回钟楼敲钟。按 V 切换四处观景位，H 隐藏界面，空格或 F2 保存照片。返回后可在夜市自由走动，在塔薇处重看灯会或恢复黄昏。灯会没有现实时间限制。
+
 ### 云端信使
 
 在晚霞港按 F，或在西边码头瞄准橙色滑翔帆按 E。点击「起飞」或按 1、2 选择朝晖空庭、赤霞峡湾。按空格可以跳过倒数。飞行不收门票，不影响地图旅行。
@@ -152,7 +160,7 @@
 
 「归档」把整个槽移到旁边的 `Island-N-archive-…` 文件夹。恢复时先关游戏，备份整个 Islands 文件夹。确认 `Island-N` 不存在后，把对应归档复制为 `Island-N`，保留原件。遇到版本过新或损坏提示时先备份，不要清空目录。
 
-第一次用新程序写入第 1 至第 5 版存档时，会另存一份带原版本号的旧档，例如 `island.json.v3-…`。第 1 至第 3 版的神殿胜场计入未计时的普通难度。第 4 版起的普通和星蚀纪录全部保留。第 5 版的灯塔与运单照旧，更早的岛屿从旧塔开始。旧档没有飞行纪录，默认使用炉火配色。旧程序无法读取新版进度。需要回退时，请在备份的独立副本中恢复升级前的存档。
+第一次用新程序写入第 1 至第 6 版存档时，会另存一份带原版本号的旧档，例如 `island.json.v3-…`。第 1 至第 3 版的神殿胜场计入未计时的普通难度。第 4 版起的普通和星蚀纪录全部保留。第 5 版起的灯塔与运单照旧。第 6 版起保留飞行纪录和风帆颜色。第 7 版开始记录报时镜与灯会。旧程序无法读取新版进度。需要回退时，请在备份的独立副本中恢复升级前的存档。
 
 ## English
 
@@ -258,6 +266,14 @@ Press M, select Emberport, then choose **Set sail**. Look ahead and to the left 
 
 For your next voyage, press M or use E at the compass on the western pier. Press 1–4 to select your destination, then click **Set sail**.
 
+### The Lantern Hour
+
+The clock stopped one minute before seven. Speak to Tavi at the clock tower in northern Emberport, Ash at the camp in the Chiming Wilds or Tock the brass owl at the end of the tracks. Face a keeper and press E. Repair the three time mirrors in any order. Use N to find a keeper under Places or choose another keeper at the top right during a conversation. When traveling between islands, follow the marker from the waygate.
+
+- Click a round mirror to turn it. You can also cycle with the arrow keys and press Enter to rotate. Send the beam from the left through every star to the diamond on the right. A beam can cross itself and use the same mirror twice.
+- H highlights one useful mirror. R resets this board. Press E or Esc to leave without losing progress. Practice on a restored mirror without changing its record.
+- When all three are lit, ring the bell at the tower. Press V for four views, H to hide the interface and Space or F2 to take a photo. You can explore the night market afterward. Visit Tavi to replay the festival or restore dusk. No real-world schedule applies.
+
 ### Sky courier
 
 Press F anywhere in Emberport, or face the orange glider on the western pier and press E. Click **Take off**, or press 1 for Sunrise gardens or 2 for Ember gorge. Space skips the countdown. Flights are free and optional.
@@ -306,4 +322,4 @@ Use Esc → **Save and return to title** to end a session. You return to Windres
 
 **Archive** moves the entire slot to a sibling folder named `Island-N-archive-…`. To restore it, close the game and back up the Islands directory. Once `Island-N` is free, copy the archive to that name and retain the original. If the game reports damage or an unfamiliar version, back up the files before making changes.
 
-The first save after loading a version 1–5 island keeps the old file with its version number, for example `island.json.v3-…`. Vault wins before version 4 count as untimed normal clears. Vault records from version 4 onward carry over. Version 5 keeps your lighthouse and deliveries. Earlier islands begin with a ruined tower. Older saves start with the Hearth sail and no flight records. Older builds cannot read new progress. To roll back, restore the pre-upgrade file in a separate copy of your backup.
+The first save after loading a version 1–6 island keeps the old file with its version number, for example `island.json.v3-…`. Vault wins before version 4 count as untimed normal clears. Vault records from version 4 onward carry over. Your lighthouse and deliveries carry over from version 5 onward. Flights and sail colors carry over from version 6 onward. Version 7 starts tracking the mirrors and festival. Older builds cannot read new progress. To roll back, restore the pre-upgrade file in a separate copy of your backup.

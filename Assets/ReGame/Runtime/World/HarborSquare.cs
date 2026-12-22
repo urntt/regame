@@ -26,7 +26,8 @@ namespace ReGame
             FlightSchool();
             Fountain();
             ClockBase = Land.Point(0,16.9f);
-            Town.Tower(Node(Root,"Emberport clock",ClockBase,Turn(180)),paint);
+            minuteHands = Town.Tower(Node(Root,"Emberport clock",ClockBase,Turn(180)),paint);
+            SetMinute(false);
             void Home(float x, float z, float yaw, int style)
             {
                 var point = Land.Point(x,z);

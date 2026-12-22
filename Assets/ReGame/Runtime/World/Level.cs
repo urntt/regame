@@ -19,6 +19,7 @@ namespace ReGame
         private readonly Transform wheel;
         private readonly Glider ray;
         public readonly LightStation Beacon;
+        public readonly List<ClockKeeper> Keepers = new List<ClockKeeper>();
         private Glider companion;
 
         public void Follow(Hero hero, float time, float dt, bool visible)
@@ -48,6 +49,9 @@ namespace ReGame
             if (zone == Region.Vault) Starfall();
             if (zone == Region.Harbor) Harbor();
             if (zone == Region.Wilds) ForestRoad();
+            for (int i = 0; i < PrismBoard.Count; i++)
+                if (PrismBoard.For((ClockSite)i).Region == zone)
+                    Keepers.Add(new ClockKeeper(Land,(ClockSite)i));
             foreach (var id in WindChimes.All)
                 if (WindChimes.Island(id) == zone) Bells.Add(new ChimeStand(Land,id));
             if (zone != Region.Vault) ray = new Glider(Land,0,1.19f);
@@ -62,11 +66,13 @@ namespace ReGame
             {
                 if (Zone == Region.Home && !plots) RestoreHome(game);
                 Beacon?.Apply(game);
+                if (Zone == Region.Harbor) ApplyHarbor(game,false);
                 foreach (var bell in Bells)
                     if (game.HasChime(bell.Id)) bell.Light(false);
             }
             Root.gameObject.SetActive(true);
             if (Zone == Region.Home) RefreshLamps();
+            else if (FestivalActive) UpdateLamps(Entry);
             else Shader.SetGlobalInteger("_WindLanternCount",0);
             Physics.SyncTransforms();
         }
@@ -137,7 +143,7 @@ namespace ReGame
 
         public void UpdateLamps(Vector3 eye)
         {
-            if (Zone != Region.Home || !lampDirty &&
+            if (Zone != Region.Home && !FestivalActive || !lampDirty &&
                 (lamps.Count <= nearest.Length || (eye-lastEye).sqrMagnitude < .144f)) return;
             lastEye = eye;
             lampDirty = false;
@@ -243,8 +249,10 @@ namespace ReGame
             Beacon?.Animate(time);
             ray?.Move(time);
             foreach (var bell in Bells) bell.Animate(time);
+            foreach (var keeper in Keepers) keeper.Animate(time);
             if (orrery) TurnStars(time);
             if (Merchant) HarborStep(time);
+            FestivalStep(time);
             if (forestDial) ForestStep(time);
             if (sails) sails.localRotation = Rot(0, 0, 30 + time * 13.6f);
             wheel.localRotation = Rot(0, 0, time * -7.6f);

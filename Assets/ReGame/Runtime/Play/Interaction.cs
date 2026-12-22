@@ -73,6 +73,7 @@ namespace ReGame
             site = null;
             fixture = null;
             chime = null;
+            keeper = null;
             atBeacon = false;
             atNavigator = atSchool = false;
             float best = Sight.Score(hero,level.Gate+Y(1.9f),1.65f,1.32f,3.08f,level.Portal);
@@ -132,6 +133,17 @@ namespace ReGame
                 if (score >= best) continue;
                 best = score;
                 chime = bell;
+                fixture = null;
+                site = null;
+                atGate = false;
+            }
+            foreach (var actor in level.Keepers)
+            {
+                float score = actor.Score(hero);
+                if (score >= best) continue;
+                best = score;
+                keeper = actor;
+                chime = null;
                 fixture = null;
                 site = null;
                 atGate = false;
@@ -271,6 +283,7 @@ namespace ReGame
             if (atGate && input.Action) { OpenMap(); return; }
             if (atBeacon && input.Action) { OpenBeacon(); return; }
             if (chime != null && input.Action) { RingBell(chime); return; }
+            if (keeper != null && input.Action) { BeginStory(); return; }
             if (atNavigator && input.Action) { OpenJournal(4); return; }
             if (atSchool && input.Action) { Go(Page.Hangar); return; }
             if (atMerchant && input.Action)

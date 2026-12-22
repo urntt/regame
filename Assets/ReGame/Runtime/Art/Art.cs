@@ -73,6 +73,8 @@ namespace ReGame
         public readonly Material Beam = Create("WindrestBeacon");
         public readonly Material Falls = Create("WindrestFalls");
         public readonly Material Atelier = Create("WindrestAtelier");
+        public readonly Material Pyrotechnics = Create("WindrestFireworks");
+        public readonly Material Paper = Create("WindrestPaper");
 
         public Palette()
         {
@@ -101,6 +103,8 @@ namespace ReGame
             UnityEngine.Object.Destroy(Beam);
             UnityEngine.Object.Destroy(Falls);
             UnityEngine.Object.Destroy(Atelier);
+            UnityEngine.Object.Destroy(Pyrotechnics);
+            UnityEngine.Object.Destroy(Paper);
         }
     }
 }

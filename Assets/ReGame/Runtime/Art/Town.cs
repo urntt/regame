@@ -128,8 +128,9 @@ namespace ReGame
             m.Spawn(wall,"Townhouse",palette.Surface);
         }
 
-        public static void Tower(Transform root, Palette palette)
+        public static Transform[] Tower(Transform root, Palette palette)
         {
+            var hands = new Transform[4];
             var m = new MeshDraft(12000);
             m.Cone(Y(-.56f),Y(11),3.47f,2.97f,Stucco,8,Mathf.PI/8);
             m.Cone(Y(-.56f),Y(1.05f),3.74f,3.55f,C(0x9f7b66),8,Mathf.PI/8);
@@ -147,15 +148,22 @@ namespace ReGame
                 {
                     var face = V(0,8.966f,3.047f);
                     m.Pipe(face-Vector3.forward*.406f,face,1.333f,Cobalt,24);
+                    m.Glow = -1.68f;
                     m.Ring(face+Vector3.forward*.026f,Vector3.forward,1.268f,.102f,Gold);
                     for (int k = 0; k < 12; k++)
                     {
-                        var hand = Rot(0,0,30*k);
-                        m.Block(face+hand*Y(.986f)+Vector3.forward*.046f,V(.086f,.212f,.126f),Cream,hand);
+                        var tick = Rot(0,0,30*k);
+                        m.Block(face+tick*Y(.986f)+Vector3.forward*.046f,V(.086f,.212f,.126f),Cream,tick);
                     }
-                    m.Beam(face,face+V(.771f,.48f,.078f),.095f,.112f,Gold);
-                    m.Beam(face,face+V(-.45f,.476f,.053f),.145f,.133f,Paper);
-                    m.Gem(face+Vector3.forward*.082f,Vector3.one*.139f,Gold);
+                    m.Beam(face+Vector3.forward*.047f,face+V(.337f,-.589f,.068f),.123f,.135f,Paper);
+                    m.Gem(face+Vector3.forward*.118f,Vector3.one*.139f,Gold);
+                    m.Glow = 0;
+                    var minute = new MeshDraft { Glow = -1.54f };
+                    minute.Block(Y(.384f),V(.086f,1.075f,.081f),Gold);
+                    minute.Gem(Y(.882f),V(.113f,.173f,.063f),Cream,4,2,0);
+                    Transform hand = minute.Spawn(root,"Minute hand",palette.Surface);
+                    hand.localPosition = Turn(45*j)*(face+Vector3.forward*.139f);
+                    hands[j/2] = hand;
                 }
                 m.Pipe(V(1.396f,11.167f,2.856f),V(1.396f,14.218f,2.856f),.193f,Walnut,6);
                 m.Pop();
@@ -174,6 +182,7 @@ namespace ReGame
             m.Wind = .69f;
             m.Tri(Y(24.3f),Y(22.97f),V(4,23.84f,.2f),Red,Coral,Gold,Vector3.back,true);
             m.Spawn(root,"Belfry",palette.Surface);
+            return hands;
         }
     }
 }

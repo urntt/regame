@@ -9,7 +9,7 @@ namespace ReGame
     {
         Title, Slots, Archive, Options, Play, Pause, Journal, Map, Craft, Shop, Storage, Workshop,
         Manual, Down, Victory, Quit, Reset, Rest, Relay, Photo, Beacon, Overlook,
-        Hangar, Flight, FlightPause, FlightResults, Atlas, Fitting
+        Hangar, Flight, FlightPause, FlightResults, Atlas, Fitting, Story, Prism, Festival
     }
 
     internal enum ActionId
@@ -21,7 +21,8 @@ namespace ReGame
         SelectChime, GuideChime, Ray, Song, RestAt, CollectAll, RetrySave, SaveCopy,
         SelectOrder, Fulfill, SelectSignal, Admire,
         TakeOff, PilotStyle, RetryFlight, Land, FlightPhoto, Atlas, GlobalMap, MapLayer, FollowMark, ClearMark,
-        Batch, Packing, Pack, Fitting, TryBlade, TryCoat, TryRelic, ApplySet, ResetSet, Portrait
+        Batch, Packing, Pack, Fitting, TryBlade, TryCoat, TryRelic, ApplySet, ResetSet, Portrait,
+        Listen, SeekKeeper, OpenPrism, TurnMirror, RestoreDials, ClockHint, RingClock, EndFestival, Angle
     }
 
     internal readonly struct ActionKey : IEquatable<ActionKey>
@@ -399,7 +400,7 @@ namespace ReGame
             if (hot && main) Border(x-3,y-3,w+6,h+6,Edge,1,9);
             float offset = icon == Icon.None ? 0 : h * .66f;
             if (offset > 0) IconAt(icon,x+offset*.67f,y+h*.5f,h*.55f,
-                icon <= Icon.Eclipse && enabled ? Color.white : accent);
+                (icon <= Icon.Eclipse || icon == Icon.Clock) && enabled ? Color.white : accent);
             Mid(x+8+offset,y,w-16-offset,h,text,h < 40 ? 16 : 19,accent,main || hot);
         }
 

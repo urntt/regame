@@ -24,7 +24,8 @@ namespace ReGame.Tests
             UnlockSignals, InvalidBeacon, CourseGeometry, FlightClock, FlightBoundaries, PilotGrades,
             FlightRecords, PilotColors, FlightRecovery, InvalidFlights,
             TonicBatch, BatchLimits, TonicPlan, PackCabin, PackPrerequisites, PackCapacity, StalePacking,
-            ReadOnlyFitting, InvalidLoadouts, EquipTogether, GearMatchesPreview
+            ReadOnlyFitting, InvalidLoadouts, EquipTogether, GearMatchesPreview,
+            PrismPaths, AllHintsTerminate, MirrorPermissions, LanternSequence, InvalidClockwork
         };
 
         private static void Assert(bool condition, string message = "Unexpected state")

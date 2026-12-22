@@ -20,6 +20,7 @@ namespace ReGame
         public readonly Building Facility;
         public readonly ChimeStand Bell;
         public readonly Enemy Enemy;
+        public readonly ClockKeeper Keeper;
         private readonly Vector3 anchor;
         public Vector3 Target => Enemy != null ? Enemy.Center : anchor;
         public ChartLayer Layer => Kind switch
@@ -44,6 +45,10 @@ namespace ReGame
         public ChartPoint(Building facility) : this(Landmark.Facility,facility.Position) => Facility = facility;
         public ChartPoint(ChimeStand bell) : this(Landmark.Bell,bell.Target) => Bell = bell;
         public ChartPoint(Enemy foe) : this(Landmark.Enemy,foe.Center) => Enemy = foe;
+        public ChartPoint(ClockKeeper keeper) : this(keeper.Site switch
+        {
+            ClockSite.Tower => Landmark.Clock, ClockSite.Camp => Landmark.Camp, _ => Landmark.Mine
+        },keeper.Target) => Keeper = keeper;
 
         public bool Matches(ChartPoint other) => other != null && Kind == other.Kind &&
             (Enemy != null ? Enemy == other.Enemy : Facility != null ? Facility.Id == other.Facility.Id : anchor == other.anchor);
@@ -74,18 +79,15 @@ namespace ReGame
                     points.Add(new ChartPoint(Landmark.Navigator,level.NavigatorTarget));
                     points.Add(new ChartPoint(Landmark.School,level.SchoolTarget));
                     points.Add(new ChartPoint(Landmark.Quay,level.Boarding.position+Y(1.22f)));
-                    points.Add(new ChartPoint(Landmark.Clock,level.ClockBase+Y(2)));
                     break;
                 case Region.Wilds:
-                    if (level.Campfire is Vector3 camp) points.Add(new ChartPoint(Landmark.Camp,camp));
-                    var p = Level.MiningTrack(1);
-                    points.Add(new ChartPoint(Landmark.Mine,level.Land.Point(p.x,p.z)+Y(1.14f)));
                     points.Add(new ChartPoint(Landmark.Ruins,level.Ruins+Y(1.47f)));
                     break;
                 case Region.Vault:
                     points.Add(new ChartPoint(Landmark.Altar,Y(1)));
                     break;
             }
+            foreach (var keeper in level.Keepers) points.Add(new ChartPoint(keeper));
             foreach (var site in level.Sites)
                 if (site.Available || site.Deadline > 0) points.Add(new ChartPoint(site));
             foreach (var house in level.Houses)

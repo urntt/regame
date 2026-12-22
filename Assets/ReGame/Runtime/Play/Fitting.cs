@@ -33,8 +33,7 @@ namespace ReGame
         {
             fitting.Release();
             fitting = null;
-            sky.Set(level.Zone,level.Eclipse);
-            if (level.Zone == Region.Home) sky.Daylight(SkyTime);
+            IslandLighting();
         }
 
         private PlanTarget? MissingGear()

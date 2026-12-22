@@ -145,7 +145,7 @@ namespace ReGame
                         Oval(Milk,32+18*Mathf.Cos(angle),31+18*Mathf.Sin(angle),j%3 == 0 ? 2 : 1);
                     }
                     Line(Milk,32,31,32,17,4);
-                    Line(Milk,32,31,43,37,4);
+                    Line(Milk,32,31,26,41,4);
                     Oval(Yellow,32,31,4);
                     break;
                 case Icon.Mill:

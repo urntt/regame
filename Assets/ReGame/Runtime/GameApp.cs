@@ -74,8 +74,10 @@ namespace ReGame
         private void Travel(Region zone, bool eclipse = false)
         {
             if (eclipse && (zone != Region.Vault || game?.EclipseOpen != true)) return;
+            if (level?.FestivalActive == true) sounds.StopToll();
             site = null;
             chime = null;
+            keeper = null;
             atGate = atMerchant = atPier = atNavigator = atBeacon = atSchool = false;
             preview?.Erase();
             preview = targeted = fixture = station = null;
@@ -103,7 +105,7 @@ namespace ReGame
             }
             level.Arrive(game,worldClock,eclipse);
             waypoint = null;
-            sky.Set(zone,eclipse);
+            IslandLighting();
             hero.Warp(level.Entry,0,zone == Region.Harbor ? -4 : 6);
             Engage();
             if (game != null)
@@ -159,11 +161,12 @@ namespace ReGame
             page = next;
             bool playing = page == Page.Play;
             bool looking = playing || page is Page.Photo or Page.Flight;
-            hero.Display(game != null && airway == null && fitting == null);
+            hero.Display(game != null && airway == null && fitting == null && !InStory);
             if (game == null) TitlePose();
             else if (airway != null) FlightPose();
             else if (fitting != null) fitting.Pose(eyes,worldTime,hero.Motion);
             else if (next == Page.Overlook) BeaconPose();
+            else if (InStory) StoryPose();
             else hero.Pose(0);
             Cursor.lockState = !looking || reviewing ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = !looking || reviewing;
@@ -201,6 +204,11 @@ namespace ReGame
                 case Page.FlightPause: Go(Page.Flight); break;
                 case Page.FlightResults: LeaveFlight(); break;
                 case Page.Overlook: Go(Page.Beacon); break;
+                case Page.Prism:
+                    if (!clockPractice) profiles.Flush(Now);
+                    Go(Page.Story);
+                    break;
+                case Page.Festival: Go(Page.Story); break;
                 case Page.Fitting: Go(fittingOrigin); break;
                 case Page.Title: Go(Page.Quit); break;
                 case Page.Quit:
@@ -262,6 +270,15 @@ namespace ReGame
                 case ActionId.ResetSet:
                 case ActionId.ApplySet: ChangeSet(action); break;
                 case ActionId.Portrait: TakePhoto(); break;
+                case ActionId.Listen: storyDetail = !storyDetail; break;
+                case ActionId.SeekKeeper: SeekKeeper((ClockSite)action.Value); break;
+                case ActionId.OpenPrism: OpenPrism(); break;
+                case ActionId.TurnMirror:
+                case ActionId.RestoreDials:
+                case ActionId.ClockHint: AdjustPrism(action); break;
+                case ActionId.RingClock: RingClock(true); break;
+                case ActionId.EndFestival: RingClock(false); break;
+                case ActionId.Angle: NextFestivalView(); break;
                 case ActionId.TakeOff: TakeOff((SkyRoute)action.Value); break;
                 case ActionId.PilotStyle: PilotStyle((Finish)action.Value); break;
                 case ActionId.RetryFlight: RetryFlight(); break;
@@ -348,7 +365,8 @@ namespace ReGame
             AgeNotices(dt);
             if (fitting != null) fitting.Pose(eyes,worldTime,hero.Motion);
             else if (airway == null) UpdateIsland(dt);
-            sounds.Tick(dt,level,hero,page,prefs.Music,encounter?.Fighting == true,level.Zone == Region.Home && sky.Night,
+            sounds.Tick(dt,level,hero,page,prefs.Music,encounter?.Fighting == true,level.Zone == Region.Home && sky.Night ||
+                level.FestivalActive && airway == null,
                 run?.Accelerating == true);
             if (reviewing) return;
             profiles.Tick(Now);
@@ -359,12 +377,15 @@ namespace ReGame
         {
             PrepareChart();
             level.Step(worldTime);
+            if (level.FestivalActive && level.Festival.Burst && page is Page.Play or Page.Festival)
+                sounds.Sound(Cue.Firework,page == Page.Festival ? .48f : .27f,level.Festival.Pan);
             if (page == Page.Overlook) BeaconPose();
-            if (game != null) level.Follow(hero,worldTime,dt,game.RayFollowing && !building &&
+            if (InStory) StoryPose();
+            if (game != null) level.Follow(hero,worldTime,dt,game.RayFollowing && !building && !InStory &&
                 encounter?.Fighting != true && page is not (Page.Down or Page.Victory));
-            if (game != null && level.Zone == Region.Home)
+            if (game != null && (level.Zone == Region.Home || level.FestivalActive))
             {
-                sky.Daylight(SkyTime);
+                if (level.Zone == Region.Home) sky.Daylight(SkyTime);
                 level.UpdateLamps(eyes.transform.position);
             }
             foreach (var house in level.Houses) house.Animate(worldTime,dt);
@@ -374,6 +395,7 @@ namespace ReGame
         private void Step(PlayerInput input, float dt)
         {
             if (page == Page.Atlas) { AtlasInput(input); return; }
+            if (InStory) { StoryInput(input); return; }
             if (page == Page.Fitting) { FittingInput(input,dt); return; }
             if (page == Page.Map && input.LocalMap) { OpenAtlas(); return; }
             if (airway != null && page != Page.Quit) { PilotInput(input,dt); return; }
@@ -425,7 +447,7 @@ namespace ReGame
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || ui == null) return;
-            if (takingPhoto && page is Page.Photo or Page.Overlook or Page.FlightPause or Page.Fitting) return;
+            if (takingPhoto && page is Page.Photo or Page.Overlook or Page.FlightPause or Page.Fitting or Page.Festival) return;
 #if REGAME_QA
             long paintStart = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
@@ -453,6 +475,9 @@ namespace ReGame
                 case Page.Relay: RelayMenu(); break;
                 case Page.Beacon: Logbook(); break;
                 case Page.Overlook: Overlook(); break;
+                case Page.Story: Story(); break;
+                case Page.Prism: Prism(); break;
+                case Page.Festival: if (!hideFestival) FestivalMenu(); break;
                 case Page.Hangar: Hangar(); break;
                 case Page.Flight: FlightHud(); break;
                 case Page.FlightPause: FlightBreak(); break;

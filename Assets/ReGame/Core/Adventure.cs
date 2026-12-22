@@ -8,7 +8,7 @@ namespace ReGame.Core
     [Serializable]
     public sealed class Profile
     {
-        public const int Version = 6;
+        public const int Version = 7;
         public int Schema;
         public int[] Bag, Storage, Collected, Xp, Defeated;
         public int Coins, HighestBlade, HighestCoat, Blade, Coat, Goals, Visited, TotalTrades, Harvested;
@@ -20,6 +20,8 @@ namespace ReGame.Core
         public int Deliveries;
         public FlightRecord[] Flights;
         public Finish Sail;
+        public int[] Dials;
+        public HarborLight Harbor;
         public bool RayJoined, RayResting;
         public Relic Equipped;
         public long Started, Saved;
@@ -64,6 +66,12 @@ namespace ReGame.Core
                 Sail = Finish.Hearth;
                 Schema = 6;
             }
+            if (Schema == 6)
+            {
+                Dials = new int[PrismBoard.Count];
+                Harbor = HarborLight.Waiting;
+                Schema = 7;
+            }
             return Schema == Version;
         }
 
@@ -76,6 +84,7 @@ namespace ReGame.Core
             result.Xp = (int[])Xp.Clone();
             result.Defeated = (int[])Defeated.Clone();
             result.Flights = (FlightRecord[])Flights.Clone();
+            result.Dials = (int[])Dials.Clone();
             result.Buildings = new List<Structure>(Buildings);
             return result;
         }
@@ -123,7 +132,7 @@ namespace ReGame.Core
         {
             if (Schema != Version || Started < 1 || Saved < Started || NextId < 1 || NextId == int.MaxValue ||
                 Coins < 0 || Coins > MaxCoins || Harvested < 0 || TotalTrades < 0 || Goals < 0 || Visited < 0 ||
-                !WindChimes.Valid(Chimes,RayJoined,RayResting) ||
+                !PrismBoard.Valid(Dials,Harbor,Visited) || !WindChimes.Valid(Chimes,RayJoined,RayResting) ||
                 Blade < 0 || HighestBlade < Blade || HighestBlade > MaxTier ||
                 Coat < 0 || HighestCoat < Coat || HighestCoat > MaxTier ||
                 !Owns(Equipped) || (Relics & 1) == 0 || (uint)Relics >= (1u << (int)Relic.Eclipse) ||
@@ -149,7 +158,8 @@ namespace ReGame.Core
                 Schema = Profile.Version, Started = now, Saved = now, NextId = 1,
                 Coins = 20, Relics = 1, Visited = 1, Buildings = new List<Structure>(),
                 Bag = new int[Items.Count], Storage = new int[Items.Count], Collected = new int[Items.Count],
-                Defeated = new int[4], Xp = new int[3], Flights = new FlightRecord[FlightCourse.Count]
+                Defeated = new int[4], Xp = new int[3], Flights = new FlightRecord[FlightCourse.Count],
+                Dials = new int[PrismBoard.Count]
             };
             data.Bag[(int)Item.Berry] = 5;
         }

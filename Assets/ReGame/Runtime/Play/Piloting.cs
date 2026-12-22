@@ -28,6 +28,7 @@ namespace ReGame
         private void TakeOff(SkyRoute route)
         {
             if (page != Page.Hangar || !level.School || airway != null) return;
+            sounds.StopToll();
             profiles.Flush(Now);
             fx.Reset();
             level.Root.gameObject.SetActive(false);
@@ -58,7 +59,7 @@ namespace ReGame
             airway = null;
             run = null;
             level.Root.gameObject.SetActive(true);
-            sky.Set(level.Zone);
+            IslandLighting();
             Physics.SyncTransforms();
             Go(Page.Hangar);
             bannerTime = 0;

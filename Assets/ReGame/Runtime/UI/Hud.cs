@@ -29,12 +29,14 @@ namespace ReGame
             DrawNotices();
             fx.DrawNumbers(ui,encounter?.Boss is { Alive: true, Aggressive: true } ? 207 : 107);
             ExplorationLabels();
+            if (level.Keepers.Count > 0) KeeperLabels();
             if (level.Merchant) MerchantLabel();
             if (chime != null)
                 Prompt(BellName(chime.Id),game.HasChime(chime.Id) ? T("再听一次","Play again") :
                     T("鸣响","Ring")+"  "+SongProgress,"E",Icon.Chime);
             else if (atBeacon && !building) Prompt(BeaconName,T("航运簿","Logbook"),"E",Icon.Lighthouse);
             else if (atSchool) Prompt(Courier,T("选择航线","Choose a course"),"E",Icon.Wings);
+            else if (keeper != null) Prompt(KeeperName(keeper.Site),LanternHour,"E",Icon.Clock);
             else if (atNavigator) Prompt(T("弥拉","Mira"),T("云鳐的归航曲","Song of the cloud rays"),"E",Icon.Ray);
             else if (site != null)
                 Prompt(NameOf(site.Kind),T("按住采集","Hold to gather"),"E",(Icon)site.Kind,1-(float)site.Remaining/site.Hits);

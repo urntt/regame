@@ -61,6 +61,12 @@ Save and clock adapters ──> interfaces defined by gameplay needs
 - [ChartGrid](../../Assets/ReGame/Runtime/World/ChartGrid.cs) 负责从世界 XZ 平面映射到北向地图，按岛屿地形、吊桥跨度和码头碰撞体判断坐标。[ReliefChart](../../Assets/ReGame/Runtime/Art/ReliefChart.cs) 逐行生成不含交互对象的底图。每个区域首次访问分帧准备，上传后不保留 CPU 像素，退出存档时释放纹理。
 - [IslandChart](../../Assets/ReGame/Runtime/World/IslandChart.cs) 每次打开时重新枚举现有地点。列表优先选择最近可用目标，地图支持指定同类的其他对象。临时路标用当前关卡对象引用，检查其是否存在和可用。换岛时清除路标，材料计划和风铃追踪单独保留。地图只在当前区域选择目标，跨岛移动仍由群岛航图处理。
 
+### 七点的灯
+
+[PrismBoard](../../Assets/ReGame/Core/PrismBoard.cs) 以固定行序给镜片编号，档案中的位表示相对初始朝向是否旋转过。入射光经过镜面时交换两个方向分量，斜杠还会反转符号。用经过的格子集合去重星晶，并从光路上找出第一块偏离标准解的镜片。实际光路满足出口与星晶条件即可通关，不要求摆法与标准解完全相同。
+
+首次修复通过 Adventure 写入，练习仅在 [Clockwork](../../Assets/ReGame/Runtime/Play/Clockwork.cs) 中调用同一套光路规则。地图、准星与对话共用 ClockKeeper 的位置。只有点灯后的晚霞港会生成 [灯会场景](../../Assets/ReGame/Runtime/World/LanternFestival.cs)。灯笼和烟花各使用一个静态批次，由着色器计算上升与散落。退出档位时随岛屿回收。见 [RFC 0006](../rfcs/0006-lantern-hour.md)。
+
 ### 测试边界
 
 - **建造**。角色脚下和已有建筑占用的空间不能重复放置。预览转为正式放置时重新核对资源和位置，拒绝时不扣材料。

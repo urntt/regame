@@ -8,7 +8,7 @@ namespace ReGame
         Tap, Turn, Toggle, Denied, Boots, Paving, Jump, Land, Dash, Parry, Swing, Burst,
         Impact, Critical, Hurt, Down, Alert, Warning, Shot, Quake, Vanish, Win, Travel,
         Chop, Chip, Mine, Bush, Take, Place, Salvage, Door, Forge, Exchange, Upgrade, Heal,
-        Progress, Wind, Birds, Cricket, Fire, Spring, Gate, Bell, Melody
+        Progress, Wind, Birds, Cricket, Fire, Spring, Gate, Bell, Melody, Toll, Firework
     }
 
     internal static class SoundDesign
@@ -27,6 +27,8 @@ namespace ReGame
                 Cue.Win => 3.15f,
                 Cue.Bell => 2.4f,
                 Cue.Melody => 4.6f,
+                Cue.Toll => 9.58f,
+                Cue.Firework => 1.45f,
                 Cue.Down or Cue.Travel or Cue.Progress or Cue.Upgrade or Cue.Birds => 1.85f,
                 Cue.Alert or Cue.Burst or Cue.Cricket or Cue.Warning or Cue.Forge => 1.1f,
                 Cue.Tap or Cue.Boots or Cue.Paving or Cue.Land or Cue.Jump or Cue.Chop => .28f,
@@ -35,6 +37,34 @@ namespace ReGame
             var w = new Wave(length);
             switch (cue)
             {
+                case Cue.Toll:
+                    for (int i = 0; i < 7; i++)
+                    {
+                        float at = i*.871f;
+                        w.Thud(at,102,.039f);
+                        w.Air(at,.26f,270,2150,.13f);
+                        w.Tone(at,3.13f,146.83f,.101f,3.29f,0,.017f,.46f);
+                        w.Tone(at,2.86f,293.66f,.129f,3,0,.012f,.56f);
+                        w.Tone(at,2.19f,296.21f,.062f,4.87f);
+                        w.Tone(at,1.86f,352.19f,.071f,5.46f);
+                        w.Tone(at,2.19f,442.79f,.074f,4.77f);
+                        w.Tone(at,2.43f,587.66f,.041f,4.14f);
+                        w.Tone(at,1.36f,872.66f,.049f,5);
+                        w.Tone(at,.842f,1254.6f,.057f,5.26f);
+                        w.Tone(at,.914f,1756.4f,.044f,6);
+                        w.Tone(at,1.62f,633.1f,.052f,4.39f);
+                        w.Tone(at+.216f,2.67f,296.5f,.033f,2.88f,0,.031f,.61f);
+                        w.Tone(at+.337f,2.5f,438.76f,.027f,3.7f,0,.053f,.81f);
+                    }
+                    Flourish(w,6.032f,.252f,.062f,76,78,81,83,86,90,93);
+                    break;
+                case Cue.Firework:
+                    w.Thud(.033f,84,.189f);
+                    w.Air(.074f,1.27f,67,534,.424f,3,.054f);
+                    w.Air(.004f,.481f,450,2643,.203f,5,.021f);
+                    for (int i = 0; i < 19; i++)
+                        w.Air(.217f+i*.041f,.026f,691,3579,.062f,4);
+                    break;
                 case Cue.Bell:
                     w.Chime(0,81,.163f,2.29f);
                     w.Tone(.007f,1.77f,Wave.Pitch(69),.096f,3);
