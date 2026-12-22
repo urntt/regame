@@ -129,6 +129,7 @@ namespace ReGame
         private void PauseMenu()
         {
             Dim(.48f);
+            if (profiles.Failed) { SaveProblem(); return; }
             float w = 390, h = 596, x = ui.X-w/2, y = ui.Y-h/2;
             ui.Sheet(x,y,w,h);
             ui.IconAt(Icon.Crest,ui.X,y+56,79,Honey);
@@ -141,8 +142,32 @@ namespace ReGame
             ui.Button(x+45,y+379,300,45,T("设置","Settings"),ActionId.Options);
             ui.Button(x+45,y+435,300,45,T("保存并回主菜单","Save and return to title"),ActionId.ReturnToTitle);
             ui.Button(x+45,y+491,300,45,T("离开游戏","Quit game"),ActionId.Quit);
-            ui.Mid(x,y+546,w,30,profiles.Failed ? T("仍未保存","Unsaved changes") :
-                T("进度已保存   ·   助手仍在工作","Saved   ·   Helpers keep working"),15,profiles.Failed ? Sunset : Sea);
+            ui.Mid(x,y+546,w,30,T("进度已保存   ·   助手仍在工作","Saved   ·   Helpers keep working"),15,Sea);
+        }
+
+        private void SaveProblem()
+        {
+            const float w = 548, h = 552;
+            float x = ui.X-w/2, y = ui.Y-h/2;
+            ui.Sheet(x,y,w,h);
+            ui.IconAt(Icon.Save,ui.X,y+52,54,Sunset);
+            ui.Mid(x+25,y+89,w-50,42,T($"岛屿 0{profiles.Active+1} 未能保存",
+                $"Island 0{profiles.Active+1} could not be saved"),27,Ivory,true);
+            string cause = profiles.ChangedElsewhere ?
+                T("另一窗口或应用改动了岛屿文件。当前进度仍在内存中，游戏会保留磁盘上的版本。",
+                    "Another window or app changed this island. Your progress is in memory. The existing file will be kept.") :
+                T("当前进度仍在内存中。请检查剩余空间、写入权限，以及是否有其他窗口正在使用这座岛。",
+                    "Progress is in memory. Check free space, file permissions and whether another window has this island open.");
+            ui.Para(x+50,y+149,w-100,93,cause,18,Pearl);
+            int spare = profiles.Spare;
+            ui.Button(x+50,y+254,w-100,51,T("重新保存","Retry save"),ActionId.RetrySave,true);
+            string copy = spare >= 0 ? T($"另存并切换到岛屿 0{spare+1}",$"Save a copy and switch to island 0{spare+1}") :
+                T("没有可用的空位","No free slots");
+            ui.Button(x+50,y+318,w-100,48,copy,new ActionKey(ActionId.SaveCopy,spare),false,Icon.None,spare >= 0);
+            ui.Mid(x+31,y+373,w-62,31,T("另存只使用空位，原存档会保留。","A copy uses an empty slot and keeps the original."),15,Muted);
+            ui.Button(x+50,y+429,217,48,T("继续旅程","Resume"),ActionId.Resume);
+            ui.Button(x+w-267,y+429,217,48,T("离开游戏","Quit game"),ActionId.Quit);
+            ui.Mid(x+33,y+495,w-66,31,T("退出前请先保存进度。","Save progress before quitting."),16,Sunset,true);
         }
 
         private void Confirm()
@@ -164,7 +189,8 @@ namespace ReGame
             ui.Button(x+50,y+h-84,205,49,T("取消","Cancel"),ActionId.Back);
             ui.Button(x+w-255,y+h-84,205,49,archive ? T("确认归档","Archive") :
                 loss ? T("放弃进度并退出","Quit without saving") : T("退出","Quit"),
-                archive ? ActionId.ConfirmArchive : ActionId.ConfirmQuit,true,Icon.None,true,archive || loss);
+                archive ? (ActionKey)ActionId.ConfirmArchive : new ActionKey(ActionId.ConfirmQuit,loss ? 1 : 0),
+                true,Icon.None,true,archive || loss);
         }
 
         private void Options()

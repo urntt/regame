@@ -32,6 +32,7 @@
 - PlayMode 中先复现了第一人称换工具和隐藏父对象下的网格泄漏。调整 RuntimeMesh 的初始化顺序后，两项回归测试均通过，PlayMode 共 25 项。
 - [Windows 基准](development/performance.md)覆盖 1920×1080 夜间建造、六次往返和整场星蚀。两段平均 119.5 FPS，返岛同步耗时约 100 毫秒，星蚀结算帧 70.54 毫秒。下一步验证重复切岛和首次结算的改善空间。
 - [切岛复用](rfcs/0003-island-views.md)接入后 PlayMode 27 项通过。Windows Review 通过 `crossings`、`home`、`trial`、`chimes`、`plans`、`journey` 和 `resume`，验证冷却、预览回收、切换存档、重复挑战及跨进程重开。静态几何释放 CPU 副本后，六次返岛 4.63–6.03 毫秒，网格数稳定。私有内存采样峰值比基准高，首访和界面初次绘制仍有开销。
-- 逐帧准备字形后 Windows Review 通过 `lettering`、`ui` 和 `performance`，星蚀结算帧降到 12.45 毫秒。复看此前家园测试的截图发现曾出现一次写盘失败，后续写入和重开成功。需要复现暂时占用并将未预期的失败纳入测试。
+- 逐帧准备字形后 Windows Review 通过 `lettering`、`ui` 和 `performance`，星蚀结算帧降到 12.45 毫秒。
+- [写盘修复](decisions/README.md#d025)前在 Windows 重现错误 1175、临时锁冲突和自动重试未及时发生。独立 .NET 与 EditMode 现各 46 项通过，覆盖相同内容重复备份和外部创建或改变临时档。Windows Review `storage` 在 1280×720、1024×768、1920×1080 各连续保存 420 次，通过临时占用、持续锁、并发改写、重试和另存。复验了 `home`、`build`、`battle`、`journey`、`resume` 和第 1 至 3 版测试档迁移。非预期保存警告会使验证失败。
 - 内容规模、离线收益、存档周期和其他硬件的性能仍需实际试玩。按[待确认事项](decisions/review.md)逐项核对。
 - 仓库未配置自动化 CI。Git 远端状态以当前分支和远端记录为准。后续交接按阶段更新本文，历史理由保留在决策记录中。

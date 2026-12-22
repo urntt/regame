@@ -6,6 +6,11 @@ namespace ReGame.Core
 {
     public enum LoadState { Empty, Ready, Recovered, Damaged, Newer, Inaccessible }
 
+    public sealed class IslandChangedException : IOException
+    {
+        public IslandChangedException() : base("Another session changed this island.") { }
+    }
+
     /// <summary>
     /// Transactional single-slot storage. The platform supplies the profile codec and directory.
     /// An unrecognized or unreadable save blocks writes. Recovery preserves the original for inspection.
@@ -19,6 +24,9 @@ namespace ReGame.Core
         private bool writable;
         private bool recovering;
         private bool restorePending;
+        private bool openedEmpty;
+        private string recoveryPath;
+        private byte[] recoveryBytes, ownPending;
         private byte[] observed;
         private byte[] beforeMigration;
         private int previousVersion;
@@ -55,6 +63,11 @@ namespace ReGame.Core
                 if (parsed.Schema > Profile.Version) return LoadState.Newer;
                 int source = parsed.Schema;
                 if (!parsed.Migrate() || !parsed.IsValid()) return LoadState.Damaged;
+                if (file != path)
+                {
+                    recoveryPath = file;
+                    recoveryBytes = bytes;
+                }
                 if (source != Profile.Version)
                 {
                     beforeMigration = bytes;
@@ -76,8 +89,9 @@ namespace ReGame.Core
         /// <summary>Read primary, then the last confirmed version or a complete first save interrupted before rename.</summary>
         public LoadState Load(out Profile result)
         {
-            writable = recovering = restorePending = false;
-            beforeMigration = null;
+            writable = recovering = restorePending = openedEmpty = false;
+            beforeMigration = recoveryBytes = ownPending = null;
+            recoveryPath = null;
             LoadState state = Inspect(path, out result);
             if (state == LoadState.Ready) { writable = true; return state; }
             if (state == LoadState.Newer || state == LoadState.Inaccessible) return state;
@@ -93,8 +107,15 @@ namespace ReGame.Core
                 if (other == LoadState.Newer || other == LoadState.Inaccessible) return other;
                 if (other == LoadState.Damaged) state = LoadState.Damaged;
             }
-            writable = state == LoadState.Empty;
+            writable = openedEmpty = state == LoadState.Empty;
             return state;
+        }
+
+        private static bool SameFile(string file, byte[] expected)
+        {
+            var info = new FileInfo(file);
+            return info.Exists && expected != null && info.Length == expected.Length &&
+                expected.AsSpan().SequenceEqual(File.ReadAllBytes(file));
         }
 
         private void CheckUnchanged()
@@ -102,7 +123,12 @@ namespace ReGame.Core
             var current = new FileInfo(path);
             if ((current.Exists ? current.Length : -1) != observedSize ||
                 (observed != null && !observed.AsSpan().SequenceEqual(File.ReadAllBytes(path))))
-                throw new IOException("Another session changed this island.");
+                throw new IslandChangedException();
+            if (recovering && !SameFile(recoveryPath,recoveryBytes)) throw new IslandChangedException();
+            // A competing first save can leave a valid pending file without ever creating the primary.
+            if (openedEmpty && (File.Exists(path+".bak") ||
+                File.Exists(path+".pending") && !SameFile(path+".pending",ownPending)))
+                throw new IslandChangedException();
         }
 
         /// <summary>Save a validated profile or throw an IO/format error without discarding the last good copy.</summary>
@@ -116,6 +142,9 @@ namespace ReGame.Core
             Directory.CreateDirectory(directory);
             using var access = new FileStream(directory + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
             CheckUnchanged();
+            // Only deduplicate after verifying the live file. A stale no-op must still report a conflict.
+            if (!recovering && beforeMigration == null && observed != null && observed.AsSpan().SequenceEqual(bytes))
+                return;
             if (beforeMigration != null)
             {
                 // Automatic saves rotate .bak quickly. Keep the pre-upgrade bytes separately.
@@ -132,21 +161,26 @@ namespace ReGame.Core
                 // A second interruption must leave this first valid save discoverable by Load.
                 if (File.Exists(path + ".bak")) File.Move(path + ".bak", UniqueName("backup"));
                 File.Move(pending, path + ".bak");
+                recoveryPath = path+".bak";
                 restorePending = false;
             }
             else if (recovering && File.Exists(pending)) File.Move(pending, UniqueName("pending"));
-            using (var stream = new FileStream(pending, FileMode.Create, FileAccess.Write, FileShare.None))
+            var mode = openedEmpty && ownPending == null ? FileMode.CreateNew : FileMode.Create;
+            using (var stream = new FileStream(pending,mode,FileAccess.Write,FileShare.None))
             {
                 stream.Write(bytes, 0, bytes.Length);
                 stream.Flush(true);
+                if (openedEmpty) ownPending = bytes;
             }
-            if (File.Exists(path))
+            if (observedSize >= 0)
                 File.Replace(pending, path, recovering ? UniqueName("previous") : path + ".bak");
             else
                 File.Move(pending, path);
             observed = bytes;
             observedSize = bytes.Length;
-            recovering = false;
+            recovering = openedEmpty = false;
+            recoveryPath = null;
+            recoveryBytes = ownPending = null;
         }
 
         private string UniqueName(string purpose) => path + "." + purpose + "-" + Guid.NewGuid().ToString("N");

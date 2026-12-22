@@ -25,6 +25,10 @@ namespace ReGame.Tests
             RuleCases.Storage(profile => JsonUtility.ToJson(profile), JsonUtility.FromJson<Profile>);
 
         [Test]
+        public void DuplicateSavesPreserveTheOlderRevisionAndDetectStaleData() =>
+            RuleCases.PreservePreviousSave(profile => JsonUtility.ToJson(profile), JsonUtility.FromJson<Profile>);
+
+        [Test]
         public void UnitySaveCodecMigratesAndPreservesV1() =>
             RuleCases.Migration(profile => JsonUtility.ToJson(profile), JsonUtility.FromJson<Profile>);
 

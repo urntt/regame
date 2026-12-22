@@ -46,7 +46,7 @@ if (-not $test.WaitForExit($remaining)) {
     throw "Timed out running the review player. See $log"
 }
 $trace = Get-Content -LiteralPath $log -Encoding UTF8
-$trace | Where-Object { $_ -match "^ReGame:|Exception:|^Shader error|^ERROR:|Renderer:|^WARNING" } | Select-Object -Last 45
+$trace | Where-Object { $_ -match "^ReGame:|Exception:|^Shader error|^ERROR:|Renderer:|^WARNING|^Cannot write island" } | Select-Object -Last 45
 if ($test.ExitCode -ne 0 -or -not ($trace -match "^ReGame: review complete")) {
     throw "Review failed ($($test.ExitCode)). See $log"
 }

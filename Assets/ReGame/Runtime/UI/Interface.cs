@@ -17,7 +17,7 @@ namespace ReGame
         Quit, ConfirmQuit, Language, Volume, Music, Sensitivity, ViewAngle, Motion, Quality, Window,
         Defaults, Journal, Tab, Item, Eat, Gear, Relic, Destination, Difficulty, Travel, Recipe, Craft, Buy, Sell,
         Transfer, Quantity, Collect, Upgrade, Manual, GuidePage, Respawn, Retry, Track, Camera, Hints, Pin,
-        SelectChime, GuideChime, Ray, Song, RestAt, CollectAll
+        SelectChime, GuideChime, Ray, Song, RestAt, CollectAll, RetrySave, SaveCopy
     }
 
     internal readonly struct ActionKey : IEquatable<ActionKey>

@@ -1011,6 +1011,61 @@ namespace ReGame.Tests
             }
         }
 
+        public static void PreservePreviousSave(Func<Profile,string> encode, Func<string,Profile> decode)
+        {
+            string root = Path.Combine(Path.GetTempPath(),"Windrest-revision-"+Guid.NewGuid().ToString("N"));
+            string dir = Path.Combine(root,"island-1");
+            var store = new IslandStore(dir,encode,decode);
+            string file = Path.Combine(dir,"island.json");
+            try
+            {
+                Eq(LoadState.Empty,store.Load(out _));
+                var a = new Adventure(Start);
+                store.Save(a.Snapshot(Start));
+                var before = File.ReadAllText(file);
+                a.Gather(Item.Stone);
+                var after = a.Snapshot(Start+2);
+                store.Save(after);
+                store.Save(after);
+                Eq(before,File.ReadAllText(file+".bak"));
+                var b = new IslandStore(dir,encode,decode);
+                Eq(LoadState.Ready,b.Load(out _));
+                a.Gather(Item.Stone);
+                b.Save(a.Snapshot(Start+3));
+                bool blocked = false;
+                try { store.Save(after); }
+                catch (IOException) { blocked = true; }
+                Assert(blocked);
+                Eq(LoadState.Ready,b.Load(out var actual));
+                Eq(a.Bag(Item.Stone),actual.Bag[(int)Item.Stone]);
+
+                // The first writer may have been interrupted between flushing and renaming.
+                store = new IslandStore(Path.Combine(root,"island-2"),encode,decode);
+                Eq(LoadState.Empty,store.Load(out _));
+                string second = Path.Combine(root,"island-2","island.json");
+                Directory.CreateDirectory(Path.GetDirectoryName(second));
+                File.WriteAllText(second+".pending",before);
+                blocked = false;
+                try { store.Save(after); }
+                catch (IOException) { blocked = true; }
+                Assert(blocked);
+                Eq(before,File.ReadAllText(second+".pending"));
+                Assert(!File.Exists(second));
+                Eq(LoadState.Recovered,store.Load(out var recover));
+                File.WriteAllText(second+".pending",encode(after));
+                blocked = false;
+                try { store.Save(recover); }
+                catch (IOException) { blocked = true; }
+                Assert(blocked);
+                Eq(encode(after),File.ReadAllText(second+".pending"));
+                Assert(!File.Exists(second));
+            }
+            finally
+            {
+                if (Directory.Exists(root)) Directory.Delete(root,true);
+            }
+        }
+
         public static void Storage(Func<Profile, string> encode, Func<string, Profile> decode)
         {
             string root = Path.Combine(Path.GetTempPath(), "Windrest-test-" + Guid.NewGuid().ToString("N"));

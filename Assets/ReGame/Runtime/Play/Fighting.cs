@@ -60,6 +60,7 @@ namespace ReGame
                 }
             }
             if (encounter == null) return;
+            bool checkpoint = false;
             foreach (var e in encounter.Enemies)
             {
                 if (!e.CanHit(hero,burst)) continue;
@@ -90,12 +91,11 @@ namespace ReGame
                         }
                         fx.Scatter(e.Center,e.Essence,32,1.67f);
                         fx.Pulse(e.Position+Y(.13f),Gold,e.Spec.Radius+1.76f);
-                        RefreshStats();
+                        checkpoint |= RefreshStats() || e.Kind is Beast.Guard or Beast.Warden;
                         if (e.Kind == Beast.Warden)
                             personalBest = previous == 0 || finish.Time < previous;
                         if (e.Kind == Beast.Guard && !encounter.Vault && game.Defeated(Beast.Guard) == 1)
                             Notify(T("星坠神殿已开启   ·   按 M 启航","Starfall Vault unlocked   ·   M to travel"),Honey,5);
-                        if (e.Kind is Beast.Guard or Beast.Warden) profiles.Flush(Now);
                     }
                 }
                 int lost = e.Damage(amount);
@@ -111,6 +111,7 @@ namespace ReGame
                 hitStop = strong ? .059f : .029f;
                 hero.Kick(strong ? .38f : .154f);
             }
+            if (checkpoint) profiles.Flush(Now);
         }
 
         private void Hurt(int power)

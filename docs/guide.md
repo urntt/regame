@@ -97,6 +97,8 @@
 
 建议用 Esc →「保存并回主菜单」结束旅程。再次进入从风栖岛出发。Windows 存档位于 `%USERPROFILE%\AppData\LocalLow\ReGame\ReGame\Islands`。看到保存错误时，先检查磁盘空间、写入权限和其他游戏窗口，再重试保存。
 
+**如果暂停页显示未能保存**，请先留在游戏里。短暂占用解除后会自动重试，也可以点「重新保存」。如果另一窗口已改动原档，点击「另存并切换到岛屿」会把本次进度写进空位，保留原档。请记住新编号。没有空位时此选项会停用。「放弃进度并退出」会丢失最后一次成功保存之后的操作。
+
 「归档」把整个槽移到旁边的 `Island-N-archive-…` 文件夹。恢复时先关游戏，备份整个 Islands 文件夹。确认 `Island-N` 不存在后，把对应归档复制为 `Island-N`，保留原件。遇到版本过新或损坏提示时先备份，不要清空目录。
 
 第一次用新程序写入第 1 至第 3 版存档时，会另存一份带原版本号的旧档，例如 `island.json.v3-…`。旧档已有的神殿胜场计入普通难度，新的挑战会开始记录用时。旧程序无法读取新版进度。需要回退时，请在备份的独立副本中恢复升级前的存档。
@@ -197,6 +199,8 @@ The timer starts at the altar and pauses in menus. Each mode has its own best ti
 In build mode, 7 selects a shared storage chest. Collect timber and iron to unlock the forester and driller on 8 and 9. Open the chart and fly to the Chiming Wilds. Look for orange veins near the entrance. Place a helper at home and use E to collect or upgrade. Helpers work offline until full. A workbench lets you craft equipment and tonics.
 
 Use Esc → **Save and return to title** to end a session. You return to Windrest when loading an island. Windows saves live in `%USERPROFILE%\AppData\LocalLow\ReGame\ReGame\Islands`. If a save fails, check disk space, write permissions and other game windows before trying again.
+
+**If the pause menu reports a save failure**, stay in the game. Windrest retries temporary file locks automatically. You can also choose **Retry save**. If another window changed your island, **Save a copy and switch** moves your current session to an empty slot and preserves the original. Remember the new island number. This option requires a free slot. **Quit without saving** discards changes made since your last successful save.
 
 **Archive** moves the entire slot to a sibling folder named `Island-N-archive-…`. To restore it, close the game and back up the Islands directory. Once `Island-N` is free, copy the archive to that name and retain the original. If the game reports damage or an unfamiliar version, back up the files before making changes.
 

@@ -27,9 +27,10 @@ namespace ReGame
             notices.Clear();
         }
 
-        private void RefreshStats()
+        // Return whether the caller should checkpoint a newly earned milestone.
+        private bool RefreshStats()
         {
-            if (game == null) return;
+            if (game == null) return false;
             bool milestone = false;
             for (Goal g = 0; g < Goal.Beyond; g++)
             {
@@ -50,11 +51,8 @@ namespace ReGame
                 fx.Pulse(hero.Position+Y(.12f),Aqua,2);
                 fx.Scatter(hero.Position+Y(.43f),Gold,20,.8f,1);
             }
-            if (milestone)
-            {
-                sounds.Sound(Cue.Progress);
-                profiles.Flush(Now);
-            }
+            if (milestone) sounds.Sound(Cue.Progress);
+            return milestone;
         }
 
         private void Wield(Tool value)
@@ -173,7 +171,7 @@ namespace ReGame
             fx.Pulse(target.Base+Y(.11f),PaleGreen,1.7f,.42f);
             Notice((Icon)target.Kind,NameOf(target.Kind) + "   +" + collected,Ivory);
             site = null;
-            RefreshStats();
+            if (RefreshStats()) profiles.Flush(Now);
         }
 
         private Item QuickFood => (game.Bag(Item.Tonic) > 0 &&

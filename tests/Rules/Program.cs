@@ -22,6 +22,7 @@ string Encode(Profile data) => JsonSerializer.Serialize(data, settings);
 
 foreach (var test in RuleCases.All) Run(test.Method.Name,test);
 Run(nameof(RuleCases.Storage),() => RuleCases.Storage(Encode,Decode));
+Run(nameof(RuleCases.PreservePreviousSave),() => RuleCases.PreservePreviousSave(Encode,Decode));
 Run(nameof(RuleCases.Migration),() => RuleCases.Migration(Encode,Decode));
 Run(nameof(RuleCases.MigrateCompanion),() => RuleCases.MigrateCompanion(Encode,Decode));
 Run(nameof(RuleCases.MigrateUntimedWins),() => RuleCases.MigrateUntimedWins(Encode,Decode));

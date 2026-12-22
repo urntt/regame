@@ -228,6 +228,16 @@ namespace ReGame
                 case ActionId.Options: Go(Page.Options); break;
                 case ActionId.Manual: Go(Page.Manual); break;
                 case ActionId.Resume: Go(Page.Play); break;
+                case ActionId.RetrySave:
+                    if (page == Page.Pause && profiles.Flush(Now)) Notify(T("进度已保存","Progress saved"),Sea);
+                    break;
+                case ActionId.SaveCopy:
+                    if (page != Page.Pause || !profiles.Failed) break;
+                    if (profiles.SaveCopy(action.Value,Now))
+                        Notify(T($"已另存。接下来使用岛屿 0{profiles.Active+1}。",
+                            $"Saved a copy. Now playing on island 0{profiles.Active+1}."),Sea,5);
+                    else Notify(T("该空位不可用，原存档未被覆盖。","Slot unavailable. The original save is intact."),Sunset,5);
+                    break;
                 case ActionId.Camera: BeginPhotos(); break;
                 case ActionId.ReturnToTitle:
                     if (!profiles.Close(Now)) break;
@@ -238,7 +248,7 @@ namespace ReGame
                 case ActionId.Back: Back(); break;
                 case ActionId.Quit: Go(Page.Quit); break;
                 case ActionId.ConfirmQuit:
-                    bool acceptedLoss = profiles.Failed;
+                    bool acceptedLoss = profiles.Failed && action.Value == 1;
                     if (!profiles.Flush(Now) && !acceptedLoss) break;
                     allowQuit = true;
                     Application.Quit();
@@ -376,11 +386,11 @@ namespace ReGame
                 case Page.Shop: Trading(); break;
                 case Page.Play: Hud(); break;
             }
-            if (alertTime > 0 && !profiles.Failed)
+            if (alertTime > 0 && (!profiles.Failed || page == Page.Pause))
                 Message(alert,alertColor,page == Page.Play ? ui.H*.71f : ui.H-49,Mathf.Clamp01(alertTime*4));
-            if (profiles.Failed)
-                Message(T("未能保存。请检查剩余空间、权限或其他窗口。进度仍在内存中。",
-                    "Save failed. Check disk space, permissions and other windows. Progress is in memory."),
+            if (profiles.Failed && page is not (Page.Pause or Page.Quit))
+                Message(T("未能保存。进度仍在内存中，请到暂停菜单重试或另存。",
+                    "Unsaved progress. Open the pause menu to retry or save a copy."),
                     Sunset,ui.H-67,1);
 #if REGAME_QA
             lastUiMs = (System.Diagnostics.Stopwatch.GetTimestamp()-paintStart)*1000d/System.Diagnostics.Stopwatch.Frequency;
