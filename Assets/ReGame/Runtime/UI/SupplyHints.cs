@@ -7,7 +7,15 @@ namespace ReGame
 {
     public sealed partial class GameApp
     {
-        private PlanTarget? tracking;
+        private PlanTarget? pinnedProject;
+        // Inventory can change through a different path than the UI that pinned the project.
+        // Never feed a completed target's empty step into labels or navigation.
+        private PlanTarget? tracking
+        {
+            get => game != null && pinnedProject is PlanTarget target && target.Eligible(game)
+                ? pinnedProject : null;
+            set => pinnedProject = value;
+        }
         private string CabinHint => T("B   建造    ·    H   小屋图纸","B   Build    ·    H   Cabin plan");
         private SupplyPlan? ActivePlan => (tracking ?? PlanTarget.Suggest(game))?.Next(game);
 
@@ -41,6 +49,7 @@ namespace ReGame
                 Page.Play when building && blueprint != null => new PlanTarget(blueprint.Plan),
                 Page.Play when building => new PlanTarget(part),
                 Page.Craft => ForgeTarget,
+                Page.Fitting => MissingGear(),
                 Page.Workshop => new PlanTarget(station.Id),
                 Page.Beacon when activeOrder is BeaconOrder quote => new PlanTarget(quote),
                 _ => null
@@ -64,7 +73,7 @@ namespace ReGame
 
         private void Completed(PlanTarget target)
         {
-            if (Following(target) || tracking.HasValue && !tracking.Value.Eligible(game)) tracking = null;
+            if (Following(target) || !tracking.HasValue) tracking = null;
         }
 
         private string TrackLabel(PlanTarget target) => Following(target) ?

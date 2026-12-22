@@ -184,12 +184,10 @@ namespace ReGame.Core
         public bool VaultOpen => Defeated(Beast.Guard) > 0;
         public Relic Equipped => data.Equipped;
         public bool Has(Relic relic) => data.Owns(relic);
-        public int MaxHealth => 100 + 4 * (Skill(Profession.Combat) - 1) + Coat * 12
-            + (Equipped == Relic.Turtle ? Combat.TurtleHealth : 0);
-        public int Defense => Protection(Coat);
-        public int Attack => WeaponPower(Blade) + 2 * (Skill(Profession.Combat) - 1)
-            + (Equipped == Relic.Falcon ? Combat.FalconPower : 0);
-        public int CritPercent => 8 + Skill(Profession.Combat) + Blade * 3;
+        public int MaxHealth => Stats.MaxHealth;
+        public int Defense => Stats.Defense;
+        public int Attack => Stats.Attack;
+        public int CritPercent => Stats.CritPercent;
         public int TotalTrades => data.TotalTrades;
         public int Harvested => data.Harvested;
 
@@ -309,23 +307,6 @@ namespace ReGame.Core
         }
 
         public static Relic DropForClear(int wins) => (Relic)(1 + (Math.Max(wins, 1) - 1) % 3);
-
-        public Result Wear(Relic relic)
-        {
-            if (!Enum.IsDefined(typeof(Relic), relic) || !Has(relic)) return Result.Locked;
-            data.Equipped = relic;
-            Revision++;
-            return Result.Ok;
-        }
-
-        public Result Equip(Gear gear, int tier)
-        {
-            if (tier < 0 || tier > Owned(gear)) return Result.Locked;
-            if (gear == Gear.Blade) data.Blade = tier;
-            else data.Coat = tier;
-            Revision++;
-            return Result.Ok;
-        }
 
         public bool Discovered(Cost condition) => Collected(condition.Item) >= condition.Count;
 

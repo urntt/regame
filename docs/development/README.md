@@ -95,6 +95,8 @@ PlayMode 在独立的虚拟输入运行时注入键盘和鼠标状态。空间�
 
 用 `-Scene flight` 到晚霞港步行登上码头，验证失焦、重飞、放弃、切换视角、漏环与拍照。飞行回放从当前光环位置推算方向，将操作换成与键盘相同的归一化输入。对照 `hangar.png`、`cockpit.png`、`Gorge-4.png`、`Gorge-4-photo.png`、`report-en.png`、`return.png`，查看急降时的视野、无界面的照片和读档后的围巾。
 
+用 `-Scene fitting` 验证从空档预览未获得的装备、旋转缩放、拍照、复位、追踪和取消。再用受控材料与战果验证工作台入口、整套换装、生命上限、重开、镜头恢复和星蚀暂停。对照 `locked.png`、`dawn.png`、`wind.png`、`iron-en.png`、`blade.png` 和 `armor.png`。
+
 用 `-Scene workshop` 验证追踪五瓶药剂、采集、分批酿造、仓库预览与确认、前置装备、切换语言和重开。工作台和箱子使用受控材料与位置，红莓通过采集获得。检查 `short.png`、`batch.png`、`partial.png`、`store.png`、`withdraw-en.png` 和 `max-en.png`。
 
 用 `-Scene atlas` 验证地图投影、临时路标、设施等级与拆除、清除后恢复材料追踪、采集与耗尽、手动选中矿点和跨岛释放。工坊部分预置物资和位置，神殿部分提供守卫战果。对照 `home.png`、`resources.png`、`quay.png`、`ore-en.png`、`temple.png`，记录日志中 `prepared` 每次分帧绘制的峰值，以及 `atlas` 打开界面时同步操作的耗时。

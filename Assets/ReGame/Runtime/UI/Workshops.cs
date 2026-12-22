@@ -27,7 +27,7 @@ namespace ReGame
         }
 
         private static Icon CraftIcon(Recipe id) =>
-            id == Recipe.Tonic ? Icon.Tonic : Rules.Plan(id).Slot == Gear.Blade ? Icon.Sword : Icon.Armor;
+            id == Recipe.Tonic ? Icon.Tonic : GearIcon(Rules.Plan(id).Slot,Rules.Plan(id).Tier);
 
         private void Forge()
         {
@@ -37,6 +37,7 @@ namespace ReGame
             ui.Sheet(x,y,w,h);
             Heading(x,y,w,T("岛上工作台","Workbench"),T("装备按顺序制作，旧装备会保留。","Forge in order. Earlier tiers remain available."),Icon.Bench);
             Money(x+w-105,y+46);
+            if (recipe != Recipe.Tonic) FittingButton(x+w-387,y+26);
             for (int i = 0; i < Rules.Recipes.Count; i++)
             {
                 var id = (Recipe)i;
@@ -63,9 +64,12 @@ namespace ReGame
             ui.IconAt(CraftIcon(recipe),ax+67,ay+72,77);
             ui.Left(ax+130,ay+30,335,45,NameOf(recipe),24,Pale,true);
             Blueprint plan = Rules.Plan(recipe);
+            var next = game.Project(game.Worn.With(plan.Slot,plan.Tier));
             string stats = recipe == Recipe.Tonic ? T($"一次恢复 {Rules.TonicHeal} 生命",$"Restores {Rules.TonicHeal} HP") :
-                plan.Slot == Gear.Blade ? T("基础攻击","Blade power") + $"   {Rules.WeaponPower(game.Blade)}  →  {Rules.WeaponPower(plan.Tier)}" :
-                T("护甲减伤","Protection") + $"   {game.Defense}%  →  {Rules.Protection(plan.Tier)}%";
+                plan.Slot == Gear.Blade ? T("攻击 ","ATK ") + $"{game.Attack} → {next.Attack}    " +
+                    T("暴击 ","Crit ") + $"{game.CritPercent}% → {next.CritPercent}%" :
+                T("减伤 ","Armor ") + $"{game.Defense}% → {next.Defense}%    " +
+                    T("生命 ","HP ") + $"{game.MaxHealth} → {next.MaxHealth}";
             ui.Left(ax+131,ay+78,335,32,stats,17,Sea,true);
             ui.Fill(ax+31,ay+132,433,1,Divider);
             ui.Left(ax+32,ay+152,259,29,T("制作材料","Materials"),17,Ivory,true);

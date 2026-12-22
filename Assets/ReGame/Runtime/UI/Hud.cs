@@ -179,7 +179,7 @@ namespace ReGame
                 ui.Mid(cx-13,top+49,26,21,key,13,active ? Honey : Pearl,true);
                 if (count != null) ui.Right(cx+4,top+33,23,23,count,15,Ivory,true,true);
             }
-            Slot(-181,Icon.Sword,"1",tool == Tool.Sword);
+            Slot(-181,GearIcon(Gear.Blade,game.Blade),"1",tool == Tool.Sword);
             Slot(-114,Icon.Axe,"2",tool == Tool.Axe);
             Slot(-47,Icon.Pick,"3",tool == Tool.Pick);
             Slot(40,(Icon)QuickFood,"Q",false,game.Bag(QuickFood).ToString());

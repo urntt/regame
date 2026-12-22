@@ -39,7 +39,8 @@ namespace ReGame
             life.ClampHealth();
             hero.Dress(game.Coat,game.Sail);
             hero.Equip(tool,game.Blade);
-            hero.Pose(0);
+            if (page == Page.Fitting) hero.Display(false);
+            else hero.Pose(0);
             profiles.Flush(Now);
         }
 
@@ -58,6 +59,7 @@ namespace ReGame
             Dim();
             ui.Sheet(x,y,w,h);
             Heading(x,y,w,T("旅人手记","Traveler’s journal"),T("数字键 1–5 切换分页   ·   Tab 收起","1–5   Switch tabs     /     Tab   Close"),Icon.Book);
+            if (journalTab == 1) FittingButton(x+w-387,y+26);
             Money(x+w-107,y+46);
             CloseButton(x+w-69,y+26);
             for (int i = 0; i < 5; i++)
@@ -177,10 +179,11 @@ namespace ReGame
                     bool hot = ui.Area(col,row,325,73,new ActionKey(ActionId.Gear,g*10+tier),owned && !selected);
                     ui.Fill(col,row,325,73,hot ? Hover : selected ? Active : Glass,8);
                     if (selected) ui.Border(col,row,325,73,Edge,1,8);
-                    ui.IconAt(g == 0 ? Icon.Sword : Icon.Armor,col+36,row+36,46,Fade(Color.white,owned ? 1 : .4f));
+                    ui.IconAt(GearIcon(slot,tier),col+36,row+36,46,Fade(Color.white,owned ? 1 : .5f));
                     ui.Left(col+75,row+8,200,29,NameOf(slot,tier),18,owned ? Ivory : Muted,true);
-                    string stat = g == 0 ? T("基础攻击  ","Base attack  ") + Rules.WeaponPower(tier) :
-                        T("减伤  ","Armor  ") + Rules.Protection(tier) + $"%    +{tier * 12} HP";
+                    string stat = g == 0 ? T("攻击  ","Power  ") + Rules.WeaponPower(tier) +
+                        T($"    暴击 +{EquipmentStats.BladeCrit(tier)}%",$"    Crit +{EquipmentStats.BladeCrit(tier)}%") :
+                        T("减伤  ","Armor  ") + Rules.Protection(tier) + $"%    +{EquipmentStats.CoatHealth(tier)} HP";
                     ui.Left(col+75,row+37,213,27,stat,15,owned ? Sea : Muted);
                     if (selected || !owned) ui.IconAt(selected ? Icon.Check : Icon.Lock,col+298,row+36,22,owned ? Honey : Faint);
                 }
@@ -227,7 +230,8 @@ namespace ReGame
                 ui.Right(col+222,y+18,77,37,"Lv. " + lv,19,Honey,true);
                 ui.Bar(col+18,y+73,282,10,next == basis ? 1 : (float)(xp-basis)/(next-basis),Sea);
                 ui.Right(col+16,y+89,285,23,lv == Rules.MaxSkill ? "MAX" : $"{xp} / {next} XP",15,Muted);
-                string note = i == 2 ? T($"攻击 +{(lv-1)*2}    生命 +{(lv-1)*4}",$"+{(lv-1)*2} ATK     +{(lv-1)*4} HP") :
+                string note = i == 2 ? T($"攻击 +{EquipmentStats.TrainingPower(lv)}    生命 +{EquipmentStats.TrainingHealth(lv)}",
+                    $"+{EquipmentStats.TrainingPower(lv)} ATK     +{EquipmentStats.TrainingHealth(lv)} HP") :
                     T($"每次产量 +{(lv-1)/3}   ·   等级越高越快",$"+{(lv-1)/3} yield   ·   Faster harvesting");
                 ui.Mid(col+10,y+120,299,34,note,16,Pearl);
             }

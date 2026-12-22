@@ -105,6 +105,16 @@ namespace ReGame
 
         private void Equipment(Icon icon)
         {
+            if (icon is Icon.TrainingBlade or Icon.WindBlade or Icon.SunBlade)
+            {
+                RareBlade(icon);
+                return;
+            }
+            if (icon is Icon.Mail or Icon.Mantle or Icon.Dawnplate)
+            {
+                ForgedPlate(icon);
+                return;
+            }
             if (icon == Icon.Armor)
             {
                 Poly(0x507a9c, 5,32,9,12,24,6,32,12,40,6,55,12,59,32,47,29,49,54,32,61,15,54,17,29);

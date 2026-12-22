@@ -60,6 +60,7 @@ namespace ReGame
         public void Dress(int tier, Finish style = Finish.Hearth)
         {
             if (tier == armor && sail == style) return;
+            bool newSleeves = tier != armor;
             armor = tier;
             sail = style;
             if (body)
@@ -87,6 +88,7 @@ namespace ReGame
             {
                 weapon.SetParent(rightArm, false);
                 weapon.localPosition = V(0,-0.615f,0.17f);
+                if (newSleeves) ReplaceHand();
             }
         }
 
@@ -95,17 +97,30 @@ namespace ReGame
             if (tool == shown && blade == sword) return;
             shown = tool;
             sword = blade;
-            if (weapon) Object.Destroy(weapon.gameObject);
-            if (hand) Object.Destroy(hand.gameObject);
+            if (weapon)
+            {
+                weapon.gameObject.SetActive(false);
+                Object.Destroy(weapon.gameObject);
+            }
             var m = new MeshDraft();
             Outfit.Blade(m, tool, blade);
             weapon = m.Spawn(rightArm, "Weapon", paint.Surface);
             weapon.localPosition = V(0,-0.615f,0.17f);
             weapon.localRotation = Rot(53,-8,-12);
-            m = new MeshDraft();
-            Outfit.Glove(m);
+            ReplaceHand();
+        }
+
+        private void ReplaceHand()
+        {
+            if (hand)
+            {
+                hand.gameObject.SetActive(false);
+                Object.Destroy(hand.gameObject);
+            }
+            var m = new MeshDraft();
+            Outfit.Glove(m,armor);
             m.Push(Vector3.zero, Rot(32,-4,-14));
-            Outfit.Blade(m, tool, blade);
+            Outfit.Blade(m, shown, sword);
             m.Pop();
             hand = m.Spawn(eyes.transform, "First person", paint.Surface, false, false);
             hand.localScale = Vector3.one * 0.245f;

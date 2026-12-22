@@ -23,7 +23,8 @@ namespace ReGame.Tests
             RepairSequence, RestoreHelpers, FreightPrices, OrderRotation, FreightBounds, BeaconSupplies,
             UnlockSignals, InvalidBeacon, CourseGeometry, FlightClock, FlightBoundaries, PilotGrades,
             FlightRecords, PilotColors, FlightRecovery, InvalidFlights,
-            TonicBatch, BatchLimits, TonicPlan, PackCabin, PackPrerequisites, PackCapacity, StalePacking
+            TonicBatch, BatchLimits, TonicPlan, PackCabin, PackPrerequisites, PackCapacity, StalePacking,
+            ReadOnlyFitting, InvalidLoadouts, EquipTogether, GearMatchesPreview
         };
 
         private static void Assert(bool condition, string message = "Unexpected state")

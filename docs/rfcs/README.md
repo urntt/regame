@@ -21,3 +21,4 @@
 - [0002 · 岛屿存档向前迁移](0002-save-compatibility.md)　原型暂定采用。
 - [0003 · 同一存档内复用岛屿场景](0003-island-views.md)　Windows 原型暂定采用。
 - [0004 · 晚霞港的飞行航线](0004-sky-courier.md)　Windows 原型暂定采用。
+- [0005 · 装备试穿与属性预览](0005-fitting-room.md)　Windows 原型暂定采用。

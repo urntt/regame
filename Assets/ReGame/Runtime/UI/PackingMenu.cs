@@ -8,7 +8,7 @@ namespace ReGame
         private void PackingMenu()
         {
             bool deposit = packing.Deposit;
-            bool hasPlan = tracking.HasValue && tracking.Value.Eligible(game);
+            bool hasPlan = tracking.HasValue;
             Dim();
             const float w = 1016, h = 638;
             float x = ui.X-w/2, y = ui.Y-h/2;

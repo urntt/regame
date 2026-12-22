@@ -10,7 +10,8 @@ namespace ReGame
     {
         Wood, Stone, Iron, Crystal, Amber, Heart, Berry, Tonic,
         Floor, Wall, Door, Roof, Stairs, Bench, Chest, Forester, Driller, Bed, Lantern, Gardener, Relay, Railing,
-        Sword, Axe, Pick, Armor, Falcon, Turtle, Sparrow, Eclipse, Coin, Star, Life, Mana, Bolt,
+        Sword, Axe, Pick, Armor, TrainingBlade, WindBlade, SunBlade, Mail, Mantle, Dawnplate,
+        Falcon, Turtle, Sparrow, Eclipse, Coin, Star, Life, Mana, Bolt,
         Home, Harbor, Wilds, Vault, Map, Book, Bag, Burst, Compass, Crest, Waypoint,
         Check, Chevron, Lock, Gear, Close, Play, Wings, Leaf, Cross, Save, Chime, Ray, Daylight, Sunset, Starlight,
         Lighthouse, Sunrise, Gorge, Mill, Clock, North, None

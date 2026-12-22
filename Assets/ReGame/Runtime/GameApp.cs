@@ -149,6 +149,7 @@ namespace ReGame
             if (building && next != Page.Play) BuildMode(false);
             if (page == Page.Atlas && next != Page.Atlas) chart.Close();
             if (page == Page.Storage && next != Page.Storage) packing = null;
+            if (page == Page.Fitting && next != Page.Fitting) ReleaseFitting();
             if (next == Page.Atlas) chart.Open(level,encounter,hero.Position,waypoint);
             if (page != next) alertTime = 0;
             confirmSaleUntil = 0;
@@ -158,9 +159,10 @@ namespace ReGame
             page = next;
             bool playing = page == Page.Play;
             bool looking = playing || page is Page.Photo or Page.Flight;
-            hero.Display(game != null && airway == null);
+            hero.Display(game != null && airway == null && fitting == null);
             if (game == null) TitlePose();
             else if (airway != null) FlightPose();
+            else if (fitting != null) fitting.Pose(eyes,worldTime,hero.Motion);
             else if (next == Page.Overlook) BeaconPose();
             else hero.Pose(0);
             Cursor.lockState = !looking || reviewing ? CursorLockMode.None : CursorLockMode.Locked;
@@ -199,6 +201,7 @@ namespace ReGame
                 case Page.FlightPause: Go(Page.Flight); break;
                 case Page.FlightResults: LeaveFlight(); break;
                 case Page.Overlook: Go(Page.Beacon); break;
+                case Page.Fitting: Go(fittingOrigin); break;
                 case Page.Title: Go(Page.Quit); break;
                 case Page.Quit:
                 case Page.Options:
@@ -252,6 +255,13 @@ namespace ReGame
                     else Notify(T("该空位不可用，原存档未被覆盖。","Slot unavailable. The original save is intact."),Sunset,5);
                     break;
                 case ActionId.Camera: BeginPhotos(); break;
+                case ActionId.Fitting: OpenFitting(); break;
+                case ActionId.TryBlade:
+                case ActionId.TryCoat:
+                case ActionId.TryRelic:
+                case ActionId.ResetSet:
+                case ActionId.ApplySet: ChangeSet(action); break;
+                case ActionId.Portrait: TakePhoto(); break;
                 case ActionId.TakeOff: TakeOff((SkyRoute)action.Value); break;
                 case ActionId.PilotStyle: PilotStyle((Finish)action.Value); break;
                 case ActionId.RetryFlight: RetryFlight(); break;
@@ -336,7 +346,8 @@ namespace ReGame
             pageTime += dt;
             alertTime -= dt;
             AgeNotices(dt);
-            if (airway == null) UpdateIsland(dt);
+            if (fitting != null) fitting.Pose(eyes,worldTime,hero.Motion);
+            else if (airway == null) UpdateIsland(dt);
             sounds.Tick(dt,level,hero,page,prefs.Music,encounter?.Fighting == true,level.Zone == Region.Home && sky.Night,
                 run?.Accelerating == true);
             if (reviewing) return;
@@ -363,6 +374,7 @@ namespace ReGame
         private void Step(PlayerInput input, float dt)
         {
             if (page == Page.Atlas) { AtlasInput(input); return; }
+            if (page == Page.Fitting) { FittingInput(input,dt); return; }
             if (page == Page.Map && input.LocalMap) { OpenAtlas(); return; }
             if (airway != null && page != Page.Quit) { PilotInput(input,dt); return; }
             if (page == Page.Photo) { PhotoStep(input,dt); return; }
@@ -413,7 +425,7 @@ namespace ReGame
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || ui == null) return;
-            if (takingPhoto && page is Page.Photo or Page.Overlook or Page.FlightPause) return;
+            if (takingPhoto && page is Page.Photo or Page.Overlook or Page.FlightPause or Page.Fitting) return;
 #if REGAME_QA
             long paintStart = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
@@ -434,6 +446,7 @@ namespace ReGame
                 case Page.Journal: Journal(); break;
                 case Page.Map: Map(); break;
                 case Page.Atlas: Atlas(); break;
+                case Page.Fitting: if (!hideFitting) FittingMenu(); break;
                 case Page.Craft: Forge(); break;
                 case Page.Workshop: HelperMenu(); break;
                 case Page.Rest: RestMenu(); break;
@@ -474,6 +487,7 @@ namespace ReGame
             if (profiles.Flush(Now)) return true;
             if (page == Page.Photo) EndPhotos(true);
             if (page == Page.Flight) Go(Page.FlightPause);
+            if (page == Page.Fitting) Back();
             if (page != Page.Quit) Go(Page.Quit);
             return false;
         }

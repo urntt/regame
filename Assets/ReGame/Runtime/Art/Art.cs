@@ -72,6 +72,7 @@ namespace ReGame
         public readonly Material FoliagePreview = Create("WindrestMist");
         public readonly Material Beam = Create("WindrestBeacon");
         public readonly Material Falls = Create("WindrestFalls");
+        public readonly Material Atelier = Create("WindrestAtelier");
 
         public Palette()
         {
@@ -99,6 +100,7 @@ namespace ReGame
             UnityEngine.Object.Destroy(FoliagePreview);
             UnityEngine.Object.Destroy(Beam);
             UnityEngine.Object.Destroy(Falls);
+            UnityEngine.Object.Destroy(Atelier);
         }
     }
 }

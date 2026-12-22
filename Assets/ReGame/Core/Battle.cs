@@ -81,6 +81,7 @@ namespace ReGame.Core
         public const int TurtleHealth = 40;
         public const int ManaPerSecond = 6;
         public const int RelicMana = 4;
+        public const int FoodMana = 5;
         public const int EclipseHeal = 16;
         public const int NovaRays = 15;
         public const int ShardsPerSide = 2;
@@ -171,8 +172,7 @@ namespace ReGame.Core
         public float Riposte { get; private set; }
         public bool Alive => hp > 0;
         public bool InCombat => rest > 0;
-        public int ManaRate => Combat.ManaPerSecond + (FoodBuff > 0 ? 5 : 0) +
-            (player.Equipped == Relic.Sparrow ? Combat.RelicMana : 0);
+        public int ManaRate => player.Stats.ManaRate + (FoodBuff > 0 ? Combat.FoodMana : 0);
 
         public Life(Adventure player)
         {
@@ -251,12 +251,15 @@ namespace ReGame.Core
                 comboTime = Combat.ChainWindow;
                 AttackDelay = Combo == Combat.BladesPerCombo ? .52f : .347f;
             }
-            bool crit = roll < player.CritPercent;
+            var stats = player.Stats;
+            bool crit = roll < stats.CritPercent;
             bool counter = !burst && meleeInReach && Riposte > 0;
-            if (counter && player.Equipped == Relic.Eclipse)
-                hp = Math.Min(player.MaxHealth,hp+Combat.EclipseHeal);
-            if (counter) Riposte = 0;
-            strike = new Strike(Combat.Damage(player.Attack,crit,Combo,burst,counter),crit,burst,Combo,counter);
+            if (counter)
+            {
+                hp = Math.Min(stats.MaxHealth,hp+stats.RiposteHeal);
+                Riposte = 0;
+            }
+            strike = new Strike(Combat.Damage(stats.Attack,crit,Combo,burst,counter),crit,burst,Combo,counter);
             return Result.Ok;
         }
 

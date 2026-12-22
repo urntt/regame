@@ -59,6 +59,14 @@
 
 按空格或点左键拍照。照片会以游戏当前分辨率保存为 PNG，取景框不会入镜。按 P 进入相册，用方向键或滚轮翻页，按 H 可全屏看图。按 Esc 返回。离开拍照模式后镜头和天色还原，战斗从原来的动作继续。所有岛屿共用本机相册，照片保存在 `%USERPROFILE%\AppData\LocalLow\ReGame\ReGame\Photos`，归档岛屿会保留照片。
 
+### 试穿与换装
+
+按 Tab 进入「装备」，也可以在工作台选择剑或护甲配方。点右上方「3D 试穿」，从左侧搭配武器、护甲和饰品。右侧比较当前属性与试穿后的属性，包括技能加成，不计临时食物增益。饰品在身旁放大展示。
+
+- 横向拖动或按 A、D 旋转，滚轮或 W、S 缩放。按 H 隐藏界面，按 F2 将无界面肖像存入旅行相册。R 恢复当前装备和视角。
+- 预览未制作的武器或护甲时可按 T 追踪其制作材料。预览不改变装备。集齐所选物品后，点「换上整套装备」确认。生命上限降低时，超出部分会被扣除，重新穿上也不会补血。
+- 按 Esc 或右键返回。也可以直接在装备页点击单件装备，点击当前饰品可取下。
+
 ### 批量酿药与整理仓库
 
 在工作台选择焕生药剂。选 1、3、5 或 10 瓶，或点「最多」按现有红莓和背包余量计算数量。材料栏显示总消耗，确认前可以查看成品总数。按 T 追踪时会记住瓶数。比如追踪 5 瓶，先酿 3 瓶，下次打开工作台时会选好剩下 2 瓶。酿造需要一次备足本批材料。
@@ -204,6 +212,14 @@ To find iron in the Chiming Wilds, press N and then 2 for **Gather**. Pick the I
 Press F2 to hold the action, or select **Photo mode** from the pause menu. Look with the mouse, move with WASD, descend with Q, rise with E and hold Shift to go faster. Scroll to zoom. Use V for the traveler, G for a grid, H to hide controls and R to reset. On Windrest, T previews daylight, sunset or starlight. The traveler disappears as the lens moves close.
 
 Press Space or click to capture a PNG at the current game resolution without the viewfinder. Press P to browse your album, use the arrows or scroll to flip through photos and H to hide controls. Esc goes back. Exiting restores your view, lighting and any fight in progress. All islands share a local album at `%USERPROFILE%\AppData\LocalLow\ReGame\ReGame\Photos`. Archiving an island keeps its photos.
+
+### Trying on equipment
+
+Press Tab and open **Equipment**, or select a blade or armor recipe at a workbench. Choose **Try on in 3D**. Combine a weapon, armor and a relic on the left. The right panel compares the totals with your current gear, including skill bonuses and excluding temporary food buffs. The display shows a larger model of the relic beside you.
+
+- Drag horizontally or use A and D to rotate. Zoom with the wheel or W and S. Press H to hide the panels, F2 to save a clean portrait to the travel album and R to restore your worn outfit and reset the view.
+- Press T to track materials for an uncrafted weapon or armor. Trying items on leaves your equipment unchanged. Once you own every selected item, click **Equip outfit**. Lowering your maximum health removes any excess HP. Putting the old gear back on does not heal you.
+- Press Esc or right-click to go back. The Equipment page also lets you equip one item at a time. Click the worn relic to remove it.
 
 ### Brewing and storage
 

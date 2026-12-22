@@ -45,6 +45,7 @@ Save and clock adapters ──> interfaces defined by gameplay needs
 - Profiles 管理三个独立档案。失焦、暂停、出行和重要操作触发写盘，写入错误时保持内存中的进度，提示玩家检查并重试。验证版使用独立目录，不读取正式岛屿。
 - [写盘冲突处理](../decisions/README.md#d025)由 Profiles 决定重试时机，IslandStore 在每次写盘前检查磁盘内容。另存时只重新读取目标空位，避免把原存档的并发版本误认成本窗口的写入基线。副本写入成功才切换当前档位。
 - [Chimes](../../Assets/ReGame/Core/Chimes.cs) 为每座风铃分配稳定的位编号，Adventure 校验所在区域、收集进度和伙伴状态。档案中的编号不能随地图布局或手册顺序变化。第 1 版原件的保留方式见 [RFC 0002](../rfcs/0002-save-compatibility.md)。场景只负责选中、演奏、伙伴跟随与避让。
+- [Loadout](../../Assets/ReGame/Core/Loadout.cs) 表示武器、护甲与饰品组合。Adventure.Project 只读计算常驻属性，Life 在此基础上叠加食物等临时效果。单件和整套换装共用 Equip 的归属检查。[FittingStage](../../Assets/ReGame/Runtime/World/FittingStage.cs) 在独立的无碰撞空间生成展示模型，不改动旅人的场景坐标。详见 [RFC 0005](../rfcs/0005-fitting-room.md)。
 - [Life](../../Assets/ReGame/Core/Battle.cs) 管理一次出征的生命、冷却、技能和伤害。攻击先结算一次挥击，再由 [Enemy](../../Assets/ReGame/Runtime/World/Enemy.cs) 判定范围与视线。命中致死前调用 Adventure 的战利品操作，无法接收时保留最后一点生命。奖励不能由死亡动画触发。
 - [Encounter](../../Assets/ReGame/Runtime/World/Encounter.cs) 持有敌人、波次与弹道。敌人蓄力时锁定目标，地面提示和判定读取同一组坐标和半径。法球按实际飞行路径检查遮挡。离场释放本场战斗，长期解锁与战果留在 Adventure。
 - 神殿在进入祭坛后累计游戏步长，包含攻击停顿和波次间隔，打开菜单停止。最后一击把 [VaultFinish](../../Assets/ReGame/Core/Vault.cs) 的难度和用时一起传给 Adventure.Loot，先核对资格和容量，再更新物品、胜场、饰品和纪录。旧档无用时记录时保留普通胜场。蚀日指环的归属由星蚀胜场推导。
