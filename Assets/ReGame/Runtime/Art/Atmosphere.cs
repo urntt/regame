@@ -107,6 +107,9 @@ namespace ReGame
         public void StudioLight() => LightScene(0x20496c,0xb5ecf2,0xfff4de,0xa2bad9,0x78bdd6,
             V(-.56f,.82f,-.76f),1.24f,0);
 
+        public void GalleryLight() => LightScene(0x081545,0x445590,0xffedc2,0xa392b2,0x75678e,
+            V(-.37f,.93f,-.35f),1.16f,.01f,true);
+
         // A visual clock, independent of save and production time. Keep even the darkest paths legible.
         public void Daylight(float seconds)
         {

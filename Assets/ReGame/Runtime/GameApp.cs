@@ -78,7 +78,7 @@ namespace ReGame
             site = null;
             chime = null;
             keeper = null;
-            atGate = atMerchant = atPier = atNavigator = atBeacon = atSchool = false;
+            atGate = atMerchant = atPier = atNavigator = atBeacon = atSchool = atMill = false;
             preview?.Erase();
             preview = targeted = fixture = station = null;
             building = false;
@@ -150,6 +150,8 @@ namespace ReGame
             }
             if (building && next != Page.Play) BuildMode(false);
             if (page == Page.Atlas && next != Page.Atlas) chart.Close();
+            if (page == Page.Map && next != Page.Map) stampZone = null;
+            if (gallery != null && next is not (Page.Gallery or Page.Exhibit)) ReleaseGallery();
             if (page == Page.Storage && next != Page.Storage) packing = null;
             if (page == Page.Fitting && next != Page.Fitting) ReleaseFitting();
             if (next == Page.Atlas) chart.Open(level,encounter,hero.Position,waypoint);
@@ -160,17 +162,18 @@ namespace ReGame
             if (next == Page.Options || next == Page.Manual || next == Page.Quit) parentPage = page;
             page = next;
             bool playing = page == Page.Play;
-            bool looking = playing || page is Page.Photo or Page.Flight;
-            hero.Display(game != null && airway == null && fitting == null && !InStory);
+            bool looking = playing || page is Page.Photo or Page.Flight or Page.Gallery;
+            hero.Display(game != null && airway == null && fitting == null && !InStory && page != Page.Exhibit);
             if (game == null) TitlePose();
             else if (airway != null) FlightPose();
             else if (fitting != null) fitting.Pose(eyes,worldTime,hero.Motion);
+            else if (gallery != null) GalleryPose();
             else if (next == Page.Overlook) BeaconPose();
             else if (InStory) StoryPose();
             else hero.Pose(0);
             Cursor.lockState = !looking || reviewing ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = !looking || reviewing;
-            suppressInput = playing;
+            suppressInput = playing || page == Page.Gallery;
             ui.ResetInput();
         }
 
@@ -210,6 +213,8 @@ namespace ReGame
                     break;
                 case Page.Festival: Go(Page.Story); break;
                 case Page.Fitting: Go(fittingOrigin); break;
+                case Page.Exhibit: Go(Page.Gallery); break;
+                case Page.Gallery: Go(Page.Play); break;
                 case Page.Title: Go(Page.Quit); break;
                 case Page.Quit:
                 case Page.Options:
@@ -311,6 +316,10 @@ namespace ReGame
                 case ActionId.ClearMark: SetMark(null); break;
                 case ActionId.Journal: OpenJournal(action.Value); break;
                 case ActionId.Tab: journalTab = action.Value; break;
+                case ActionId.SelectStamp: readingStamp = (Stamp)action.Value; break;
+                case ActionId.StampGuide: FollowStamp(); break;
+                case ActionId.FindMill: StampRoute(Region.Home,Landmark.Mill); break;
+                case ActionId.BrowseExhibit: InspectExhibit(action.Value); break;
                 case ActionId.Track: reading = (Goal)action.Value; break;
                 case ActionId.Pin: ToggleTracking(); break;
                 case ActionId.SelectOrder: SelectOrder(action.Value); break;
@@ -364,6 +373,7 @@ namespace ReGame
             alertTime -= dt;
             AgeNotices(dt);
             if (fitting != null) fitting.Pose(eyes,worldTime,hero.Motion);
+            else if (gallery != null) GalleryPose();
             else if (airway == null) UpdateIsland(dt);
             sounds.Tick(dt,level,hero,page,prefs.Music,encounter?.Fighting == true,level.Zone == Region.Home && sky.Night ||
                 level.FestivalActive && airway == null,
@@ -395,6 +405,7 @@ namespace ReGame
         private void Step(PlayerInput input, float dt)
         {
             if (page == Page.Atlas) { AtlasInput(input); return; }
+            if (gallery != null) { GalleryInput(input,dt); return; }
             if (InStory) { StoryInput(input); return; }
             if (page == Page.Fitting) { FittingInput(input,dt); return; }
             if (page == Page.Map && input.LocalMap) { OpenAtlas(); return; }
@@ -430,7 +441,7 @@ namespace ReGame
                 { Back(); return; }
                 if ((input.Map && page == Page.Map) || ((input.Bag || input.Inspect) && page == Page.Journal)
                     || (input.Guide && page == Page.Manual)) { Back(); return; }
-                if (page == Page.Journal && input.Slot is >= 1 and <= 5) journalTab = input.Slot-1;
+                if (page == Page.Journal && input.Slot is >= 1 and <= 6) journalTab = input.Slot-1;
                 if (page == Page.Map && input.Slot is >= 1 and <= 4) destination = (Region)(input.Slot-1);
                 if (input.Skill && page != Page.Title) { Back(); return; }
                 Dispatch(ui.Read(input));
@@ -447,7 +458,7 @@ namespace ReGame
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || ui == null) return;
-            if (takingPhoto && page is Page.Photo or Page.Overlook or Page.FlightPause or Page.Fitting or Page.Festival) return;
+            if (takingPhoto && (gallery != null || page is Page.Photo or Page.Overlook or Page.FlightPause or Page.Fitting or Page.Festival)) return;
 #if REGAME_QA
             long paintStart = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
@@ -469,6 +480,8 @@ namespace ReGame
                 case Page.Map: Map(); break;
                 case Page.Atlas: Atlas(); break;
                 case Page.Fitting: if (!hideFitting) FittingMenu(); break;
+                case Page.Gallery:
+                case Page.Exhibit: if (!hideGallery) GalleryMenu(); break;
                 case Page.Craft: Forge(); break;
                 case Page.Workshop: HelperMenu(); break;
                 case Page.Rest: RestMenu(); break;
@@ -513,6 +526,7 @@ namespace ReGame
             if (page == Page.Photo) EndPhotos(true);
             if (page == Page.Flight) Go(Page.FlightPause);
             if (page == Page.Fitting) Back();
+            if (gallery != null) Go(Page.Play);
             if (page != Page.Quit) Go(Page.Quit);
             return false;
         }
@@ -528,6 +542,11 @@ namespace ReGame
             if (page == Page.Photo)
             {
                 EndPhotos(true);
+                profiles.Flush(Now);
+            }
+            else if (page == Page.Gallery)
+            {
+                InspectExhibit((int)(nearStamp ?? readingStamp));
                 profiles.Flush(Now);
             }
             else if (page is Page.Play or Page.Flight)

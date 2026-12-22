@@ -67,6 +67,12 @@ Save and clock adapters ──> interfaces defined by gameplay needs
 
 首次修复通过 Adventure 写入，练习仅在 [Clockwork](../../Assets/ReGame/Runtime/Play/Clockwork.cs) 中调用同一套光路规则。地图、准星与对话共用 ClockKeeper 的位置。只有点灯后的晚霞港会生成 [灯会场景](../../Assets/ReGame/Runtime/World/LanternFestival.cs)。灯笼和烟花各使用一个静态批次，由着色器计算上升与散落。退出档位时随岛屿回收。见 [RFC 0006](../rfcs/0006-lantern-hour.md)。
 
+### 印章与风车
+
+[Passport](../../Assets/ReGame/Core/Passport.cs) 以累计成就计算每枚印章的进度。手记、展柜和星仪共用这些结果。[StampGuide](../../Assets/ReGame/Runtime/Play/StampGuide.cs) 在档案发生变化后显示新印章，沿用旅程页、群岛航图与本岛地图的标记。跨岛标记只在确认对应目的地时生效。
+
+[MillGallery](../../Assets/ReGame/Runtime/World/MillGallery.cs) 只在室内存活。进馆时暂时停用家园，复用角色控制器。查看展品时用独立镜头，禁止角色移动。离馆时先停用室内碰撞，再恢复户外角色位置、视角和灯光，释放临时场景。见 [RFC 0007](../rfcs/0007-passport.md)。
+
 ### 测试边界
 
 - **建造**。角色脚下和已有建筑占用的空间不能重复放置。预览转为正式放置时重新核对资源和位置，拒绝时不扣材料。

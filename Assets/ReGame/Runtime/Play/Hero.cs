@@ -127,10 +127,12 @@ namespace ReGame
             hand.gameObject.SetActive(!body.gameObject.activeSelf);
         }
 
-        public void Warp(Vector3 ground, float yaw = 0, float pitch = 6)
+        public void Warp(Vector3 ground, float yaw = 0, float pitch = 6) => Reposition(ground+Y(.18f),yaw,pitch);
+
+        public void Reposition(Vector3 feet, float yaw, float pitch)
         {
             motor.enabled = false;
-            pivot.position = ground + Y(0.18f);
+            pivot.position = feet;
             motor.enabled = true;
             Yaw = yaw;
             Pitch = pitch;

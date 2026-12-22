@@ -25,7 +25,8 @@ namespace ReGame.Tests
             FlightRecords, PilotColors, FlightRecovery, InvalidFlights,
             TonicBatch, BatchLimits, TonicPlan, PackCabin, PackPrerequisites, PackCapacity, StalePacking,
             ReadOnlyFitting, InvalidLoadouts, EquipTogether, GearMatchesPreview,
-            PrismPaths, AllHintsTerminate, MirrorPermissions, LanternSequence, InvalidClockwork
+            PrismPaths, AllHintsTerminate, MirrorPermissions, LanternSequence, InvalidClockwork,
+            EmptyPassport, PermanentStamps, PassportThresholds, FullGallery
         };
 
         private static void Assert(bool condition, string message = "Unexpected state")
@@ -796,6 +797,7 @@ namespace ReGame.Tests
             a.Trade(Item.Iron, 1, false);
             var b = new Adventure(a.Snapshot(Start + 900));
             Eq(Goal.Beyond, b.CurrentGoal);
+            Assert(b.Progress(Stamp.Journey).Earned);
             Eq(1, b.Bag(Item.Heart));
             Eq(6, b.Buildings.Count);
         }
@@ -1101,6 +1103,8 @@ namespace ReGame.Tests
                 Eq(1,a.Clears(false));
                 Eq(0,a.Clears(true));
                 Assert(a.EclipseOpen && !a.Has(Relic.Eclipse));
+                Eq(1,a.Progress(Stamp.Treasures).Current);
+                Assert(!a.Progress(Stamp.Eclipse).Earned);
                 Eq(Result.Ok,Victory(a,true,9109));
                 Eq(Result.Ok,a.Wear(Relic.Eclipse));
                 store.Save(a.Snapshot(Start+15));

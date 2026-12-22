@@ -71,7 +71,7 @@ namespace ReGame
             switch (level.Zone)
             {
                 case Region.Home:
-                    points.Add(new ChartPoint(Landmark.Mill,level.MillBase+Y(1.75f)));
+                    points.Add(new ChartPoint(Landmark.Mill,level.MillDoor));
                     points.Add(new ChartPoint(Landmark.Beacon,level.Beacon.Target));
                     break;
                 case Region.Harbor:

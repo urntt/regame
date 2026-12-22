@@ -37,7 +37,7 @@ namespace ReGame
             const int maxSteps = 2100;
             for (int i = 0; i < maxSteps; i++)
             {
-                CheckRoute(page == Page.Play,$"walk near {point} while on {page}");
+                CheckRoute(page is Page.Play or Page.Gallery,$"walk near {point} while on {page}");
                 if (encounter?.Fighting == true)
                 {
                     Enemy threat = null;

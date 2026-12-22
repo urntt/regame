@@ -53,6 +53,16 @@
 - 在晚霞港，打开「地标」找罗茜、弥拉或云端信使。在战斗区，「敌人」标记还活着的对手。战斗预警优先，交战时临时路标会隐藏。
 - 按 T 清除临时路标，恢复之前的材料或风铃追踪。离岛、采完目标资源或拆掉目标设施也会清除对应路标。路标给出直线方向和距离，遇到悬崖请寻找道路或吊桥。按 M 能切换到群岛航图。
 
+### 旅行印章与风车藏馆
+
+按 J 再按 6，翻到旅行印章册。选一枚印章，右侧就会列出条件、进度和提示。按金色按钮查阅对应手记或寻找目的地。同岛会直接标出位置，跨岛请在航图确认启航。T 可以清除路标。
+
+每枚印章都会为岛上风车添一件藏品。从第一天起，就能点「去风车看展品」，沿路标走到蓝绿色正门按 E 进馆。抬头看中央星仪，亮起的坠饰对应已经收集的印章。
+
+- 走近展台按 E，空展台也能查看条件。拖动鼠标或按 A、D 旋转，R 复位。滚轮或方向键换展品。按 E 回到展台前。
+- 按 H 隐藏界面，F2 拍照。走回大门按 E，或在漫步时按 Esc，回到进门的位置。重读存档时从户外出发。
+- 旧档会按已有记录补齐印章。拆除房屋、更换装备、让小满休息或让晚霞港恢复黄昏，藏品都会保留。收集没有顺序要求，也不影响旅程奖励。
+
 ### 旅行相册
 
 按 F2 留住当前动作，或者从暂停菜单进入拍照模式。用鼠标转向，WASD 移动镜头，Q 降低，E 升高，Shift 加速，滚轮变焦。V 切换旅人是否入镜，G 切换三分线，H 隐藏控制提示，R 复位。在风栖岛还可以按 T 预览晴昼、黄昏或星夜。镜头移到角色身边时会自动隐藏旅人。
@@ -179,7 +189,7 @@ In **free build mode**, use 1 to place a foundation. Aim at it and choose 2 for 
 
 To move a part, return to free build mode, aim at it and hold X to dismantle it. Remove roofs and walls before foundations. Materials are refunded. Empty containers first. Natural resources hidden by buildings reappear when the plot is cleared.
 
-Press J for the next milestone and tips. Complete milestones in any order. Rewards are automatic. Use Tab for your inventory and gear. **Skills & collections** shows all seven resource totals, your next blueprints and unclaimed helper output. Gathering, loot and helpers advance collections. Spending materials and buying supplies leave collection progress unchanged.
+Press J for the next milestone and tips. Complete milestones in any order. Rewards are automatic. Use Tab for your inventory and gear. **Skills & finds** shows all seven resource totals, your next blueprints and unclaimed helper output. Gathering, loot and helpers advance collections. Spending materials and buying supplies leave collection progress unchanged.
 
 Select a recipe at a workbench, a part in build mode or a helper upgrade. Press T to track the supplies. The top-right hint shows missing items, prerequisites and where to look. Press M for a suggested island. Finish the project, press T during play or leave the session to clear the pin. Tracking costs nothing.
 
@@ -214,6 +224,16 @@ To find iron in the Chiming Wilds, press N and then 2 for **Gather**. Pick the I
 - On Windrest, use **Home** to find your bench, bed and helpers. Hover over a helper to see its level, stored output and capacity.
 - In Emberport, choose **Places** to locate Rosie, Mira or Sky courier. In combat areas, **Enemies** shows living foes. The waypoint hides during combat so you can see warnings.
 - Press T to clear the waypoint and resume tracking materials or chimes. Sailing away, depleting a marked site or dismantling a marked facility also clears it. The marker shows a straight line to the target. Look for a path or bridge at cliffs. Press M to switch to the sky chart.
+
+### Passport and windmill gallery
+
+Press J, then 6 for your passport. Select a stamp for its requirements, progress and a hint. The gold button takes you to the relevant journal page or points the way. A local marker appears immediately. For another island, confirm your trip on the sky chart. Use T to clear a marker.
+
+Every stamp adds a keepsake to your windmill. You can visit on day one. Select **Visit windmill gallery**, follow the marker to the teal door and press E. Look up at the model solar system. Each glowing pendant stands for a stamp you earned.
+
+- Walk up to a stand and press E. Empty stands show the requirements too. Drag or press A and D to rotate. R resets the view. Use the wheel or arrow keys to browse and E to step back.
+- H hides the interface. F2 saves a photo. Press E at the door or Esc while walking to return to your entry point. Reloading a save starts you outside.
+- Progress carries over from older saves. Your collection stays intact when you dismantle a house, change gear, let Pip rest or bring sunset back to Emberport. Collect in any order. Stamps have no effect on journey rewards.
 
 ### Travel album
 

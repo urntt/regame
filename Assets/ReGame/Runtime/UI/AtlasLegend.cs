@@ -19,7 +19,7 @@ namespace ReGame
         private string PointName(ChartPoint point) => point.Kind switch
         {
             Landmark.Gate => T("风门","Waygate"),
-            Landmark.Mill => T("岛上风车","Windmill"),
+            Landmark.Mill => GalleryTitle,
             Landmark.Beacon => BeaconName,
             Landmark.Market => T("罗茜的杂货铺","Rosie’s shop"),
             Landmark.Navigator => T("领航员弥拉","Mira the navigator"),

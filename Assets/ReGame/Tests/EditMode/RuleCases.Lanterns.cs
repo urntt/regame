@@ -181,6 +181,8 @@ namespace ReGame.Tests
                 var a = new Adventure(migrated);
                 Eq(HarborLight.Waiting,a.Harbor);
                 Eq(0,a.RepairedClocks);
+                Eq(1,a.Progress(Stamp.Courier).Current);
+                Eq(0,a.Progress(Stamp.Festival).Current);
                 RepairClock(a,ClockSite.Quarry);
                 int hint = PrismBoard.For(ClockSite.Tower).Trace(0).Hint;
                 Eq(Result.Ok,a.RotateMirror(ClockSite.Tower,Region.Harbor,hint));

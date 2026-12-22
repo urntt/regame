@@ -20,6 +20,7 @@ namespace ReGame
         {
             tracking = null;
             guidingSong = false;
+            ResetPassport();
             readingBell = NextBell(Region.Home) ?? Chime.Mill;
             worldClock = daylightOffset = 0;
             hasWalked = hasLooked = false;
@@ -74,7 +75,7 @@ namespace ReGame
             fixture = null;
             chime = null;
             keeper = null;
-            atBeacon = false;
+            atMill = atBeacon = false;
             atNavigator = atSchool = false;
             float best = Sight.Score(hero,level.Gate+Y(1.9f),1.65f,1.32f,3.08f,level.Portal);
             atGate = best < float.PositiveInfinity;
@@ -82,6 +83,12 @@ namespace ReGame
                 1.47f,1.09f,3.1f,level.Boarding) < best;
             if (atPier) atGate = true;
             atMerchant = false;
+            if (level.Mill && Sight.Score(hero,level.MillDoor,.96f,1.4f,3.1f,level.Mill) < best)
+            {
+                atGate = false;
+                atMill = true;
+                return;
+            }
             if (level.Beacon != null && level.Beacon.InReach(hero))
             {
                 atGate = false;
@@ -222,8 +229,20 @@ namespace ReGame
             Notice((Icon)food,NameOf(food) + $"   +{hp-before} HP",PaleGreen);
         }
 
+        private void MoveHero(PlayerInput input, float dt)
+        {
+            bool grounded = hero.Grounded;
+            hero.Step(input,dt);
+            if (hero.Dodged) sounds.Sound(Cue.Dash);
+            else if (hero.Jumped) sounds.Sound(Cue.Jump);
+            else if (hero.Grounded && !grounded && pageTime > .4f) sounds.Sound(Cue.Land);
+            else if (hero.Stepped && !hero.Dodging)
+                sounds.Sound(gallery != null || level.Zone is Region.Harbor or Region.Vault ? Cue.Paving : Cue.Boots,.78f);
+        }
+
         private void Play(PlayerInput input, float dt)
         {
+            CheckStamps();
             RefreshWaypoint();
             if (input.LocalMap) { OpenAtlas(); return; }
             if (input.Chimes) { OpenJournal(4); return; }
@@ -258,13 +277,7 @@ namespace ReGame
             encounter?.Advance(dt);
             attackTimer = Mathf.Max(0,attackTimer-dt);
             life.Tick(dt,level.Zone == Region.Home || level.Zone == Region.Harbor);
-            bool grounded = hero.Grounded;
-            hero.Step(input,dt);
-            if (hero.Dodged) sounds.Sound(Cue.Dash);
-            else if (hero.Jumped) sounds.Sound(Cue.Jump);
-            else if (hero.Grounded && !grounded && pageTime > .4f) sounds.Sound(Cue.Land);
-            else if (hero.Stepped && !hero.Dodging)
-                sounds.Sound(level.Zone is Region.Harbor or Region.Vault ? Cue.Paving : Cue.Boots,.78f);
+            MoveHero(input,dt);
             if (hero.Position.y < -7) { Down(true); return; }
             if (hero.Dodged) fx.Scatter(hero.Position+Y(.4f),Aqua,16,.56f,0);
             level.Regrow(dt,worldClock,hero.Position);
@@ -282,6 +295,7 @@ namespace ReGame
             if (input.UseFood) Eat(QuickFood);
             if (atGate && input.Action) { OpenMap(); return; }
             if (atBeacon && input.Action) { OpenBeacon(); return; }
+            if (atMill && input.Action) { EnterGallery(); return; }
             if (chime != null && input.Action) { RingBell(chime); return; }
             if (keeper != null && input.Action) { BeginStory(); return; }
             if (atNavigator && input.Action) { OpenJournal(4); return; }

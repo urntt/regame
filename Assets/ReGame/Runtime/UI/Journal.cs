@@ -58,23 +58,24 @@ namespace ReGame
             float x = ui.X-w/2, y = ui.Y-h/2;
             Dim();
             ui.Sheet(x,y,w,h);
-            Heading(x,y,w,T("旅人手记","Traveler’s journal"),T("数字键 1–5 切换分页   ·   Tab 收起","1–5   Switch tabs     /     Tab   Close"),Icon.Book);
+            Heading(x,y,w,T("旅人手记","Traveler’s journal"),T("数字键 1–6 切换分页   ·   Tab 收起","1–6   Switch tabs     /     Tab   Close"),Icon.Book);
             if (journalTab == 1) FittingButton(x+w-387,y+26);
             Money(x+w-107,y+46);
             CloseButton(x+w-69,y+26);
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 6; i++)
             {
-                float tx = x+29+i*199.4f;
-                string caption = (i+1) + "    " + (i switch
+                float tx = x+29+i*166.2f;
+                string caption = (i+1) + "   " + (i switch
                 {
                     0 => T("背包","Inventory"), 1 => T("装备","Equipment"),
-                    2 => T("技能与收集","Skills & collections"), 3 => T("旅程","Journey"), _ => T("风铃","Wind chimes")
+                    2 => T("技能与收集","Skills & finds"), 3 => T("旅程","Journey"), 4 => T("风铃","Wind chimes"),
+                    _ => T("旅行印章","Passport")
                 });
-                bool hot = ui.Area(tx,y+104,194,46,new ActionKey(ActionId.Tab,i));
+                bool hot = ui.Area(tx,y+104,161,46,new ActionKey(ActionId.Tab,i));
                 bool selected = i == journalTab;
-                ui.Fill(tx,y+104,194,46,selected ? Active : hot ? Hover : Glass,6);
-                if (selected) ui.Fill(tx+16,y+148,162,2,Honey);
-                ui.Mid(tx+10,y+104,174,46,caption,18,selected ? Honey : hot ? Snow : Pearl,selected);
+                ui.Fill(tx,y+104,161,46,selected ? Active : hot ? Hover : Glass,6);
+                if (selected) ui.Fill(tx+16,y+148,129,2,Honey);
+                ui.Mid(tx+5,y+104,151,46,caption,17,selected ? Honey : hot ? Snow : Pearl,selected);
             }
             float content = y+174;
             switch (journalTab)
@@ -84,6 +85,7 @@ namespace ReGame
                 case 2: SkillsPage(x+34,content); break;
                 case 3: JourneyPage(x+34,content); break;
                 case 4: SongPage(x+34,content); break;
+                case 5: PassportPage(x+34,content); break;
             }
         }
 
@@ -307,6 +309,14 @@ namespace ReGame
             ui.Left(col+31,y+88,550,32,Objective(reading),19,Pale,true);
             ui.Fill(col+31,y+140,553,1,Divider);
             ui.Para(col+31,y+169,549,154,GuideFor(reading),19,Pearl);
+            if (reading == Goal.Beyond)
+            {
+                ui.Button(col+31,y+336,553,51,T("打开旅行印章册","Open passport")+$"    {game.Stamps} / {Passport.All.Count}",
+                    new ActionKey(ActionId.Tab,5),true,Icon.Book);
+                ui.Left(col+31,y+398,548,34,T("每得一枚印章，风车藏馆就会多一件展品。",
+                    "Each stamp adds a keepsake to your windmill."),15,Muted);
+                return;
+            }
             ui.Left(col+31,y+344,549,41,game.Done(reading) ? T("已完成，奖励已到账","Completed. Reward received.") :
                 reading == game.CurrentGoal ? ShortHint(reading) : T("可提前完成","You can complete this early."),17,Sea,true);
             ui.Left(col+31,y+398,548,34,T("目标仅作指引，完成时自动领取奖励。","Explore freely. Milestone rewards are automatic."),15,Muted);

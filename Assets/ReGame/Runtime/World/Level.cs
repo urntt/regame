@@ -15,7 +15,8 @@ namespace ReGame
         public Transform Root => Land.Root;
         private readonly Palette paint;
         private Transform sails;
-        public Vector3 MillBase { get; private set; }
+        public Transform Mill { get; private set; }
+        public Vector3 MillDoor => Mill.TransformPoint(V(0,1.59f,-3.25f));
         private readonly Transform wheel;
         private readonly Glider ray;
         public readonly LightStation Beacon;
@@ -90,9 +91,8 @@ namespace ReGame
                     lamps.Add(new Vector4(light.x,light.y,light.z,1/(radius*radius)));
                 }
                 var point = Land.Point(15,18.25f);
-                MillBase = point;
-                var mill = Node(Root, "Windmill", point - Y(0.17f), Turn(32));
-                sails = Landmarks.Mill(mill, paint);
+                Mill = Node(Root, "Windmill", point - Y(0.17f), Turn(32));
+                sails = Landmarks.Mill(Mill, paint);
                 Landmarks.Fence(scene, Land.Point(9, 14), Land.Point(13, 13.8f), 3);
                 Landmarks.Fence(scene, Land.Point(17.65f, 13), Land.Point(21, 18), 3);
                 for (int i = 0; i < 6; i++)
@@ -104,7 +104,7 @@ namespace ReGame
                 for (int j = -1; j <= 1; j += 2)
                 {
                     PlaceLamp(Land.Point(j * 1.26f, 12.7f));
-                    var step = mill.TransformPoint(V(j*1.92f,0,-3.66f));
+                    var step = Mill.TransformPoint(V(j*1.92f,0,-3.66f));
                     PlaceLamp(Land.Point(step.x,step.z),2.37f);
                     Landmarks.Banner(scene, Land.Point(j * 3, 14.1f), Turn(j > 0 ? 201 : -19),
                         j == 1 ? Coral : Teal, 1.21f);
@@ -127,7 +127,7 @@ namespace ReGame
         private Vector3 lastEye;
         private bool lampDirty;
 
-        private void RefreshLamps()
+        public void RefreshLamps()
         {
             if (lamps.Count > fixedLamps) lamps.RemoveRange(fixedLamps,lamps.Count-fixedLamps);
             foreach (var b in Houses)

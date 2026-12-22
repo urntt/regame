@@ -9,7 +9,7 @@ namespace ReGame
     {
         Title, Slots, Archive, Options, Play, Pause, Journal, Map, Craft, Shop, Storage, Workshop,
         Manual, Down, Victory, Quit, Reset, Rest, Relay, Photo, Beacon, Overlook,
-        Hangar, Flight, FlightPause, FlightResults, Atlas, Fitting, Story, Prism, Festival
+        Hangar, Flight, FlightPause, FlightResults, Atlas, Fitting, Story, Prism, Festival, Gallery, Exhibit
     }
 
     internal enum ActionId
@@ -22,7 +22,8 @@ namespace ReGame
         SelectOrder, Fulfill, SelectSignal, Admire,
         TakeOff, PilotStyle, RetryFlight, Land, FlightPhoto, Atlas, GlobalMap, MapLayer, FollowMark, ClearMark,
         Batch, Packing, Pack, Fitting, TryBlade, TryCoat, TryRelic, ApplySet, ResetSet, Portrait,
-        Listen, SeekKeeper, OpenPrism, TurnMirror, RestoreDials, ClockHint, RingClock, EndFestival, Angle
+        Listen, SeekKeeper, OpenPrism, TurnMirror, RestoreDials, ClockHint, RingClock, EndFestival, Angle,
+        SelectStamp, StampGuide, FindMill, BrowseExhibit
     }
 
     internal readonly struct ActionKey : IEquatable<ActionKey>

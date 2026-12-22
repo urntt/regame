@@ -32,6 +32,7 @@ namespace ReGame.Tests
         [TearDown]
         public void Clean()
         {
+            Shader.SetGlobalInteger("_WindLanternCount",0);
             world.gameObject.SetActive(false);
             Object.Destroy(world.gameObject);
             paint.Dispose();
@@ -254,6 +255,51 @@ namespace ReGame.Tests
             Assert.That(x,Is.InRange(.9f,1.52f));
             Assert.That(hero.Grounded);
             Assert.That(hero.Position.y,Is.GreaterThan(2));
+        }
+
+        [Test]
+        public void GalleryStopsDashesAtTheDoorAndBetweenStands()
+        {
+            var room = new MillGallery(world,paint,new Adventure(1));
+            foreach (float angle in new[] { 0f, 24f, 96f, -120f, 180f })
+            {
+                hero.Warp(default,angle,0);
+                Simulate(30);
+                Simulate(65,new PlayerInput { Run = true, Move = Vector2.up });
+                hero.Step(new PlayerInput { Dodge = true, Move = Vector2.up },Dt);
+                Simulate(43,new PlayerInput { Run = true, Move = Vector2.up });
+                Assert.That(hero.Grounded);
+                Assert.That(hero.Position.Flat().magnitude,Is.InRange(10.55f,11.53f));
+            }
+            Assert.That(room.NearExit(hero));
+            room.Release();
+            Assert.That(room.Root.gameObject.activeSelf,Is.False);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void EachDisplayCanBeSelectedAndKeepsItsCameraClear(bool third)
+        {
+            var room = new MillGallery(world,paint,new Adventure(1));
+            hero.Third = third;
+            foreach (var stamp in Passport.All)
+            {
+                var point = room.Target(stamp);
+                var forward = point.Flat().normalized;
+                hero.Warp(point.Flat()-forward*2.43f,Quaternion.LookRotation(forward).eulerAngles.y,0);
+                Simulate(22);
+                hero.Pose(0,true);
+                Assert.That(room.Closest(hero),Is.EqualTo(stamp));
+                Assert.That(Physics.CheckSphere(eyes.transform.position,.116f,Hero.SceneryMask),Is.False);
+                room.Select(stamp);
+                room.View(eyes,.17f);
+                var uv = eyes.WorldToViewportPoint(point);
+                Assert.That(uv.x,Is.InRange(.26f,.4f));
+                Assert.That(uv.y,Is.InRange(.29f,.56f));
+                Assert.That(uv.z,Is.Positive);
+                Assert.That(Physics.CheckSphere(eyes.transform.position,.116f,Hero.SceneryMask),Is.False);
+            }
+            room.Release();
         }
 
         [TestCase(Region.Home)]

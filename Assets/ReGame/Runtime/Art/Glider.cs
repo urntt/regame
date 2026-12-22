@@ -27,6 +27,29 @@ namespace ReGame
             root = Node(land.Root,juvenile ? "Pip" : "Cloud ray");
             root.localScale = Vector3.one*scale;
             var m = new MeshDraft(2900);
+            Body(m,juvenile);
+            m.Spawn(root,"Body",land.Paint.Surface,false,false);
+            Draw(0);
+            var wings = fins.Spawn(root,"Wings and ribbons",land.Paint.Surface,false,false,mutable:true);
+            mesh = wings.GetComponent<MeshFilter>().sharedMesh;
+            if (juvenile)
+            {
+                root.gameObject.SetActive(false);
+                followingScale = scale;
+            }
+            else Move(0);
+        }
+
+        private static readonly Color32 Inlay = C(0xffc965);
+
+        public static void Figurine(MeshDraft m)
+        {
+            Body(m,true);
+            Wings(m,1.76f);
+        }
+
+        private static void Body(MeshDraft m, bool juvenile)
+        {
             m.Gem(V(0,.041f,.11f),V(1.62f,.612f,2.59f),Blue,14,8,0);
             m.Gem(V(0,-.207f,.37f),V(1.61f,.52f,2.53f),Silk,13,7,0);
             m.Gem(V(0,.295f,.572f),V(1.54f,.48f,2.13f),Azure,12,6,0);
@@ -49,19 +72,7 @@ namespace ReGame
                 m.Cone(lip,horn,.431f,.074f,Silk,7);
                 m.Cone(lip*.39f+horn*.61f,horn+Vector3.forward*.071f,.246f,0,Gold,7);
             }
-            m.Spawn(root,"Body",land.Paint.Surface,false,false);
-            Draw(0);
-            var wings = fins.Spawn(root,"Wings and ribbons",land.Paint.Surface,false,false,mutable:true);
-            mesh = wings.GetComponent<MeshFilter>().sharedMesh;
-            if (juvenile)
-            {
-                root.gameObject.SetActive(false);
-                followingScale = scale;
-            }
-            else Move(0);
         }
-
-        private static readonly Color32 Inlay = C(0xffc965);
 
         private static void YoungRay(MeshDraft m)
         {
@@ -96,6 +107,11 @@ namespace ReGame
         private void Draw(float t)
         {
             fins.Clear();
+            Wings(fins,t);
+        }
+
+        private static void Wings(MeshDraft fins, float t)
+        {
             foreach (int side in Sides)
             {
                 Vector3 joint = V(.963f*side,0,.546f);

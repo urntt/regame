@@ -26,6 +26,7 @@ namespace ReGame
         {
             if (!CanTravel(destination)) return;
             Travel(destination,destination == Region.Vault && chartEclipse);
+            if (stampZone == destination) PlaceStampMarker(stampLandmark);
             Go(Page.Play);
         }
 
@@ -133,7 +134,7 @@ namespace ReGame
             float x = ui.X-w/2, y = ui.Y-h/2;
             Dim();
             ui.Sheet(x,y,w,h);
-            Heading(x,y,w,T("旅行手册","Field guide"),T("自由探索，按 J 查阅当前目标的详细提示。","Explore freely. Press J for tips about your next milestone."),Icon.Book);
+            Heading(x,y,w,T("旅行手册","Field guide"),T("按 J 看目标提示，按 6 翻到旅行印章册。","Press J for journey tips, then 6 for your passport."),Icon.Book);
             int index = 0;
             void Tip(string key, string title)
             {
