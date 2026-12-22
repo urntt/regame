@@ -21,7 +21,8 @@ namespace ReGame.Core
 
     public sealed partial class Adventure
     {
-        public bool EclipseOpen => VaultOpen && Defeated(Beast.Warden) > 0;
+        public bool VaultCleared => VaultOpen && Defeated(Beast.Warden) > 0;
+        public bool EclipseOpen => VaultCleared;
         public int Clears(bool eclipse) => eclipse ? data.Eclipses : Defeated(Beast.Warden)-data.Eclipses;
         public int BestTime(bool eclipse) => eclipse ? data.BestEclipse : data.BestVault;
 

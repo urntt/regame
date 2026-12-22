@@ -90,7 +90,7 @@ namespace ReGame
                 case Stamp.Courier: StampRoute(Region.Harbor,Landmark.School); break;
                 case Stamp.Beacon:
                 case Stamp.Freight:
-                    if (game.EclipseOpen) StampRoute(Region.Home,Landmark.Beacon);
+                    if (game.VaultCleared) StampRoute(Region.Home,Landmark.Beacon);
                     else VaultGuide();
                     break;
                 case Stamp.Forge:

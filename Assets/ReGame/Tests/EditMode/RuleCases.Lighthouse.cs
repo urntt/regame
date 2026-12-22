@@ -199,7 +199,7 @@ namespace ReGame.Tests
             {
                 Directory.CreateDirectory(root);
                 var old = BeaconAt(BeaconStage.Lit).Snapshot(Start);
-                old.Schema = 4;
+                UseLegacyShape(old,4);
                 old.Signal = Finish.Lagoon;
                 old.Deliveries = 8;
                 string before = encode(old);

@@ -2,7 +2,8 @@ using System;
 
 namespace ReGame.Core
 {
-    public enum Pattern { Pounce, Orb, Quake, Rush, Shards, Cleave, Stars, Spiral, Storm, Corona, Sunburst }
+    public enum Pattern { Pounce, Orb, Quake, Rush, Shards, Cleave, Stars, Spiral, Storm, Corona, Sunburst,
+        Scald, Backwash, Maelstrom }
 
     public readonly struct BeastSpec
     {
@@ -86,12 +87,17 @@ namespace ReGame.Core
         public const int NovaRays = 15;
         public const int ShardsPerSide = 2;
         public const float ShardAngle = 16;
+        public const float LanceReach = 18;
+        public const float LanceWidth = 1.1f;
+        public const int LanceFactor = 205;
+        public const int LanceCost = 29;
 
         public static BeastSpec Stats(Beast beast, bool eclipse = false) => beast switch
         {
             Beast.Moss => new BeastSpec(59,2.62f,.63f,9.6f,2.65f),
             Beast.Wisp => new BeastSpec(76,3.32f,.54f,12.3f,8.8f),
             Beast.Guard => new BeastSpec(526,2.91f,1.06f,15.3f,3.15f),
+            Beast.Leviathan => new BeastSpec(3650,4.91f,1.77f,60,4.19f),
             _ => eclipse ? new BeastSpec(2890,4.47f,1.27f,60,3.6f) : new BeastSpec(1440,3.48f,1.27f,60,3.6f)
         };
 
@@ -101,6 +107,13 @@ namespace ReGame.Core
             {
                 case Beast.Moss: return Pattern.Pounce;
                 case Beast.Wisp: return Pattern.Orb;
+                case Beast.Leviathan:
+                    return (attacks % 8) switch
+                    {
+                        0 => Pattern.Scald, 1 => Pattern.Rush, 2 => Pattern.Backwash,
+                        3 => Pattern.Shards, 4 => Pattern.Maelstrom, 5 => Pattern.Scald,
+                        6 => enraged ? Pattern.Storm : Pattern.Rush, _ => enraged ? Pattern.Maelstrom : Pattern.Backwash
+                    };
                 case Beast.Guard:
                     return (attacks % 4) switch
                     {
@@ -136,6 +149,9 @@ namespace ReGame.Core
             Pattern.Spiral => new Telegraph(1.07f,.32f,1.39f,22),
             Pattern.Corona => new Telegraph(1.64f,14.7f,.78f,42,inner:3.94f),
             Pattern.Sunburst => new Telegraph(1.32f,17.7f,.84f,38,sectors:6,halfAngle:15),
+            Pattern.Scald => new Telegraph(1.43f,19,.98f,40,halfAngle:38),
+            Pattern.Backwash => new Telegraph(1.28f,6.94f,1.22f,39,inner:2.94f),
+            Pattern.Maelstrom => new Telegraph(1.42f,21,.89f,45,sectors:3,halfAngle:31),
             _ => new Telegraph(1.24f,3.02f,1.14f,34)
         };
 
@@ -146,9 +162,15 @@ namespace ReGame.Core
             return (int)Math.Max(1, ((long)damage * (100-defense) + 50)/100);
         }
 
-        public static int Damage(int attack, bool critical, int stage, bool burst, bool riposte = false)
+        /// <summary>Horizontal lance volume relative to the traveler. The scene checks visibility and elevation.</summary>
+        public static bool InLance(float forward, float side, float radius) =>
+            forward >= 0 && forward <= LanceReach+radius && Math.Abs(side) <= LanceWidth+radius;
+
+        public static int Damage(int attack, bool critical, int stage, bool burst, bool riposte = false,
+            Technique skill = Technique.Windburst)
         {
-            int factor = burst ? 245 : stage == 3 ? 164 : stage == 2 ? 111 : 100;
+            int factor = burst ? (skill == Technique.DragonBreath ? LanceFactor : 245) :
+                stage == 3 ? 164 : stage == 2 ? 111 : 100;
             int bonus = !burst && riposte ? 100+RiposteBonus : 100;
             long scaled = (long)attack*factor*(critical ? 100+CriticalBonus : 100)*bonus;
             return (int)Math.Max(1,(scaled+500000)/1000000);
@@ -173,6 +195,9 @@ namespace ReGame.Core
         public bool Alive => hp > 0;
         public bool InCombat => rest > 0;
         public int ManaRate => player.Stats.ManaRate + (FoodBuff > 0 ? Combat.FoodMana : 0);
+        public int ManaCost => (player.Technique == Technique.DragonBreath ? Combat.LanceCost : Rules.BurstCost) -
+            (player.Tide?.Has(TideRoom.Reef) == true ? TideRun.ReefDiscount : 0);
+        public float SkillCooldown => player.Tide?.Has(TideRoom.Reef) == true ? TideRun.ReefCooldown : Combat.SurgeCooldown;
 
         public Life(Adventure player)
         {
@@ -235,12 +260,12 @@ namespace ReGame.Core
             strike = default;
             if (!Alive || roll < 0 || roll >= 100) return Result.Invalid;
             if (AttackDelay > 0 || (burst && SkillDelay > 0)) return Result.Cooldown;
-            if (burst && Mana < Rules.BurstCost) return Result.LowMana;
+            if (burst && Mana < ManaCost) return Result.LowMana;
             if (burst)
             {
-                Mana -= Rules.BurstCost;
+                Mana -= ManaCost;
                 AttackDelay = .54f;
-                SkillDelay = Combat.SurgeCooldown;
+                SkillDelay = SkillCooldown;
                 Immunity = Math.Max(Immunity,.18f);
                 Combo = 0;
                 comboTime = 0;
@@ -259,7 +284,11 @@ namespace ReGame.Core
                 hp = Math.Min(stats.MaxHealth,hp+stats.RiposteHeal);
                 Riposte = 0;
             }
-            strike = new Strike(Combat.Damage(stats.Attack,crit,Combo,burst,counter),crit,burst,Combo,counter);
+            if (!burst && meleeInReach && Combo == Combat.BladesPerCombo && player.Tide?.Has(TideRoom.Sluice) == true)
+                hp = Math.Min(stats.MaxHealth,hp+TideRun.Healing);
+            int damage = Combat.Damage(stats.Attack,crit,Combo,burst,counter,player.Technique);
+            if (player.Tide?.Has(TideRoom.Kiln) == true) damage += damage*TideRun.Temper/100;
+            strike = new Strike(damage,crit,burst,Combo,counter);
             return Result.Ok;
         }
 
@@ -282,6 +311,7 @@ namespace ReGame.Core
                 return 0;
             }
             if (Immunity > 0) return 0;
+            if (player.Tide?.Has(TideRoom.Spindle) == true) power = Combat.Mitigate(power,TideRun.Ward);
             int damage = Math.Min(hp,Combat.Mitigate(power,player.Defense));
             hp -= damage;
             Engage();

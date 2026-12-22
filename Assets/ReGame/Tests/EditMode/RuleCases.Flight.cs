@@ -205,7 +205,7 @@ namespace ReGame.Tests
             {
                 Directory.CreateDirectory(root);
                 var p = BeaconAt(BeaconStage.Lit).Snapshot(Start);
-                p.Schema = 5;
+                UseLegacyShape(p,5);
                 p.Flights = null;
                 p.Sail = Finish.Twilight;
                 p.Deliveries = 6;

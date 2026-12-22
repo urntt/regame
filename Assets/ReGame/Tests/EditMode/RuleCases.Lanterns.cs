@@ -171,7 +171,7 @@ namespace ReGame.Tests
                 first.Visit(Region.Wilds);
                 first.Land(Fly(SkyRoute.Sunrise,true,true));
                 var p = first.Snapshot(Start);
-                p.Schema = 6;
+                UseLegacyShape(p,6);
                 p.Dials = null;
                 p.Harbor = HarborLight.Lanterns;
                 string old = encode(p);

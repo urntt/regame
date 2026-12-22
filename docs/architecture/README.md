@@ -73,6 +73,12 @@ Save and clock adapters ──> interfaces defined by gameplay needs
 
 [MillGallery](../../Assets/ReGame/Runtime/World/MillGallery.cs) 只在室内存活。进馆时暂时停用家园，复用角色控制器。查看展品时用独立镜头，禁止角色移动。离馆时先停用室内碰撞，再恢复户外角色位置、视角和灯光，释放临时场景。见 [RFC 0007](../rfcs/0007-passport.md)。
 
+### 潮汐铸炉
+
+[Adventure](../../Assets/ReGame/Core/TideRun.cs) 创建当前挑战。TideRun 持有路线、已击败的敌群位置、符板进度和计时，完成前一间后才获得对应祝福。[TideHazard](../../Assets/ReGame/Core/TideHazard.cs) 记录预警出现时的攻击范围，命中时使用同一快照。挑战实例、房间和敌人位置共同标识一份掉落。过期或已经结算的请求无效。普通战利品沿用原有入口，海龙胜利、星核和路线时间一并结算。
+
+[Life](../../Assets/ReGame/Core/Battle.cs) 读取当前挑战中的祝福和档案选择的武技。玩家切换武技后仍使用同一个冷却。场景决定敌人位置、遮挡和方向，规则判定龙息射程。只有胜场、各路线最佳用时、已访问区域和武技写入档案。离开挑战会清除祝福和当前路线。参见 [RFC 0008](../rfcs/0008-tideforge.md)。
+
 ### 测试边界
 
 - **建造**。角色脚下和已有建筑占用的空间不能重复放置。预览转为正式放置时重新核对资源和位置，拒绝时不扣材料。

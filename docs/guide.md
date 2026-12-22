@@ -170,7 +170,7 @@
 
 「归档」把整个槽移到旁边的 `Island-N-archive-…` 文件夹。恢复时先关游戏，备份整个 Islands 文件夹。确认 `Island-N` 不存在后，把对应归档复制为 `Island-N`，保留原件。遇到版本过新或损坏提示时先备份，不要清空目录。
 
-第一次用新程序写入第 1 至第 6 版存档时，会另存一份带原版本号的旧档，例如 `island.json.v3-…`。第 1 至第 3 版的神殿胜场计入未计时的普通难度。第 4 版起的普通和星蚀纪录全部保留。第 5 版起的灯塔与运单照旧。第 6 版起保留飞行纪录和风帆颜色。第 7 版开始记录报时镜与灯会。旧程序无法读取新版进度。需要回退时，请在备份的独立副本中恢复升级前的存档。
+第一次用新程序写入第 1 至第 7 版存档时，会另存一份带原版本号的旧档，例如 `island.json.v3-…`。第 1 至第 3 版的神殿胜场计入未计时的普通难度。第 4 版起的普通和星蚀纪录全部保留。第 5 版起的灯塔与运单照旧。第 6 版起保留飞行纪录和风帆颜色。第 7 版开始记录报时镜与灯会。第 8 版增加潮汐铸炉纪录和当前武技，旧档默认使用风刃。旧程序无法读取新版进度。需要回退时，请在备份的独立副本中恢复升级前的存档。
 
 ## English
 
@@ -342,4 +342,4 @@ Use Esc → **Save and return to title** to end a session. You return to Windres
 
 **Archive** moves the entire slot to a sibling folder named `Island-N-archive-…`. To restore it, close the game and back up the Islands directory. Once `Island-N` is free, copy the archive to that name and retain the original. If the game reports damage or an unfamiliar version, back up the files before making changes.
 
-The first save after loading a version 1–6 island keeps the old file with its version number, for example `island.json.v3-…`. Vault wins before version 4 count as untimed normal clears. Vault records from version 4 onward carry over. Your lighthouse and deliveries carry over from version 5 onward. Flights and sail colors carry over from version 6 onward. Version 7 starts tracking the mirrors and festival. Older builds cannot read new progress. To roll back, restore the pre-upgrade file in a separate copy of your backup.
+The first save after loading a version 1–7 island keeps the old file with its version number, for example `island.json.v3-…`. Vault wins before version 4 count as untimed normal clears. Vault records from version 4 onward carry over. Your lighthouse and deliveries carry over from version 5 onward. Flights and sail colors carry over from version 6 onward. Version 7 starts tracking the mirrors and festival. Version 8 adds Tideforge records and your selected technique. Older saves start with Windburst. Older builds cannot read new progress. To roll back, restore the pre-upgrade file in a separate copy of your backup.

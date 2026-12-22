@@ -8,7 +8,7 @@ namespace ReGame.Core
     [Serializable]
     public sealed class Profile
     {
-        public const int Version = 7;
+        public const int Version = 8;
         public int Schema;
         public int[] Bag, Storage, Collected, Xp, Defeated;
         public int Coins, HighestBlade, HighestCoat, Blade, Coat, Goals, Visited, TotalTrades, Harvested;
@@ -22,6 +22,8 @@ namespace ReGame.Core
         public Finish Sail;
         public int[] Dials;
         public HarborLight Harbor;
+        public int[] TideTimes;
+        public Technique Technique;
         public bool RayJoined, RayResting;
         public Relic Equipped;
         public long Started, Saved;
@@ -72,6 +74,14 @@ namespace ReGame.Core
                 Harbor = HarborLight.Waiting;
                 Schema = 7;
             }
+            if (Schema == 7)
+            {
+                if (Defeated == null || Defeated.Length != (int)Beast.Leviathan) return false;
+                Array.Resize(ref Defeated,(int)Beast.Leviathan+1);
+                TideTimes = new int[TideRun.Routes];
+                Technique = Technique.Windburst;
+                Schema = 8;
+            }
             return Schema == Version;
         }
 
@@ -85,6 +95,7 @@ namespace ReGame.Core
             result.Defeated = (int[])Defeated.Clone();
             result.Flights = (FlightRecord[])Flights.Clone();
             result.Dials = (int[])Dials.Clone();
+            result.TideTimes = (int[])TideTimes.Clone();
             result.Buildings = new List<Structure>(Buildings);
             return result;
         }
@@ -137,8 +148,9 @@ namespace ReGame.Core
                 Coat < 0 || HighestCoat < Coat || HighestCoat > MaxTier ||
                 !Owns(Equipped) || (Relics & 1) == 0 || (uint)Relics >= (1u << (int)Relic.Eclipse) ||
                 !ListValid(Bag, Items.Count, Stack) || !ListValid(Storage, Items.Count, Stack) ||
-                !ListValid(Collected, Items.Count, int.MaxValue) || !ListValid(Defeated, 4, int.MaxValue) ||
-                !ValidRecords() || !ValidFlights() || !ListValid(Xp, 3, SkillXp(MaxSkill)) || Buildings == null ||
+                !ListValid(Collected, Items.Count, int.MaxValue) || !ListValid(Defeated, (int)Beast.Leviathan+1, int.MaxValue) ||
+                !ValidRecords() || !ValidFlights() || !TideRun.Valid(this) ||
+                !ListValid(Xp, 3, SkillXp(MaxSkill)) || Buildings == null ||
                 Buildings.Count > 1024) return false;
             if (!Lighthouse.Valid(Beacon,Deliveries,Signal,Defeated[(int)Beast.Warden] > 0)) return false;
             return Construction.ValidLayout(Buildings, NextId, Storage, Lighthouse.HelperCapacity(Beacon));
@@ -158,8 +170,8 @@ namespace ReGame.Core
                 Schema = Profile.Version, Started = now, Saved = now, NextId = 1,
                 Coins = 20, Relics = 1, Visited = 1, Buildings = new List<Structure>(),
                 Bag = new int[Items.Count], Storage = new int[Items.Count], Collected = new int[Items.Count],
-                Defeated = new int[4], Xp = new int[3], Flights = new FlightRecord[FlightCourse.Count],
-                Dials = new int[PrismBoard.Count]
+                Defeated = new int[(int)Beast.Leviathan+1], Xp = new int[3], Flights = new FlightRecord[FlightCourse.Count],
+                Dials = new int[PrismBoard.Count], TideTimes = new int[TideRun.Routes]
             };
             data.Bag[(int)Item.Berry] = 5;
         }
@@ -221,6 +233,7 @@ namespace ReGame.Core
 
         public void Visit(Region zone)
         {
+            if (zone != Region.Tideforge) EndTide();
             if (Visited(zone)) return;
             data.Visited |= 1 << (int)zone;
             if (zone == Region.Harbor) Complete(Goal.Harbor);

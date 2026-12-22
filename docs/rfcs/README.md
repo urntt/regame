@@ -24,3 +24,4 @@
 - [0005 · 装备试穿与属性预览](0005-fitting-room.md)　Windows 原型暂定采用。
 - [0006 · 七点的灯](0006-lantern-hour.md)　Windows 原型暂定采用。
 - [0007 · 旅行印章册与风车藏馆](0007-passport.md)　Windows 原型暂定采用。
+- [0008 · 潮汐铸炉](0008-tideforge.md)　Windows 原型暂定采用。

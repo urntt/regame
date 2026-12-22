@@ -26,7 +26,9 @@ namespace ReGame.Tests
             TonicBatch, BatchLimits, TonicPlan, PackCabin, PackPrerequisites, PackCapacity, StalePacking,
             ReadOnlyFitting, InvalidLoadouts, EquipTogether, GearMatchesPreview,
             PrismPaths, AllHintsTerminate, MirrorPermissions, LanternSequence, InvalidClockwork,
-            EmptyPassport, PermanentStamps, PassportThresholds, FullGallery
+            EmptyPassport, PermanentStamps, PassportThresholds, FullGallery,
+            TideGates, TidePlates, TideRooms, TideBoon, TideCapacity, TideRecords, InvalidTides,
+            LanceSwitch, TideTelegraphs, TideTiming, LeviathanMoves
         };
 
         private static void Assert(bool condition, string message = "Unexpected state")
@@ -1057,7 +1059,7 @@ namespace ReGame.Tests
                 a.ToggleRay();
                 var dock = Build(a,Piece.Forester);
                 var old = a.Snapshot(Start+25);
-                old.Schema = 2;
+                UseLegacyShape(old,2);
                 string v2 = encode(old);
                 File.WriteAllText(file,v2);
                 var store = new IslandStore(dir,encode,decode);
@@ -1092,7 +1094,7 @@ namespace ReGame.Tests
             {
                 Directory.CreateDirectory(root);
                 var p = FirstWin().Snapshot(Start+3);
-                p.Schema = 3;
+                UseLegacyShape(p,3);
                 string before = encode(p);
                 string file = Path.Combine(root,"island.json");
                 File.WriteAllText(file,before);

@@ -29,6 +29,7 @@ Run(nameof(RuleCases.MigrateUntimedWins),() => RuleCases.MigrateUntimedWins(Enco
 Run(nameof(RuleCases.MigrateLighthouse),() => RuleCases.MigrateLighthouse(Encode,Decode));
 Run(nameof(RuleCases.MigrateFlights),() => RuleCases.MigrateFlights(Encode,Decode));
 Run(nameof(RuleCases.MigrateClocks),() => RuleCases.MigrateClocks(Encode,Decode));
+Run(nameof(RuleCases.MigrateTide),() => RuleCases.MigrateTide(Encode,Decode));
 
 Console.WriteLine($"{passed+failed} checks, {failed} failures");
 return failed == 0 ? 0 : 1;

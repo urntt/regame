@@ -10,7 +10,7 @@ namespace ReGame.Core
     public enum Recipe { IronBlade, IronCoat, WindBlade, WindCoat, DawnBlade, DawnCoat, Tonic }
     public enum Piece { Floor, Wall, Door, Roof, Stairs, Bench, Chest, Forester, Driller, Bed, Lantern, Gardener, Relay, Railing }
     public enum Finish { Hearth, Lagoon, Orchard, Twilight }
-    public enum Beast { Moss, Wisp, Guard, Warden }
+    public enum Beast { Moss, Wisp, Guard, Warden, Leviathan }
     public enum Relic { None, Falcon, Turtle, Sparrow, Eclipse }
     public enum Goal
     {
