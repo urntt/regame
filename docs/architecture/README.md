@@ -49,6 +49,11 @@ Save and clock adapters ──> interfaces defined by gameplay needs
 - 神殿在进入祭坛后累计游戏步长，包含攻击停顿和波次间隔，打开菜单停止。最后一击把 [VaultFinish](../../Assets/ReGame/Core/Vault.cs) 的难度和用时一起传给 Adventure.Loot，先核对资格和容量，再更新物品、胜场、饰品和纪录。旧档无用时记录时保留普通胜场。蚀日指环的归属由星蚀胜场推导。
 - [Soundscape](../../Assets/ReGame/Runtime/Sound/Soundscape.cs) 根据实际操作结果、敌人状态和位置混音。前后台两路配乐交叉淡入淡出，音效共用有限数量的声源。[Score](../../Assets/ReGame/Runtime/Sound/Score.cs) 在后台生成立体声样本，主线程把仍然匹配当前岛屿的结果交给 Unity。切岛、静音和播放失败均不参与规则结算。
 
+### 飞行
+
+- [FlightCourse](../../Assets/ReGame/Core/FlightCourse.cs) 定义各条航线及奖牌门槛。[Flight](../../Assets/ReGame/Core/Flight.cs) 以 120 Hz 积分，在跨越光环平面的瞬间插值。输入只改变横向、升降与加速，光环的相对位置不自动产生转向。Adventure.Land 在到达后更新历史，风帆外观与角色围巾由同一选择控制。
+- [Piloting](../../Assets/ReGame/Runtime/Play/Piloting.cs) 暂停港口的步行控制，保留原来的关卡对象和位置。[Airway](../../Assets/ReGame/Runtime/World/Airway.cs) 持有空域、飞行员、光环、相机姿态与尾迹。每次重飞只重置一次飞行的数据和特效，返航销毁整个空域。飞行状态下的暂停与失焦停止推进，助手仍按存档时钟生产。
+
 ### 测试边界
 
 - **建造**。角色脚下和已有建筑占用的空间不能重复放置。预览转为正式放置时重新核对资源和位置，拒绝时不扣材料。

@@ -91,6 +91,14 @@ namespace ReGame
             }
         }
 
+        public void FlightLight(SkyRoute route)
+        {
+            if (route == SkyRoute.Sunrise)
+                LightScene(0x197fe1,0xfffcf7,0xfff2cc,0x99b4df,0xa6def9,V(.44f,.565f,.789f),1.36f,.0051f);
+            else
+                LightScene(0x50428f,0xffb696,0xffcc81,0xb89aca,0xffb681,V(-.46f,.247f,.899f),1.51f,.0054f);
+        }
+
         // A visual clock, independent of save and production time. Keep even the darkest paths legible.
         public void Daylight(float seconds)
         {

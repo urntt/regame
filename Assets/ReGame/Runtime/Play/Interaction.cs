@@ -74,7 +74,7 @@ namespace ReGame
             fixture = null;
             chime = null;
             atBeacon = false;
-            atNavigator = false;
+            atNavigator = atSchool = false;
             float best = Sight.Score(hero,level.Gate+Y(1.9f),1.65f,1.32f,3.08f,level.Portal);
             atGate = best < float.PositiveInfinity;
             atPier = level.Boarding && Sight.Score(hero,level.Boarding.position+Y(1.22f),
@@ -89,6 +89,12 @@ namespace ReGame
             }
             if (level.Merchant)
             {
+                if (Sight.Score(hero,level.SchoolTarget,1.14f,.95f,3.33f,level.School) < best)
+                {
+                    atGate = false;
+                    atSchool = true;
+                    return;
+                }
                 if (Sight.Score(hero,level.NavigatorTarget,.78f,.991f,3.18f,level.Navigator) < best)
                 {
                     atGate = false;
@@ -213,6 +219,7 @@ namespace ReGame
                 return;
             }
             if (input.Map) { OpenMap(); return; }
+            if (input.Hangar && level.School) { Go(Page.Hangar); return; }
             if (input.Guide) { Go(Page.Manual); return; }
 
             if (input.Build) BuildMode(!building);
@@ -263,6 +270,7 @@ namespace ReGame
             if (atBeacon && input.Action) { OpenBeacon(); return; }
             if (chime != null && input.Action) { RingBell(chime); return; }
             if (atNavigator && input.Action) { OpenJournal(4); return; }
+            if (atSchool && input.Action) { Go(Page.Hangar); return; }
             if (atMerchant && input.Action)
             {
                 quantity = 1;

@@ -9,7 +9,7 @@ namespace ReGame
         public bool Jump, Run, Dodge, ChangeView, Action, Attack, Held, Skill, Cancel, Bag, Map, Build;
         public bool UseFood, Rotate, Salvage, Guide, Accept, Inspect, HeldAction, HeldSalvage, Track, Chimes;
         public bool BuildPage, Palette, Blueprint;
-        public bool Photo, Album, Hide;
+        public bool Photo, Album, Hide, Hangar;
         public int Lift;
         public int Slot, Scroll, Nav;
 
@@ -65,6 +65,7 @@ namespace ReGame
             Chimes = Hit(Key.K);
             BuildPage = Hit(Key.G);
             Palette = Hit(Key.F);
+            Hangar = Hit(Key.F);
             for (int i = 0; i < 9; i++)
                 if (Hit((Key)((int)Key.Digit1+i)) || Hit((Key)((int)Key.Numpad1+i))) Slot = i+1;
         }

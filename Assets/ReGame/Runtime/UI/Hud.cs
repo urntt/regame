@@ -33,6 +33,7 @@ namespace ReGame
                 Prompt(BellName(chime.Id),game.HasChime(chime.Id) ? T("再听一次","Play again") :
                     T("鸣响","Ring")+"  "+SongProgress,"E",Icon.Chime);
             else if (atBeacon && !building) Prompt(BeaconName,T("航运簿","Logbook"),"E",Icon.Lighthouse);
+            else if (atSchool) Prompt(Courier,T("选择航线","Choose a course"),"E",Icon.Wings);
             else if (atNavigator) Prompt(T("弥拉","Mira"),T("云鳐的归航曲","Song of the cloud rays"),"E",Icon.Ray);
             else if (site != null)
                 Prompt(NameOf(site.Kind),T("按住采集","Hold to gather"),"E",(Icon)site.Kind,1-(float)site.Remaining/site.Hits);
@@ -135,6 +136,13 @@ namespace ReGame
             Gauge(44,132,Icon.Bolt,hero.Stamina,100,C(0x82ecbd));
             ui.IconAt(Icon.Coin,x+14,y+92,24);
             ui.Left(x+32,y+78,125,28,game.Coins.ToString(),17,Pale,true,true);
+            if (level.School && prefs.Hints)
+            {
+                ui.Fill(x+129,y+76,177,34,ShadeColor,16);
+                ui.Key(x+153,y+93,"F");
+                ui.IconAt(Icon.Wings,x+188,y+93,26,Honey);
+                ui.Left(x+207,y+76,95,34,Courier,15,Ivory,true);
+            }
         }
 
         private void Compass()

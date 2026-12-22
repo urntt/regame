@@ -37,7 +37,7 @@ namespace ReGame
         private void OutfitChanged()
         {
             life.ClampHealth();
-            hero.Dress(game.Coat);
+            hero.Dress(game.Coat,game.Sail);
             hero.Equip(tool,game.Blade);
             hero.Pose(0);
             profiles.Flush(Now);

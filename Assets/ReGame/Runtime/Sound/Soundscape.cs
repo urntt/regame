@@ -154,11 +154,12 @@ namespace ReGame
             Sound(cue,gain*(charging || heavy ? 1 : .59f),pan,heavy ? .92f : 1.1f);
         }
 
-        public void Tick(float dt, Level level, Hero hero, Page page, int volume, bool fighting, bool night)
+        public void Tick(float dt, Level level, Hero hero, Page page, int volume, bool fighting, bool night,
+            bool boost = false)
         {
             Region zone = level.Zone;
             ChangeTrack(zone);
-            bool result = page is Page.Victory or Page.Down;
+            bool result = page is Page.Victory or Page.Down or Page.FlightResults;
             float target = volume*.1f*(result ? .3f : duck > 0 ? .57f : fighting ? .83f : 1);
             duck = Mathf.Max(0,duck-dt);
             music = Mathf.MoveTowards(music,target,dt*(target < music ? 2.9f : 1.1f));
@@ -167,8 +168,10 @@ namespace ReGame
             previous.volume = music*(1-fade);
             if (fade == 1) Release(previous);
 
-            float bed = page == Page.Play ? 1 : .49f;
+            bool flying = page == Page.Flight;
+            float bed = flying ? (boost ? 2.27f : 1.62f) : page == Page.Play ? 1 : .49f;
             float wind = (zone == Region.Vault ? .13f : .29f)*bed;
+            gust.pitch = Mathf.MoveTowards(gust.pitch,flying ? (boost ? 1.57f : 1.09f) : .764f,dt*1.43f);
             breeze.volume = Mathf.MoveTowards(breeze.volume,wind,dt*.86f);
             gust.volume = breeze.volume*.82f;
             Local(portal,level.Gate,8,.37f);
@@ -178,7 +181,7 @@ namespace ReGame
             if (nature <= 0)
             {
                 nature = (float)variation.NextDouble()*13+6;
-                if (!fighting && zone != Region.Vault)
+                if (!fighting && !flying && zone != Region.Vault)
                     Sound(night ? Cue.Cricket : Cue.Birds,.46f*bed,(float)variation.NextDouble()*1.6f-.8f,
                         .81f+.33f*(float)variation.NextDouble());
             }

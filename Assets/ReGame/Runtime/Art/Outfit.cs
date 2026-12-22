@@ -1,3 +1,4 @@
+using ReGame.Core;
 using UnityEngine;
 using static ReGame.Art;
 
@@ -79,7 +80,7 @@ namespace ReGame
             m.Cone(V(0.12f,-0.19f,-0.44f), V(0,-0.03f,-0.13f), 0.125f, 0.083f, Teal);
         }
 
-        public static void Explorer(MeshDraft m, Color32 cloth, int armor, bool hat = false)
+        public static void Explorer(MeshDraft m, Color32 cloth, int armor, bool hat = false, Finish sail = Finish.Hearth)
         {
             var trim = armor == 2 ? Aqua : Gold;
             var mantle = armor == 0 ? cloth : armor == 1 ? Iron : C(0x353b67);
@@ -99,7 +100,7 @@ namespace ReGame
                 m.Block(V(i * 0.13f,1.21f,-0.407f), V(0.069f,0.054f,0.032f), Gold);
                 m.Pipe(V(i * 0.10f,1.357f,-0.28f), V(i * 0.14f,1.357f,-0.28f), 0.09f, Bark);
             }
-            Color32 scarf = hat ? Teal : Red;
+            Color32 scarf = hat ? Teal : sail == Finish.Hearth ? Red : SkySail.Cloth(sail);
             m.Gem(Y(1.36f), V(0.306f,0.14f,0.28f), scarf, 9, 4, 0.03f);
             m.Gem(Y(1.615f), V(0.29f,0.305f,0.284f), hat ? Walnut : cloth, 10, 6, 0.032f);
             m.Gem(V(0,1.56f,0.162f), V(0.231f,0.211f,0.161f), C(0x513335), 10, 6, 0.014f);
@@ -123,10 +124,14 @@ namespace ReGame
                 m.Cone(V(0,1.75f,-0.049f), V(-0.045f,1.90f,-0.28f), 0.23f, 0.029f, cloth, 7);
                 m.Beam(V(-0.19f,1.69f,0.06f), V(-0.35f,2.04f,-0.03f), 0.057f, 0.018f, Gold);
                 m.Gem(V(0,1.641f,-0.284f), V(0.083f,0.112f,0.023f), trim, 4, 2, 0);
-                m.Wind = 0.165f;
-                m.Quad(V(-0.23f,1.407f,-0.15f), V(-0.10f,1.412f,-0.22f), V(-0.26f,1.212f,-0.865f),
-                    V(-0.41f,1.17f,-0.72f), scarf, Coral, Vector3.up, true);
-                m.Wind = 0;
+                if (sail == Finish.Hearth)
+                {
+                    m.Wind = 0.165f;
+                    m.Quad(V(-0.23f,1.407f,-0.15f), V(-0.10f,1.412f,-0.22f), V(-0.26f,1.212f,-0.865f),
+                        V(-0.41f,1.17f,-0.72f), scarf, Coral, Vector3.up, true);
+                    m.Wind = 0;
+                }
+                else SkySail.Scarf(m,sail);
             }
         }
 

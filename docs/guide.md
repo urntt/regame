@@ -78,6 +78,16 @@
 
 想继续探险，按 M 或走到西边飞艇码头的罗盘前按 E 打开航图。按数字键 1–4 选择目的地，再点击「启航」。
 
+### 云端信使
+
+在晚霞港按 F，或在西边码头瞄准橙色滑翔帆按 E。点击「起飞」或按 1、2 选择朝晖空庭、赤霞峡湾。按空格可以跳过倒数。飞行不收门票，不影响地图旅行。
+
+- 风帆自动前进。按 W 上升，S 下降，A 向左，D 向右。转向有惯性，快到圆心时先松开方向键。按 V 可以换到第一人称。
+- 让准星穿过金环。小箭头指向当前目标，青色环预告后面的路线。穿环能补充风力，内圈补得更多。按住 Shift 消耗风力加速。每漏一环，成绩加 1.6 秒。继续往前飞就能追下一环。
+- 按 Esc 暂停。可以继续、按 R 重飞或放弃返航。按 F2 会暂停并把当前画面存进旅行相册。回到晚霞港后按 F2 再按 P 查看照片。
+- 飞完全程才结算。第一条穿过至少 14 环、第二条穿过至少 20 环即可拿到不限时的铜牌。银牌和金牌还要达到航线卡片上的时间要求。个人最佳用时只统计获得奖牌的成绩。
+- 每条航线取最高奖牌。铜、银、金分别计 1、2、3 星。累计 1、3、5 星分别可选浅湾、果园、暮色。在码头选好配色，按 V 能看到旅人戴上同色的围巾。
+
 ### 云鳐的归航曲
 
 晚霞港广场右手边，蓝绿色棚顶前的领航员叫弥拉。按 E 和她交谈，或直接按 K 查看风铃线索。风栖岛有三座，晚霞港有两座，鸣晶林地有三座。靠近琴架，对准风铃按 E，亮起的青色光环表示已经鸣响。任何顺序都可以。
@@ -116,7 +126,7 @@
 
 「归档」把整个槽移到旁边的 `Island-N-archive-…` 文件夹。恢复时先关游戏，备份整个 Islands 文件夹。确认 `Island-N` 不存在后，把对应归档复制为 `Island-N`，保留原件。遇到版本过新或损坏提示时先备份，不要清空目录。
 
-第一次用新程序写入第 1 至第 4 版存档时，会另存一份带原版本号的旧档，例如 `island.json.v3-…`。第 1 至第 3 版的神殿胜场计入未计时的普通难度。第 4 版的普通和星蚀纪录全部保留。各岛的灯塔都从旧塔开始。旧程序无法读取新版进度。需要回退时，请在备份的独立副本中恢复升级前的存档。
+第一次用新程序写入第 1 至第 5 版存档时，会另存一份带原版本号的旧档，例如 `island.json.v3-…`。第 1 至第 3 版的神殿胜场计入未计时的普通难度。第 4 版起的普通和星蚀纪录全部保留。第 5 版的灯塔与运单照旧，更早的岛屿从旧塔开始。旧档没有飞行纪录，默认使用炉火配色。旧程序无法读取新版进度。需要回退时，请在备份的独立副本中恢复升级前的存档。
 
 ## English
 
@@ -196,6 +206,16 @@ Press M, select Emberport, then choose **Set sail**. Look ahead and to the left 
 
 For your next voyage, press M or use E at the compass on the western pier. Press 1–4 to select your destination, then click **Set sail**.
 
+### Sky courier
+
+Press F anywhere in Emberport, or face the orange glider on the western pier and press E. Click **Take off**, or press 1 for Sunrise gardens or 2 for Ember gorge. Space skips the countdown. Flights are free and optional.
+
+- You glide forward automatically. W climbs, S dives, and A and D steer. Release the keys just before reaching the center to let momentum carry you in. Press V for the cockpit view.
+- Line up the reticle with the gold hoop. The small arrow points toward it. Cyan hoops show what comes next. Fly through a hoop to recharge, or through its inner ring for extra charge. Hold Shift to boost. Each miss adds 1.6 seconds. Keep going toward the next hoop.
+- Esc pauses the flight. Resume, press R to retry, or abandon your run. F2 pauses and saves a clean shot. Back in Emberport, press F2 then P to open the album.
+- Reach the finish with at least 14 hits in Sunrise gardens or 20 in Ember gorge to earn bronze, with no time limit. Silver and gold also require the times shown on the course cards. Only medal runs count toward your best time.
+- Your highest medal on each course contributes 1, 2 or 3 stars for bronze, silver or gold. At 1, 3 and 5 total stars you can choose Lagoon, Orchard and Twilight. Equip a color at the pier and press V to see the matching scarf on your traveler.
+
 ### Song of the cloud rays
 
 Talk to Mira by the teal canopy on the right of Emberport’s square, or press K anywhere to read the clues. Find three chimes on Windrest, two in Emberport and three in the Chiming Wilds. Aim at each set of pipes and press E. A glowing turquoise ring marks a chime you have played. Any order works.
@@ -234,4 +254,4 @@ Use Esc → **Save and return to title** to end a session. You return to Windres
 
 **Archive** moves the entire slot to a sibling folder named `Island-N-archive-…`. To restore it, close the game and back up the Islands directory. Once `Island-N` is free, copy the archive to that name and retain the original. If the game reports damage or an unfamiliar version, back up the files before making changes.
 
-The first save after loading a version 1–4 island keeps the old file with its version number, for example `island.json.v3-…`. Vault wins before version 4 count as untimed normal clears. Your version 4 times and Eclipse records carry over. Each lighthouse begins in ruins. Older builds cannot read new progress. To roll back, restore the pre-upgrade file in a separate copy of your backup.
+The first save after loading a version 1–5 island keeps the old file with its version number, for example `island.json.v3-…`. Vault wins before version 4 count as untimed normal clears. Vault records from version 4 onward carry over. Version 5 keeps your lighthouse and deliveries. Earlier islands begin with a ruined tower. Older saves start with the Hearth sail and no flight records. Older builds cannot read new progress. To roll back, restore the pre-upgrade file in a separate copy of your backup.

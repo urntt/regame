@@ -21,7 +21,8 @@ namespace ReGame.Tests
             EclipsePatterns, EclipseAccess, VaultRecords, VaultCapacity, InvalidTimes, RingHealing,
             CabinRotations, CabinFootprint, CabinResume, CabinMaterials,
             RepairSequence, RestoreHelpers, FreightPrices, OrderRotation, FreightBounds, BeaconSupplies,
-            UnlockSignals, InvalidBeacon
+            UnlockSignals, InvalidBeacon, CourseGeometry, FlightClock, FlightBoundaries, PilotGrades,
+            FlightRecords, PilotColors, FlightRecovery, InvalidFlights
         };
 
         private static void Assert(bool condition, string message = "Unexpected state")

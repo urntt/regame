@@ -18,6 +18,7 @@ namespace ReGame
         {
             Paving();
             Pier();
+            FlightSchool();
             Fountain();
             Town.Tower(Node(Root,"Emberport clock",Land.Point(0,16.9f),Turn(180)),paint);
             void Home(float x, float z, float yaw, int style)
@@ -249,6 +250,7 @@ namespace ReGame
 
         private void HarborStep(float time)
         {
+            windsock.localRotation = Rot(0,14+17*Mathf.Sin(time*1.67f),6*Mathf.Sin(time*4.3f));
             var wave = Mathf.SmoothStep(0,1,Mathf.Sin(time*1.58f)+.23f);
             hand.localRotation = Rot(-18-wave*13,0,12+wave*(111+19*Mathf.Sin(time*9.46f)));
             chart.localRotation = Rot(-21+4*Mathf.Sin(time*2.1f),-7,6);

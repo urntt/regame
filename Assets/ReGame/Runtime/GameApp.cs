@@ -76,7 +76,7 @@ namespace ReGame
             if (eclipse && (zone != Region.Vault || game?.EclipseOpen != true)) return;
             site = null;
             chime = null;
-            atGate = atMerchant = atPier = atNavigator = atBeacon = false;
+            atGate = atMerchant = atPier = atNavigator = atBeacon = atSchool = false;
             preview?.Erase();
             preview = targeted = fixture = station = null;
             building = false;
@@ -126,7 +126,7 @@ namespace ReGame
             ResetSession();
             tool = Tool.Sword;
             hero.Third = false;
-            hero.Dress(game.Coat);
+            hero.Dress(game.Coat,game.Sail);
             hero.Equip(tool,game.Blade);
             Travel(Region.Home);
             Go(Page.Play);
@@ -140,9 +140,9 @@ namespace ReGame
         {
             if (page != next && next != Page.Title)
             {
-                if (next == Page.Victory) sounds.Sound(Cue.Win);
+                if (next == Page.Victory || next == Page.FlightResults && run.Award != Medal.None) sounds.Sound(Cue.Win);
                 else if (next == Page.Down) sounds.Sound(Cue.Down);
-                else if (next != Page.Play) sounds.Sound(Cue.Turn,.72f);
+                else if (next != Page.Play && next != Page.Flight) sounds.Sound(Cue.Turn,.72f);
             }
             if (building && next != Page.Play) BuildMode(false);
             if (page != next) alertTime = 0;
@@ -152,9 +152,10 @@ namespace ReGame
             if (next == Page.Options || next == Page.Manual || next == Page.Quit) parentPage = page;
             page = next;
             bool playing = page == Page.Play;
-            bool looking = playing || page == Page.Photo;
-            hero.Display(game != null);
+            bool looking = playing || page is Page.Photo or Page.Flight;
+            hero.Display(game != null && airway == null);
             if (game == null) TitlePose();
+            else if (airway != null) FlightPose();
             else if (next == Page.Overlook) BeaconPose();
             else hero.Pose(0);
             Cursor.lockState = !looking || reviewing ? CursorLockMode.None : CursorLockMode.Locked;
@@ -189,6 +190,9 @@ namespace ReGame
                     Go(Page.Pause);
                     break;
                 case Page.Photo: EndPhotos(); break;
+                case Page.Flight: Go(Page.FlightPause); profiles.Flush(Now); break;
+                case Page.FlightPause: Go(Page.Flight); break;
+                case Page.FlightResults: LeaveFlight(); break;
                 case Page.Overlook: Go(Page.Beacon); break;
                 case Page.Title: Go(Page.Quit); break;
                 case Page.Quit:
@@ -243,6 +247,11 @@ namespace ReGame
                     else Notify(T("该空位不可用，原存档未被覆盖。","Slot unavailable. The original save is intact."),Sunset,5);
                     break;
                 case ActionId.Camera: BeginPhotos(); break;
+                case ActionId.TakeOff: TakeOff((SkyRoute)action.Value); break;
+                case ActionId.PilotStyle: PilotStyle((Finish)action.Value); break;
+                case ActionId.RetryFlight: RetryFlight(); break;
+                case ActionId.Land: LeaveFlight(); break;
+                case ActionId.FlightPhoto: TakePhoto(); break;
                 case ActionId.ReturnToTitle:
                     if (!profiles.Close(Now)) break;
                     Travel(Region.Home);
@@ -314,6 +323,16 @@ namespace ReGame
             pageTime += dt;
             alertTime -= dt;
             AgeNotices(dt);
+            if (airway == null) UpdateIsland(dt);
+            sounds.Tick(dt,level,hero,page,prefs.Music,encounter?.Fighting == true,level.Zone == Region.Home && sky.Night,
+                run?.Accelerating == true);
+            if (reviewing) return;
+            profiles.Tick(Now);
+            Step(PlayerInput.Read(),dt);
+        }
+
+        private void UpdateIsland(float dt)
+        {
             level.Step(worldTime);
             if (page == Page.Overlook) BeaconPose();
             if (game != null) level.Follow(hero,worldTime,dt,game.RayFollowing && !building &&
@@ -323,16 +342,13 @@ namespace ReGame
                 sky.Daylight(SkyTime);
                 level.UpdateLamps(eyes.transform.position);
             }
-            sounds.Tick(dt,level,hero,page,prefs.Music,encounter?.Fighting == true,level.Zone == Region.Home && sky.Night);
             foreach (var house in level.Houses) house.Animate(worldTime,dt);
             if (game == null) TitlePose();
-            if (reviewing) return;
-            profiles.Tick(Now);
-            Step(PlayerInput.Read(),dt);
         }
 
         private void Step(PlayerInput input, float dt)
         {
+            if (airway != null && page != Page.Quit) { PilotInput(input,dt); return; }
             if (page == Page.Photo) { PhotoStep(input,dt); return; }
             if (page == Page.Overlook)
             {
@@ -343,6 +359,15 @@ namespace ReGame
             if (input.Cancel) { Back(); return; }
             if (page != Page.Play)
             {
+                if (page == Page.Hangar)
+                {
+                    if (input.Hangar || input.Action) { Back(); return; }
+                    if (input.Slot >= 1 && input.Slot <= FlightCourse.Count)
+                    {
+                        TakeOff((SkyRoute)(input.Slot-1));
+                        return;
+                    }
+                }
                 if (input.Track && page is Page.Craft or Page.Workshop or Page.Beacon) { ToggleTracking(); return; }
                 if (input.Chimes && page == Page.Journal)
                 {
@@ -372,7 +397,7 @@ namespace ReGame
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || ui == null) return;
-            if (takingPhoto && page is Page.Photo or Page.Overlook) return;
+            if (takingPhoto && page is Page.Photo or Page.Overlook or Page.FlightPause) return;
 #if REGAME_QA
             long paintStart = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
@@ -398,6 +423,10 @@ namespace ReGame
                 case Page.Relay: RelayMenu(); break;
                 case Page.Beacon: Logbook(); break;
                 case Page.Overlook: Overlook(); break;
+                case Page.Hangar: Hangar(); break;
+                case Page.Flight: FlightHud(); break;
+                case Page.FlightPause: FlightBreak(); break;
+                case Page.FlightResults: FlightReport(); break;
                 case Page.Storage:
                 case Page.Shop: Trading(); break;
                 case Page.Play: Hud(); break;
@@ -427,6 +456,7 @@ namespace ReGame
             if (allowQuit || reviewing || profiles == null) return true;
             if (profiles.Flush(Now)) return true;
             if (page == Page.Photo) EndPhotos(true);
+            if (page == Page.Flight) Go(Page.FlightPause);
             if (page != Page.Quit) Go(Page.Quit);
             return false;
         }
@@ -444,7 +474,7 @@ namespace ReGame
                 EndPhotos(true);
                 profiles.Flush(Now);
             }
-            else if (page == Page.Play)
+            else if (page is Page.Play or Page.Flight)
             {
                 if (building) BuildMode(false);
                 Back();

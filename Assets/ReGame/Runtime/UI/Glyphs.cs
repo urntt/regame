@@ -13,7 +13,7 @@ namespace ReGame
         Sword, Axe, Pick, Armor, Falcon, Turtle, Sparrow, Eclipse, Coin, Star, Life, Mana, Bolt,
         Home, Harbor, Wilds, Vault, Map, Book, Bag, Burst, Compass, Crest, Waypoint,
         Check, Chevron, Lock, Gear, Close, Play, Wings, Leaf, Cross, Save, Chime, Ray, Daylight, Sunset, Starlight,
-        Lighthouse, None
+        Lighthouse, Sunrise, Gorge, None
     }
 
     /// <summary>Small original illustrations drawn once into mipmapped transparent sprites.</summary>
@@ -27,7 +27,7 @@ namespace ReGame
         public Texture2D Get(Icon icon)
         {
             if (images.TryGetValue(icon, out var image)) return image;
-            bool view = icon is Icon.Daylight or Icon.Sunset or Icon.Starlight;
+            bool view = icon is Icon.Daylight or Icon.Sunset or Icon.Starlight or Icon.Sunrise or Icon.Gorge;
             scale = icon is Icon.Crest or Icon.Lighthouse ? 8 : view ? 6 : 3;
             n = scale * 64;
             rows = scale * (view ? 36 : 64);
@@ -36,6 +36,7 @@ namespace ReGame
             else if (icon <= Icon.Railing) Housing(icon);
             else if (icon <= Icon.Eclipse) Equipment(icon);
             else if (icon >= Icon.Home && icon <= Icon.Vault) Destinations(icon);
+            else if (icon is Icon.Sunrise or Icon.Gorge) FlightView(icon == Icon.Gorge);
             else if (view) Landscape(icon);
             else DrawMark(icon);
             image = new Texture2D(n, rows, TextureFormat.RGBA32, true)

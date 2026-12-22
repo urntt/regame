@@ -19,6 +19,7 @@ namespace ReGame
         private int stroke;
         private Tool shown;
         private int armor = -1, sword = -1;
+        private Finish sail;
         public float Yaw, Pitch;
         public float Sensitivity = 0.115f;
         public float FieldOfView = 68;
@@ -56,13 +57,18 @@ namespace ReGame
             Equip(Tool.Sword,0);
         }
 
-        public void Dress(int tier)
+        public void Dress(int tier, Finish style = Finish.Hearth)
         {
-            if (tier == armor) return;
+            if (tier == armor && sail == style) return;
             armor = tier;
-            if (body) Object.Destroy(body.gameObject);
+            sail = style;
+            if (body)
+            {
+                body.gameObject.SetActive(false);
+                Object.Destroy(body.gameObject);
+            }
             var m = new MeshDraft();
-            Outfit.Explorer(m, Teal, tier);
+            Outfit.Explorer(m, Teal, tier, sail: sail);
             body = m.Spawn(pivot, "Pathfinder", paint.Surface);
             for (int i = -1; i <= 1; i += 2)
             {

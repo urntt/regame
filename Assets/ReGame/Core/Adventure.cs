@@ -8,7 +8,7 @@ namespace ReGame.Core
     [Serializable]
     public sealed class Profile
     {
-        public const int Version = 5;
+        public const int Version = 6;
         public int Schema;
         public int[] Bag, Storage, Collected, Xp, Defeated;
         public int Coins, HighestBlade, HighestCoat, Blade, Coat, Goals, Visited, TotalTrades, Harvested;
@@ -18,6 +18,8 @@ namespace ReGame.Core
         public BeaconStage Beacon;
         public Finish Signal;
         public int Deliveries;
+        public FlightRecord[] Flights;
+        public Finish Sail;
         public bool RayJoined, RayResting;
         public Relic Equipped;
         public long Started, Saved;
@@ -56,6 +58,12 @@ namespace ReGame.Core
                 Deliveries = 0;
                 Schema = 5;
             }
+            if (Schema == 5)
+            {
+                Flights = new FlightRecord[FlightCourse.Count];
+                Sail = Finish.Hearth;
+                Schema = 6;
+            }
             return Schema == Version;
         }
 
@@ -67,6 +75,7 @@ namespace ReGame.Core
             result.Collected = (int[])Collected.Clone();
             result.Xp = (int[])Xp.Clone();
             result.Defeated = (int[])Defeated.Clone();
+            result.Flights = (FlightRecord[])Flights.Clone();
             result.Buildings = new List<Structure>(Buildings);
             return result;
         }
@@ -80,6 +89,25 @@ namespace ReGame.Core
 
         internal bool Owns(Relic relic) => relic == Relic.Eclipse ? Eclipses > 0 :
             (uint)relic <= (uint)Relic.Sparrow && (Relics & (1 << (int)relic)) != 0;
+
+        internal int PilotRank
+        {
+            get
+            {
+                int rank = 0;
+                foreach (var record in Flights) rank += (int)record.Medal;
+                return rank;
+            }
+        }
+
+        private bool ValidFlights()
+        {
+            if (Flights == null || Flights.Length != FlightCourse.Count || (uint)Sail >= Finishes.Count) return false;
+            for (int i = 0; i < Flights.Length; i++)
+                if (!Flights[i].Valid(FlightCourse.For((SkyRoute)i))) return false;
+            int rank = PilotRank;
+            return rank >= FlightCourse.RequiredRank(Sail) && (rank == 0 || (Visited & 1 << (int)Region.Harbor) != 0);
+        }
 
         private bool ValidRecords()
         {
@@ -101,7 +129,7 @@ namespace ReGame.Core
                 !Owns(Equipped) || (Relics & 1) == 0 || (uint)Relics >= (1u << (int)Relic.Eclipse) ||
                 !ListValid(Bag, Items.Count, Stack) || !ListValid(Storage, Items.Count, Stack) ||
                 !ListValid(Collected, Items.Count, int.MaxValue) || !ListValid(Defeated, 4, int.MaxValue) ||
-                !ValidRecords() || !ListValid(Xp, 3, SkillXp(MaxSkill)) || Buildings == null ||
+                !ValidRecords() || !ValidFlights() || !ListValid(Xp, 3, SkillXp(MaxSkill)) || Buildings == null ||
                 Buildings.Count > 1024) return false;
             if (!Lighthouse.Valid(Beacon,Deliveries,Signal,Defeated[(int)Beast.Warden] > 0)) return false;
             return Construction.ValidLayout(Buildings, NextId, Storage, Lighthouse.HelperCapacity(Beacon));
@@ -121,7 +149,7 @@ namespace ReGame.Core
                 Schema = Profile.Version, Started = now, Saved = now, NextId = 1,
                 Coins = 20, Relics = 1, Visited = 1, Buildings = new List<Structure>(),
                 Bag = new int[Items.Count], Storage = new int[Items.Count], Collected = new int[Items.Count],
-                Defeated = new int[4], Xp = new int[3]
+                Defeated = new int[4], Xp = new int[3], Flights = new FlightRecord[FlightCourse.Count]
             };
             data.Bag[(int)Item.Berry] = 5;
         }
