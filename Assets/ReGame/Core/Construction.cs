@@ -43,7 +43,7 @@ namespace ReGame.Core
         public static bool InBounds(int x, int z) =>
             x >= -RadiusX && x <= RadiusX && x != 0 && z >= -RadiusZ && z <= RadiusZ;
 
-        public static Result Check(IReadOnlyList<Structure> all, Structure candidate)
+        public static Result Check(IReadOnlyList<Structure> all, Structure candidate, int helperCapacity = HelperLimit)
         {
             Piece kind = candidate.Kind;
             if ((uint)kind >= Pieces.Count || (uint)candidate.Style >= Finishes.Count || (uint)candidate.Face > 3)
@@ -76,13 +76,13 @@ namespace ReGame.Core
                 if (Facility(kind) && Facility(b.Kind)) return Result.Occupied;
                 if (kind == Piece.Roof && b.Kind == kind) return Result.Occupied;
             }
-            if (Helper(kind) && helpers >= HelperLimit) return Result.Limit;
+            if (Helper(kind) && helpers >= helperCapacity) return Result.Limit;
             if (kind != Piece.Floor && !Facility(kind) && !floor) return Result.NeedsFloor;
             if (kind == Piece.Roof && !hasWall) return Result.NeedsWall;
             return Result.Ok;
         }
 
-        internal static bool ValidLayout(List<Structure> buildings, int nextId, int[] storage)
+        internal static bool ValidLayout(List<Structure> buildings, int nextId, int[] storage, int helperCapacity)
         {
             var accepted = new List<Structure>();
             var ids = new HashSet<int>();
@@ -96,13 +96,13 @@ namespace ReGame.Core
                 if (s.Kind == Piece.Chest) chest = true;
                 // A roof can outlive its first wall if a replacement was added before dismantling the old one.
                 if (s.Kind == Piece.Roof) continue;
-                if (Check(accepted, s) != Result.Ok) return false;
+                if (Check(accepted, s, helperCapacity) != Result.Ok) return false;
                 accepted.Add(s);
             }
             foreach (Structure s in buildings)
             {
                 if (s.Kind != Piece.Roof) continue;
-                if (Check(accepted, s) != Result.Ok) return false;
+                if (Check(accepted, s, helperCapacity) != Result.Ok) return false;
                 accepted.Add(s);
             }
             if (!chest)
@@ -136,7 +136,7 @@ namespace ReGame.Core
         /// <summary>Checks grid and payment. Unity adds terrain, reach and collision tests for the actual location.</summary>
         public Result Preview(Structure candidate)
         {
-            Result shape = Construction.Check(data.Buildings, candidate);
+            Result shape = Construction.Check(data.Buildings, candidate, HelperCapacity);
             if (shape != Result.Ok) return shape;
             if (!Discovered(Unlock(candidate.Kind))) return Result.Locked;
             return CanAfford(BuildCost(candidate.Kind));

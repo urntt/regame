@@ -8,7 +8,7 @@ namespace ReGame
     internal enum Page
     {
         Title, Slots, Archive, Options, Play, Pause, Journal, Map, Craft, Shop, Storage, Workshop,
-        Manual, Down, Victory, Quit, Reset, Rest, Relay, Photo
+        Manual, Down, Victory, Quit, Reset, Rest, Relay, Photo, Beacon, Overlook
     }
 
     internal enum ActionId
@@ -17,7 +17,8 @@ namespace ReGame
         Quit, ConfirmQuit, Language, Volume, Music, Sensitivity, ViewAngle, Motion, Quality, Window,
         Defaults, Journal, Tab, Item, Eat, Gear, Relic, Destination, Difficulty, Travel, Recipe, Craft, Buy, Sell,
         Transfer, Quantity, Collect, Upgrade, Manual, GuidePage, Respawn, Retry, Track, Camera, Hints, Pin,
-        SelectChime, GuideChime, Ray, Song, RestAt, CollectAll, RetrySave, SaveCopy
+        SelectChime, GuideChime, Ray, Song, RestAt, CollectAll, RetrySave, SaveCopy,
+        SelectOrder, Fulfill, SelectSignal, Admire
     }
 
     internal readonly struct ActionKey : IEquatable<ActionKey>

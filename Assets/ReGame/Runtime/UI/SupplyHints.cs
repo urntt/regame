@@ -15,6 +15,7 @@ namespace ReGame
 
         private string Label(PlanTarget target)
         {
+            if (target.Order is BeaconOrder order) return OrderName(order);
             if (target.House.HasValue) return T("小屋图纸","Cabin plan");
             if (target.Part.HasValue) return NameOf(target.Part.Value);
             if (target.Craft.HasValue) return NameOf(target.Craft.Value);
@@ -36,6 +37,7 @@ namespace ReGame
                 Page.Play when building => new PlanTarget(part),
                 Page.Craft => new PlanTarget(recipe),
                 Page.Workshop => new PlanTarget(station.Id),
+                Page.Beacon when activeOrder is BeaconOrder quote => new PlanTarget(quote),
                 _ => null
             };
             if (target.HasValue && !Following(target.Value))
@@ -56,7 +58,7 @@ namespace ReGame
 
         private void Completed(PlanTarget target)
         {
-            if (Following(target) || tracking?.House != null && !tracking.Value.Eligible(game)) tracking = null;
+            if (Following(target) || tracking.HasValue && !tracking.Value.Eligible(game)) tracking = null;
         }
 
         private string TrackLabel(PlanTarget target) => Following(target) ?
@@ -103,6 +105,7 @@ namespace ReGame
                 case SupplyNeed.Output: return T("靠近助手按 E 领取","E   Collect from the helper");
                 case SupplyNeed.Storage: return T("靠近储物箱按 E 取出","E   Withdraw from a storage chest");
                 case SupplyNeed.None:
+                    if (plan.Step.Order.HasValue) return T("E   在西北灯塔打开航运簿","E   At the NW lighthouse logbook");
                     if (plan.Step.House.HasValue) return T("B   继续按图纸建造","B   Continue the cabin plan");
                     if (plan.Step.Part.HasValue)
                     {
@@ -139,6 +142,7 @@ namespace ReGame
                 if (plan.Required.Item == Item.Heart) return encounter.Boss?.Center;
                 return level.Nearest(plan.Required.Item,hero.Position)?.Target;
             }
+            if (plan.Need == SupplyNeed.None && plan.Step.Order.HasValue) return BeaconMarker();
             if (plan.Need == SupplyNeed.None && plan.Step.Craft.HasValue) return level.Find(Piece.Bench)?.Position;
             if (plan.Need == SupplyNeed.None && plan.Step.House is CabinPlan house)
                 return Building.Foundation(house.X,house.Z)+Y(1.12f);

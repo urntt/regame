@@ -101,7 +101,7 @@ Shader "Windrest/Surface"
                 float distance = length(toEye);
                 half rim = 1 - saturate(abs(dot(n, toEye / max(0.001, distance))));
                 color += _WindLight.rgb * (rim * rim * rim * lit * 0.095h * visibility);
-                color += i.color.rgb * i.light;
+                color += i.color.rgb * _Tint.rgb * i.light;
                 // Keep silhouettes and body colors legible under repeated strikes.
                 color += (color * 0.67h + half3(.22,.106,.04) + rim * rim * half3(.70,.40,.12)) * _Flash;
                 float fog = max(0, distance - 7) * _WindHaze.w;

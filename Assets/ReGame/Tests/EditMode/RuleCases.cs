@@ -6,7 +6,7 @@ using static ReGame.Core.Rules;
 
 namespace ReGame.Tests
 {
-    internal static class RuleCases
+    internal static partial class RuleCases
     {
         private const long Start = 1800000000;
         public static readonly Action[] All =
@@ -19,7 +19,9 @@ namespace ReGame.Tests
             Terrace, Repaint, Garden, BulkCollection, RelayCapacity, FurnishingCosts,
             DodgeDuringVolley, RiposteConsumption, RiposteExpiry,
             EclipsePatterns, EclipseAccess, VaultRecords, VaultCapacity, InvalidTimes, RingHealing,
-            CabinRotations, CabinFootprint, CabinResume, CabinMaterials
+            CabinRotations, CabinFootprint, CabinResume, CabinMaterials,
+            RepairSequence, RestoreHelpers, FreightPrices, OrderRotation, FreightBounds, BeaconSupplies,
+            UnlockSignals, InvalidBeacon
         };
 
         private static void Assert(bool condition, string message = "Unexpected state")

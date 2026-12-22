@@ -178,7 +178,7 @@ namespace ReGame
                     new ActionKey(ActionId.Quantity,amount),amount == quantity);
             }
             if (!storage) ui.Mid(col+20,ay+255,370,49,
-                picked == Item.Heart ? T("星核用于破晓装备，售出无法回购。","Dawn gear needs star hearts. No buyback.") :
+                picked == Item.Heart ? T("破晓装备、星核台与灯塔用料，无法回购。","Dawn gear, relay or beacon. No buyback.") :
                     T("购买的材料不增加累计收集。","Purchased items do not unlock recipes."),
                 15,picked == Item.Heart ? Sunset : Muted);
             ui.Button(col+28,ay+318,354,54,storage ? T("存入仓库","Deposit") :

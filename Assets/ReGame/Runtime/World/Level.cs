@@ -17,6 +17,7 @@ namespace ReGame
         private Transform sails;
         private readonly Transform wheel;
         private readonly Glider ray;
+        public readonly LightStation Beacon;
         private Glider companion;
 
         public void Follow(Hero hero, float time, float dt, bool visible)
@@ -41,6 +42,7 @@ namespace ReGame
             wheel = Landmarks.Gate(frame, paint);
             Box(frame, Y(0.005f), V(5.6f, 0.35f, 4.4f));
             PaintPlaces();
+            if (zone == Region.Home) Beacon = new LightStation(Land);
             Grove();
             if (zone == Region.Vault) Starfall();
             if (zone == Region.Harbor) Harbor();
@@ -58,6 +60,7 @@ namespace ReGame
             if (game != null)
             {
                 if (Zone == Region.Home && !plots) RestoreHome(game);
+                Beacon?.Apply(game);
                 foreach (var bell in Bells)
                     if (game.HasChime(bell.Id)) bell.Light(false);
             }
@@ -102,6 +105,7 @@ namespace ReGame
                 Landmarks.Pennants(scene, V(-3,4.60f,14.1f), V(3,4.60f,14.1f), 0.56f, 8);
                 PlaceLamp(V(-1.18f,0,-4f), 1.56f);
                 PlaceLamp(V(1.18f,0,2.7f), 1.56f);
+                foreach (Vector3 post in LightStation.LampPosts()) PlaceLamp(post,1.84f);
                 fixedLamps = lamps.Count;
             }
             if (scene.Count > 0) scene.Spawn(Root, "Island furniture", paint.Surface);
@@ -234,6 +238,7 @@ namespace ReGame
 
         public void Step(float time)
         {
+            Beacon?.Animate(time);
             ray?.Move(time);
             foreach (var bell in Bells) bell.Animate(time);
             if (orrery) TurnStars(time);

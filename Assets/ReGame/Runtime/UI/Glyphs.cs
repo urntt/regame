@@ -12,7 +12,8 @@ namespace ReGame
         Floor, Wall, Door, Roof, Stairs, Bench, Chest, Forester, Driller, Bed, Lantern, Gardener, Relay, Railing,
         Sword, Axe, Pick, Armor, Falcon, Turtle, Sparrow, Eclipse, Coin, Star, Life, Mana, Bolt,
         Home, Harbor, Wilds, Vault, Map, Book, Bag, Burst, Compass, Crest, Waypoint,
-        Check, Chevron, Lock, Gear, Close, Play, Wings, Leaf, Cross, Save, Chime, Ray, Daylight, Sunset, Starlight, None
+        Check, Chevron, Lock, Gear, Close, Play, Wings, Leaf, Cross, Save, Chime, Ray, Daylight, Sunset, Starlight,
+        Lighthouse, None
     }
 
     /// <summary>Small original illustrations drawn once into mipmapped transparent sprites.</summary>
@@ -27,7 +28,7 @@ namespace ReGame
         {
             if (images.TryGetValue(icon, out var image)) return image;
             bool view = icon is Icon.Daylight or Icon.Sunset or Icon.Starlight;
-            scale = icon == Icon.Crest ? 8 : view ? 6 : 3;
+            scale = icon is Icon.Crest or Icon.Lighthouse ? 8 : view ? 6 : 3;
             n = scale * 64;
             rows = scale * (view ? 36 : 64);
             pixels = new Color32[n * rows];
@@ -128,6 +129,24 @@ namespace ReGame
         {
             switch (icon)
             {
+                case Icon.Lighthouse:
+                    Poly(Yellow,26,23,3,27,3,11,26,18);
+                    Poly(Yellow,38,23,61,27,61,11,38,18);
+                    Poly(Milk,25,26,39,26,44,56,20,56);
+                    Poly(0xebb385,35,26,39,26,44,56,35,56);
+                    Poly(Rose,24,32,40,32,41,38,23,38);
+                    Poly(Rose,22,44,42,44,43,50,21,50);
+                    Poly(0xa64339,35,32,40,32,41,38,35,38);
+                    Poly(0xa64339,35,44,42,44,43,50,35,50);
+                    Poly(AquaBlue,22,14,42,14,42,26,22,26);
+                    Poly(Milk,25,15,39,15,39,25,25,25);
+                    Jewel(Ochre,32,20,4,5);
+                    Poly(Cyan,17,15,32,3,47,15);
+                    Poly(AquaBlue,28,15,32,3,47,15);
+                    Line(Yellow,19,26,45,26,3);
+                    Line(AquaBlue,17,56,48,56,5);
+                    Poly(Cyan,4,55,16,57,30,55,49,58,60,53,51,61,35,60,19,62,10,60);
+                    break;
                 case Icon.Chime:
                     Jewel(Yellow,32,10,5,8);
                     Poly(0x19797e,9,26,32,8,55,26);

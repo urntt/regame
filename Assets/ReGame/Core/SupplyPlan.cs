@@ -10,14 +10,16 @@ namespace ReGame.Core
         public readonly Piece? Part;
         public readonly Recipe? Craft;
         public readonly CabinPlan? House;
+        public readonly BeaconOrder? Order;
         public readonly int HelperId;
 
         public PlanTarget(Piece part) : this() => Part = part;
         public PlanTarget(Recipe craft) : this() => Craft = craft;
         public PlanTarget(CabinPlan plan) : this() => House = plan;
+        public PlanTarget(BeaconOrder order) : this() => Order = order;
         public PlanTarget(int helperId) : this() => HelperId = helperId;
         public bool Equals(PlanTarget other) => Part == other.Part && Craft == other.Craft && HelperId == other.HelperId &&
-            Nullable.Equals(House,other.House);
+            Nullable.Equals(House,other.House) && Nullable.Equals(Order,other.Order);
 
         /// <summary>Recommend a small next investment. This never restricts which goal can be completed.</summary>
         public static PlanTarget? Suggest(Adventure game)
@@ -42,6 +44,7 @@ namespace ReGame.Core
 
         public bool Eligible(Adventure game)
         {
+            if (Order.HasValue) return game.Current(Order.Value) && game.Defeated(Beast.Warden) > 0;
             if (House.HasValue)
             {
                 var progress = game.Survey(House.Value);
@@ -62,6 +65,7 @@ namespace ReGame.Core
         public SupplyPlan Next(Adventure game)
         {
             if (!Eligible(game)) return default;
+            if (Order is BeaconOrder order) return SupplyPlan.Check(game,this,default,order.Materials,order.Fee);
             if (House.HasValue) return SupplyPlan.Check(game,this,default,game.Survey(House.Value).Materials,0);
             if (Craft.HasValue)
             {

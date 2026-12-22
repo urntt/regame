@@ -76,7 +76,7 @@ namespace ReGame
             Goal.Harbor or Goal.Trade => Region.Harbor,
             Goal.Ore or Goal.Elite or Goal.Battle => Region.Wilds,
             Goal.Vault => Region.Vault,
-            Goal.Beyond => level.Zone == Region.Home ? Region.Vault : Region.Home,
+            Goal.Beyond => level.Zone == Region.Home && game.Beacon == BeaconStage.Lit ? Region.Vault : Region.Home,
             _ => Region.Home
         };
 
@@ -94,6 +94,7 @@ namespace ReGame
             Goal.Vault => T("战胜星坠神殿的守望者","Defeat the Astral Warden"),
             Goal.Collect => T("回家领取一次助手产物","Collect from a helper at home"),
             Goal.Trade => T("与晚霞港的商人交易","Trade with the port merchant"),
+            _ when game.NextRepair is BeaconOrder order => T("归航灯塔   ·   ","Lighthouse   ·   ")+OrderName(order),
             _ when !game.Has(Relic.Sparrow) => T($"收集神殿饰品   {game.Defeated(Beast.Warden)} / 3",
                 $"Vault relics   {game.Defeated(Beast.Warden)} / 3"),
             _ when !game.Has(Relic.Eclipse) => T("通过星蚀试炼，赢取蚀日指环","Clear Eclipse to earn the ring"),
@@ -120,6 +121,8 @@ namespace ReGame
                 Goal.Vault => T("C   闪避    ·    Q   恢复","C   Dodge    ·    Q   Heal"),
                 Goal.Collect => T("靠近助手按 E 查看产量","E   Inspect a helper"),
                 Goal.Trade => T("与摊位前的商人按 E 交谈","E   Visit the market stall"),
+                Goal.Beyond when game.NextRepair.HasValue => level.Zone == Region.Home ?
+                    T("过西北吊桥，靠近航运簿按 E","Cross the NW bridge. E at the logbook") : ToIsland(Region.Home),
                 Goal.Beyond when !game.Has(Relic.Sparrow) => T("重返神殿可获得下一枚饰品","Replay the vault for your next relic"),
                 Goal.Beyond when !game.Has(Relic.Eclipse) => T("M   神殿    ·    选择星蚀试炼","M   Vault    ·    Select Eclipse"),
                 Goal.Beyond => T("在工作台按 T 追踪制作材料","T   Track a recipe at a workbench"),
@@ -153,8 +156,8 @@ namespace ReGame
                 "Use E by a helper at home. Collect to keep it working. A full bin pauses production. Upgrades improve speed and capacity. Output counts for collections."),
             Goal.Trade => T("与晚霞港的罗茜交谈。卖出多余木石或灵珀可以为助手升级筹钱。想打造破晓装备的话，记得留好星核。",
                 "Trade with Rosie in Emberport. Sell extra supplies to fund your next upgrade. Keep some star hearts if you want to forge dawn equipment."),
-            _ => T("继续挑战神殿，收集三枚饰品。用星核锻造破晓装备，升级助手，或把风栖岛扩建成自己的空中工坊。",
-                "Replay the vault for three different relics. Forge dawn gear with star hearts, upgrade your helpers, or turn Windrest into a workshop in the sky.")
+            _ => T("过风栖岛西北的吊桥，修复归航灯塔，开通货运。把星核留给灯塔，或锻造破晓装备去挑战星蚀试炼。重返神殿可收齐三枚饰品。",
+                "Cross the northwest bridge on Windrest to restore the lighthouse and ship cargo. Save a heart for its lens or forge dawn gear for the Eclipse trial. Replay the vault to collect all three relics.")
         };
 
         private void Quest()
@@ -182,6 +185,11 @@ namespace ReGame
             Vector3 target = default;
             Icon resource = Icon.None;
             if (supply.HasValue) target = SupplyPoint(supply.Value) ?? default;
+            else if (goal == Goal.Beyond && game.NextRepair.HasValue)
+            {
+                target = BeaconMarker();
+                resource = Icon.Lighthouse;
+            }
             else if (goal == Goal.Gather && level.Zone == Region.Home)
             {
                 Item needed = game.Collected(Item.Wood) < Rules.WoodGoal ? Item.Wood : Item.Stone;

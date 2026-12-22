@@ -13,6 +13,9 @@ namespace ReGame
         public readonly Transform Root;
         public readonly Palette Paint;
         public readonly Random Rng;
+        public static readonly Vector3 BridgeHead = V(-9.4f,0,16.35f);
+        public static readonly Vector3 BridgeAxis = Turn(-29)*Vector3.forward;
+        public static readonly Vector3 BeaconPoint = BridgeHead+BridgeAxis*31.6f+Y(5.24f);
 
         public Island(Region zone, Transform root, Palette paint)
         {
@@ -61,7 +64,15 @@ namespace ReGame
                 ? Mathf.Max(Mathf.Abs(x) - 16.5f, Mathf.Abs(z) - 13.5f)
                 : Mathf.Min(radius - Radius * .69f, x < 0 ? Mathf.Abs(z-1.5f)-7 : radius);
             float rise = Mathf.Clamp01(1 - V(x - 16, 0, z - 17).magnitude / 13);
-            return Mathf.SmoothStep(0, 1, edge / 7) * (h + rise * 3.2f);
+            float ground = Mathf.SmoothStep(0, 1, edge / 7) * (h + rise * 3.2f);
+            if (Zone == Region.Home && x < 0 && z > 12.5f)
+            {
+                var delta = V(x,0,z)-BridgeHead;
+                float along = Mathf.Clamp(Vector3.Dot(delta,BridgeAxis),0,17);
+                float clearance = (delta-along*BridgeAxis).magnitude;
+                ground *= Mathf.SmoothStep(0,1,(clearance-2.1f)/3);
+            }
+            return ground;
         }
 
         public float Trail(float x, float z)
@@ -76,6 +87,14 @@ namespace ReGame
             {
                 if (x > 0 && x < 18 && z > 0.8f) center = Mathf.Min(center, fork);
                 if (x < 0 && x > -12 && z > 1.4f) center = Mathf.Min(center, left);
+                if (x < -4 && z > 9)
+                {
+                    var delta = V(x,0,z)-BridgeHead;
+                    float along = Mathf.Clamp(Vector3.Dot(delta,BridgeAxis),-6.2f,14f);
+                    float approach = (delta-along*BridgeAxis).magnitude;
+                    if (z > 23) return approach;
+                    center = Mathf.Min(center,approach);
+                }
                 return z < -13 || z > 23 ? 20 : center;
             }
             float ring = Mathf.Abs(r - 28 - Mathf.Sin(x * 0.15f) * 2.0f);

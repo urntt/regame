@@ -37,7 +37,9 @@ namespace ReGame
         private void RelayMenu()
         {
             Dim();
-            const float w = 866, h = 576;
+            const float w = 866;
+            float extension = (game.HelperCapacity-Rules.HelperLimit)*70;
+            float h = 576+extension;
             float x = ui.X-w/2, y = ui.Y-h/2;
             ui.Sheet(x,y,w,h);
             Heading(x,y,w,NameOf(Piece.Relay),T("一次领取风栖岛上所有助手的产物。","Collect the output of every helper on Windrest."),Icon.Relay);
@@ -73,11 +75,12 @@ namespace ReGame
                 ui.Mid(col,row+179,796,49,T("先在岛上放置一台助手","Place your first helper on this island."),20,Pearl);
             }
             var state = game.CanCollectAll(station.Id,out int amount);
+            y += extension;
             ui.Fill(col,y+452,796,1,Divider);
             string message = state == Result.TooFull ? T("材料仍在助手处。腾出背包空间，或单独领取。",
                 "Stock is safe. Make room or collect from one helper.") :
-                T($"已部署 {index} / {Rules.HelperLimit}    ·    可领取 {amount} 份",
-                    $"{index} / {Rules.HelperLimit} deployed    ·    {amount} items ready");
+                T($"已部署 {index} / {game.HelperCapacity}    ·    可领取 {amount} 份",
+                    $"{index} / {game.HelperCapacity} deployed    ·    {amount} items ready");
             ui.Left(col+7,y+481,472,56,message,17,state == Result.TooFull ? Sunset : Pearl);
             ui.Button(col+500,y+481,289,56,T("全部领取","Collect all"),ActionId.CollectAll,true,Icon.Bag,state == Result.Ok);
         }

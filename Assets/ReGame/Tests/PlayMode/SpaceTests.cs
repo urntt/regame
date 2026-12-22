@@ -236,6 +236,26 @@ namespace ReGame.Tests
             Assert.That(model.localScale,Is.EqualTo(Vector3.one*1.67f));
         }
 
+        [TestCase(-1)]
+        [TestCase(1)]
+        public void BridgeRailStopsAHorizontalDash(int side)
+        {
+            var level = new Level(world,Region.Home,paint);
+            level.Arrive(new Adventure(1),0,false);
+            Vector3 above = Island.BridgeHead+Island.BridgeAxis*12+Y(Island.BeaconPoint.y);
+            Assert.That(Physics.Raycast(above,Vector3.down,out var hit,above.y,Hero.SceneryMask));
+            Vector3 start = hit.point;
+            hero.Warp(start,LightStation.Facing.eulerAngles.y,0);
+            Simulate(18);
+            Assert.That(hero.Grounded);
+            hero.Step(new PlayerInput { Dodge = true, Move = Vector2.right*side },Dt);
+            Simulate(31);
+            float x = side*(Quaternion.Inverse(LightStation.Facing)*(hero.Position-start)).x;
+            Assert.That(x,Is.InRange(.9f,1.52f));
+            Assert.That(hero.Grounded);
+            Assert.That(hero.Position.y,Is.GreaterThan(2));
+        }
+
         [TestCase(Region.Home)]
         [TestCase(Region.Harbor)]
         [TestCase(Region.Wilds)]

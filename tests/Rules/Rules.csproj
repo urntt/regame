@@ -9,6 +9,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Assets/ReGame/Core/**/*.cs" />
-    <Compile Include="../../Assets/ReGame/Tests/EditMode/RuleCases.cs" />
+    <Compile Include="../../Assets/ReGame/Tests/EditMode/RuleCases*.cs" />
   </ItemGroup>
 </Project>

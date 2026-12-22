@@ -58,9 +58,19 @@
 | --- | --- |
 | 1 云绒床 | 把箭头转向门口，给床前留出过道。按 E 选晴昼、黄昏或星夜，恢复生命和魔力。改变天色不会让助手增产或让矿石提前再生 |
 | 2 花灯 | 夜间自动点亮，放在台阶旁或庭院里 |
-| 3 花圃助手 | 收集六颗红莓解锁。产出红莓，能给远行补充食物。三种助手共用四个名额 |
+| 3 花圃助手 | 收集六颗红莓解锁。产出红莓，能给远行补充食物。初始有四个助手名额，重建灯塔后增加一个 |
 | 4 星核台 | 击败神殿首领后，用星核和其他材料建造。按 E 集中领取全岛产物。如果背包放不下整批材料，产物全部留在助手处，可分别领取 |
 | 5 栏杆 | 围住地基边缘。给台阶留出开口，屋顶另用墙或门支撑 |
+
+### 归航灯塔
+
+顺着风栖岛西北的小路过吊桥，在石塔前的航运簿旁按 E。击败一次星冕守望者即可修复灯塔。选中工程后按 T 追踪用料。按「修复」后再次确认才会付费，修复后不能拆除退款。
+
+1. 重建塔身，获得第五个助手名额。
+2. 铺设栈桥，开通三条货运航线。选一张运单交货，消耗背包里的整批物资，立即收到普通售价的 140%。所有航线随之刷新。晚霞港的货物可以全靠助手生产。
+3. 花费一枚星核和其他物资点亮星灯，货款提高到普通售价的 170%。累计交货 1、3、6 单分别解锁浅湾、果园和暮色灯光，点灯前的交货也计入。点击灯色可从远处欣赏灯塔。
+
+点击「远眺灯塔」能查看当前景色。按空格将照片放进旅行相册，按 E 或 Esc 返回航运簿。
 
 ### 晚霞港
 
@@ -106,7 +116,7 @@
 
 「归档」把整个槽移到旁边的 `Island-N-archive-…` 文件夹。恢复时先关游戏，备份整个 Islands 文件夹。确认 `Island-N` 不存在后，把对应归档复制为 `Island-N`，保留原件。遇到版本过新或损坏提示时先备份，不要清空目录。
 
-第一次用新程序写入第 1 至第 3 版存档时，会另存一份带原版本号的旧档，例如 `island.json.v3-…`。旧档已有的神殿胜场计入普通难度，新的挑战会开始记录用时。旧程序无法读取新版进度。需要回退时，请在备份的独立副本中恢复升级前的存档。
+第一次用新程序写入第 1 至第 4 版存档时，会另存一份带原版本号的旧档，例如 `island.json.v3-…`。第 1 至第 3 版的神殿胜场计入未计时的普通难度。第 4 版的普通和星蚀纪录全部保留。各岛的灯塔都从旧塔开始。旧程序无法读取新版进度。需要回退时，请在备份的独立副本中恢复升级前的存档。
 
 ## English
 
@@ -166,9 +176,19 @@ Press B to build and G to switch toolbars. Scroll within the current toolbar. F 
 | --- | --- |
 | 1 Cloud bed | Point the arrow toward the door to leave an aisle. Press E and choose daylight, sunset or starlight. Rest restores health and mana. It cannot speed up helpers or regrowth |
 | 2 Lantern | Lights up at night. Try a spot beside the steps or in your garden |
-| 3 Gardener | Gather six sunberries to unlock. Grows food for your next trip. All three helper types share a four-helper limit |
+| 3 Gardener | Gather six sunberries to unlock. Grows food for your next trip. Start with four helper slots. Restore the tower for a fifth |
 | 4 Star relay | Build with a star heart from the vault and other supplies. Use E to collect every helper’s output. If the whole batch will not fit, everything stays with the helpers. You can still collect individually |
 | 5 Railing | Enclose a foundation edge. Leave space for stairs and use a wall or doorway for roof support |
+
+### Homeward Light
+
+Follow the northwest path on Windrest and cross the suspension bridge. Press E at the logbook in front of the ruined lighthouse. Defeat the Astral Warden once to begin repairs. Select a project and press T to track supplies. Review the costs and confirm twice. Repairs are permanent.
+
+1. Rebuild the tower for a fifth helper slot.
+2. Build the dock to open three shipping routes. Fill one order from your bag to earn 140% of the regular resale value immediately. All routes refresh after each shipment. Your helpers can produce everything the port needs.
+3. Use one star heart and other materials to light the beacon. Freight pays 170% of resale value. Complete 1, 3 and 6 orders to unlock Lagoon, Orchard and Twilight signals. Earlier orders count too. Select a color to see the tower from afar.
+
+Choose **View lighthouse** for the current panorama. Press Space to save a photo in the travel album. Press E or Esc to return to the logbook.
 
 ### Emberport
 
@@ -214,4 +234,4 @@ Use Esc → **Save and return to title** to end a session. You return to Windres
 
 **Archive** moves the entire slot to a sibling folder named `Island-N-archive-…`. To restore it, close the game and back up the Islands directory. Once `Island-N` is free, copy the archive to that name and retain the original. If the game reports damage or an unfamiliar version, back up the files before making changes.
 
-The first save after loading a version 1, 2 or 3 island keeps the old file with its version number, for example `island.json.v3-…`. Earlier vault wins count as untimed normal clears. Older builds cannot read new progress. To roll back, restore the pre-upgrade file in a separate copy of your backup.
+The first save after loading a version 1–4 island keeps the old file with its version number, for example `island.json.v3-…`. Vault wins before version 4 count as untimed normal clears. Your version 4 times and Eclipse records carry over. Each lighthouse begins in ruins. Older builds cannot read new progress. To roll back, restore the pre-upgrade file in a separate copy of your backup.

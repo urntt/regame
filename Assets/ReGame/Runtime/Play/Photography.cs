@@ -69,11 +69,15 @@ namespace ReGame
             if (input.Album) { Browse(0); return; }
             lens.Step(input,dt,hero,level.Zone == Region.Home);
             lens.Apply(hero,eyes);
-            if (input.Attack || input.Accept)
-            {
-                takingPhoto = true;
-                StartCoroutine(CaptureView(lens));
-            }
+            if (input.Attack || input.Accept) TakePhoto();
+        }
+
+        private void TakePhoto()
+        {
+            if (takingPhoto) return;
+            album ??= new PhotoAlbum(PhotoDirectory);
+            takingPhoto = true;
+            StartCoroutine(CaptureView(lens,page));
         }
 
         private void Browse(int direction)
@@ -99,19 +103,20 @@ namespace ReGame
         private static bool PhotoError(Exception error) => error is IOException or UnauthorizedAccessException
             or ArgumentException or InvalidOperationException or UnityException or System.Security.SecurityException;
 
-        private IEnumerator CaptureView(PhotoCamera requested)
+        private IEnumerator CaptureView(PhotoCamera requested, Page origin)
         {
             // Let the camera render the new framing and any lighting change without the viewfinder.
             yield return null;
             yield return new WaitForEndOfFrame();
-            if (page != Page.Photo || lens != requested || !takingPhoto) yield break;
             Texture2D capture = null;
             try
             {
+                if (page != origin || lens != requested || !takingPhoto) yield break;
                 capture = ScreenCapture.CaptureScreenshotAsTexture();
                 album.Save(capture,level.Zone);
                 sounds.Sound(Cue.Take);
-                Notify(T("照片已保存   ·   P  查看相册","Photo saved   ·   P   Open album"),Sea,1.8f);
+                Notify(origin == Page.Photo ? T("照片已保存   ·   P  查看相册","Photo saved   ·   P   Open album") :
+                    T("已存入旅行相册","Saved to your travel album"),Sea,1.8f);
             }
             catch (Exception error) when (PhotoError(error))
             {

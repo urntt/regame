@@ -73,6 +73,7 @@ namespace ReGame
             site = null;
             fixture = null;
             chime = null;
+            atBeacon = false;
             atNavigator = false;
             float best = Sight.Score(hero,level.Gate+Y(1.9f),1.65f,1.32f,3.08f,level.Portal);
             atGate = best < float.PositiveInfinity;
@@ -80,6 +81,12 @@ namespace ReGame
                 1.47f,1.09f,3.1f,level.Boarding) < best;
             if (atPier) atGate = true;
             atMerchant = false;
+            if (level.Beacon != null && level.Beacon.InReach(hero))
+            {
+                atGate = false;
+                atBeacon = true;
+                return;
+            }
             if (level.Merchant)
             {
                 if (Sight.Score(hero,level.NavigatorTarget,.78f,.991f,3.18f,level.Navigator) < best)
@@ -253,6 +260,7 @@ namespace ReGame
                 site = null;
             if (input.UseFood) Eat(QuickFood);
             if (atGate && input.Action) { OpenMap(); return; }
+            if (atBeacon && input.Action) { OpenBeacon(); return; }
             if (chime != null && input.Action) { RingBell(chime); return; }
             if (atNavigator && input.Action) { OpenJournal(4); return; }
             if (atMerchant && input.Action)

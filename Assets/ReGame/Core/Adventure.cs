@@ -8,13 +8,16 @@ namespace ReGame.Core
     [Serializable]
     public sealed class Profile
     {
-        public const int Version = 4;
+        public const int Version = 5;
         public int Schema;
         public int[] Bag, Storage, Collected, Xp, Defeated;
         public int Coins, HighestBlade, HighestCoat, Blade, Coat, Goals, Visited, TotalTrades, Harvested;
         public int Relics, NextId;
         public int Chimes;
         public int Eclipses, BestVault, BestEclipse;
+        public BeaconStage Beacon;
+        public Finish Signal;
+        public int Deliveries;
         public bool RayJoined, RayResting;
         public Relic Equipped;
         public long Started, Saved;
@@ -45,6 +48,13 @@ namespace ReGame.Core
             {
                 Eclipses = BestVault = BestEclipse = 0;
                 Schema = 4;
+            }
+            if (Schema == 4)
+            {
+                Beacon = BeaconStage.Ruins;
+                Signal = Finish.Hearth;
+                Deliveries = 0;
+                Schema = 5;
             }
             return Schema == Version;
         }
@@ -93,7 +103,8 @@ namespace ReGame.Core
                 !ListValid(Collected, Items.Count, int.MaxValue) || !ListValid(Defeated, 4, int.MaxValue) ||
                 !ValidRecords() || !ListValid(Xp, 3, SkillXp(MaxSkill)) || Buildings == null ||
                 Buildings.Count > 1024) return false;
-            return Construction.ValidLayout(Buildings, NextId, Storage);
+            if (!Lighthouse.Valid(Beacon,Deliveries,Signal,Defeated[(int)Beast.Warden] > 0)) return false;
+            return Construction.ValidLayout(Buildings, NextId, Storage, Lighthouse.HelperCapacity(Beacon));
         }
     }
 

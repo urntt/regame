@@ -76,7 +76,7 @@ namespace ReGame
             if (eclipse && (zone != Region.Vault || game?.EclipseOpen != true)) return;
             site = null;
             chime = null;
-            atGate = atMerchant = atPier = atNavigator = false;
+            atGate = atMerchant = atPier = atNavigator = atBeacon = false;
             preview?.Erase();
             preview = targeted = fixture = station = null;
             building = false;
@@ -147,6 +147,7 @@ namespace ReGame
             if (building && next != Page.Play) BuildMode(false);
             if (page != next) alertTime = 0;
             confirmSaleUntil = 0;
+            confirmRepairUntil = 0;
             pageTime = 0;
             if (next == Page.Options || next == Page.Manual || next == Page.Quit) parentPage = page;
             page = next;
@@ -154,6 +155,7 @@ namespace ReGame
             bool looking = playing || page == Page.Photo;
             hero.Display(game != null);
             if (game == null) TitlePose();
+            else if (next == Page.Overlook) BeaconPose();
             else hero.Pose(0);
             Cursor.lockState = !looking || reviewing ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = !looking || reviewing;
@@ -187,6 +189,7 @@ namespace ReGame
                     Go(Page.Pause);
                     break;
                 case Page.Photo: EndPhotos(); break;
+                case Page.Overlook: Go(Page.Beacon); break;
                 case Page.Title: Go(Page.Quit); break;
                 case Page.Quit:
                 case Page.Options:
@@ -264,6 +267,10 @@ namespace ReGame
                 case ActionId.Tab: journalTab = action.Value; break;
                 case ActionId.Track: reading = (Goal)action.Value; break;
                 case ActionId.Pin: ToggleTracking(); break;
+                case ActionId.SelectOrder: SelectOrder(action.Value); break;
+                case ActionId.Fulfill: SendOrder(); break;
+                case ActionId.SelectSignal: SelectSignal((Finish)action.Value); break;
+                case ActionId.Admire: Go(Page.Overlook); break;
                 case ActionId.SelectChime:
                     readingBell = (Chime)action.Value;
                     if (game.HasChime(readingBell)) PlayNote(readingBell);
@@ -308,6 +315,7 @@ namespace ReGame
             alertTime -= dt;
             AgeNotices(dt);
             level.Step(worldTime);
+            if (page == Page.Overlook) BeaconPose();
             if (game != null) level.Follow(hero,worldTime,dt,game.RayFollowing && !building &&
                 encounter?.Fighting != true && page is not (Page.Down or Page.Victory));
             if (game != null && level.Zone == Region.Home)
@@ -326,11 +334,16 @@ namespace ReGame
         private void Step(PlayerInput input, float dt)
         {
             if (page == Page.Photo) { PhotoStep(input,dt); return; }
+            if (page == Page.Overlook)
+            {
+                if (takingPhoto) return;
+                if (input.Jump) { TakePhoto(); return; }
+            }
             if (input.Photo && page is Page.Play or Page.Pause) { BeginPhotos(); return; }
             if (input.Cancel) { Back(); return; }
             if (page != Page.Play)
             {
-                if (input.Track && page is Page.Craft or Page.Workshop) { ToggleTracking(); return; }
+                if (input.Track && page is Page.Craft or Page.Workshop or Page.Beacon) { ToggleTracking(); return; }
                 if (input.Chimes && page == Page.Journal)
                 {
                     if (journalTab == 4) Back();
@@ -338,7 +351,7 @@ namespace ReGame
                     return;
                 }
                 if (input.Action && (page is Page.Craft or Page.Storage or Page.Workshop or Page.Shop or Page.Rest or Page.Relay ||
-                    page == Page.Journal && atNavigator))
+                    page is Page.Beacon or Page.Overlook || page == Page.Journal && atNavigator))
                 { Back(); return; }
                 if ((input.Map && page == Page.Map) || ((input.Bag || input.Inspect) && page == Page.Journal)
                     || (input.Guide && page == Page.Manual)) { Back(); return; }
@@ -359,7 +372,7 @@ namespace ReGame
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || ui == null) return;
-            if (page == Page.Photo && takingPhoto) return;
+            if (takingPhoto && page is Page.Photo or Page.Overlook) return;
 #if REGAME_QA
             long paintStart = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
@@ -383,6 +396,8 @@ namespace ReGame
                 case Page.Workshop: HelperMenu(); break;
                 case Page.Rest: RestMenu(); break;
                 case Page.Relay: RelayMenu(); break;
+                case Page.Beacon: Logbook(); break;
+                case Page.Overlook: Overlook(); break;
                 case Page.Storage:
                 case Page.Shop: Trading(); break;
                 case Page.Play: Hud(); break;
