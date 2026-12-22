@@ -17,7 +17,7 @@ namespace ReGame
         None, Begin, Slots, EnterSlot, Archive, ConfirmArchive, Options, Resume, Back, Home, ReturnToTitle,
         Quit, ConfirmQuit, Language, Volume, Music, Sensitivity, ViewAngle, Motion, Quality, Pacing, Invert, Shoulder, Reticle, Numbers, Hints, Window,
         Defaults, Journal, Tab, Item, Eat, Gear, Relic, Destination, Difficulty, Travel, Recipe, Craft, Buy, Sell,
-        Transfer, Quantity, Collect, Upgrade, Manual, GuidePage, Respawn, Retry, Track, Camera, Pin,
+        Transfer, Quantity, Collect, Upgrade, Manual, GuidePage, StudyItem, StudyAction, StudyFinish, Respawn, Retry, Track, Camera, Pin,
         SelectChime, GuideChime, Ray, Song, RestAt, CollectAll, RetrySave, SaveCopy,
         SelectOrder, Fulfill, SelectSignal, Admire,
         TakeOff, PilotStyle, RetryFlight, Land, FlightPhoto, Atlas, GlobalMap, MapLayer, FollowMark, ClearMark,

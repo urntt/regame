@@ -69,6 +69,8 @@ PlayMode 在独立的虚拟输入运行时注入键盘和鼠标状态。空间�
 
 用 [Windows 运行测量](performance.md)复现帧间隔、进程内存和切岛耗时。日常功能检查与性能测量分开运行。
 
+用 `-Scene manual` 检查 F1 旅行手册。空档试采五种资源、分步搭屋、预览助手等级和演练反击，检查角色、建筑、库存与世界时间。之后预置材料，检查锁定的选址、继续真建造以及长按跨过菜单时的拆除保护。对照 `wood.png`、`house-en.png`、`helper-en.png`、`timing.png`、`success.png`、`preserved.png`。
+
 用 `-Scene settings` 核对中英文设置、点击滑块两端、越界拖动和模拟失焦，检查垂直同步与固定上限互斥、左右肩、自由取景、反转和退出提示的返回路径。对照 `ring.png`、`settings-en.png`、`left.png` 和 `right.png`。只调整独立进程的帧率，不改用户的系统偏好。
 
 用 `-Scene controls` 从标题和暂停进入设置，核对更换字母、保留键、冲突预览、取消、模拟失焦、重置以及中英文提示。对照 `swap.png`、`changed-en.png`、`first-steps.png`、`manual-en.png` 与 `album-keys.png`。键鼠状态由 PlayMode 虚拟设备覆盖，窗口检查通过动作和页面事件驱动。本机的个人设置不参与测试。

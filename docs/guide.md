@@ -41,7 +41,7 @@
 | Z | 打通潮汐铸炉后切换风刃与龙息 |
 | E | 与门、工作台、箱子、助手、商人、风门或码头罗盘交互。再次按 E 离开设施 |
 | M、N | 群岛航图、本岛地图 |
-| Tab 或 I、J、F1 | 背包、旅程、按键说明 |
+| Tab 或 I、J、F1 | 背包、旅程、旅行手册与练习 |
 | B、1–9、R、左键、长按 X | 建造模式、选构件、旋转、放置、拆除 |
 | 建造时 H | 在小屋图纸和自由建造之间切换 |
 | 建造中的 G、F、E | 切换建造和家居栏、选择配色、给准星对准的构件上色 |
@@ -49,6 +49,15 @@
 | K | 查看风铃线索、重听旋律或召回伙伴 |
 | F2 | 拍照模式，取景时按 P 打开相册 |
 | Esc、方向键、Enter | 返回或暂停、选择按钮、确认 |
+
+### 先试试手感
+
+探索或暂停时按 F1 打开旅行手册。数字键 1–5 翻页。手册里可以练习，关掉后回到原处。不消耗材料、生命和体力，也不会获得物品或经验。岛上的生产助手照常工作。
+
+- **2 采集**。选一种资源，按住模型或 E 直到进度条满。看看该去哪个岛、能拿到多少。
+- **3 小屋**。按 E 逐件摆放，滚轮回看。A / D 转动模型，F 换配色。在建造时按 F1 会直达此页，关掉手册可以接着盖。
+- **4 工坊**。选一台助手，按 E 比较三个等级的速度和容量。
+- **5 闪避练习**。按 E 开始。当进度进入金色部分时按 C 或左 Ctrl，闪避成功后两秒内用左键点击模型反击。这里练习时机。实战中还要注意体力、距离和地形。
 
 ### 在岛上找路
 
@@ -233,7 +242,7 @@ This guide uses the defaults. Open **Settings → Key bindings** from the title 
 | Z | Switch between Windburst and Dragon breath after clearing Tideforge |
 | E | Interact with doors, benches, chests, helpers, merchants, waygates or the pier compass. Press again to leave a station |
 | M, N | Sky chart, island map |
-| Tab or I, J, F1 | Inventory, journey, control guide |
+| Tab or I, J, F1 | Inventory, journey, field guide and drills |
 | B, 1–9, R, left click, hold X | Build, select part, rotate, place, dismantle |
 | H while building | Switch between the cabin plan and free building |
 | G, F, E in build mode | Switch toolbars, select a finish, repaint the part under your crosshair |
@@ -241,6 +250,15 @@ This guide uses the defaults. Open **Settings → Key bindings** from the title 
 | K | Find wind chimes, play the song or call your companion |
 | F2 | Photo mode. Press P in the viewfinder to open your album |
 | Esc, arrows, Enter | Go back or pause, select a button, confirm |
+
+### Try the controls
+
+Open the field guide with F1 while exploring or paused. Use 1–5 to switch pages. Practice costs no materials, health or stamina and grants no items or XP. Your helpers keep working. Close the guide to return to your original spot.
+
+- **2 Gather**. Pick a resource and hold E or hold the mouse button on the model until the bar fills. Check where it grows and your yield.
+- **3 Cabin**. Press E for each part or scroll to review earlier steps. Rotate with A / D and change the finish with F. Opening F1 while building goes straight to this page. Close it to continue building.
+- **4 Workshop**. Pick a helper and press E to compare production and capacity across three ranks.
+- **5 Dodge drill**. Start with E. Press C or left Ctrl when the bar reaches gold. After a successful dodge, click the model within two seconds to riposte. This tests timing. In battle, watch your stamina, distance and surroundings too.
 
 ### Finding your way
 

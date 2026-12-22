@@ -130,7 +130,7 @@ namespace ReGame
         {
             Dim(.48f);
             if (profiles.Failed) { SaveProblem(); return; }
-            float w = 390, h = 596, x = ui.X-w/2, y = ui.Y-h/2;
+            float w = 390, h = 652, x = ui.X-w/2, y = ui.Y-h/2;
             ui.Sheet(x,y,w,h);
             ui.IconAt(Icon.Crest,ui.X,y+56,79,Honey);
             ui.Mid(x,y+93,w,42,T("旅途小憩","Paused"),30,Ivory,true);
@@ -139,10 +139,11 @@ namespace ReGame
             ui.Button(x+45,y+206,300,49,T("继续旅程","Resume"),ActionId.Resume,true);
             ui.Button(x+45,y+267,300,45,T("返回风栖岛","Return to Windrest"),ActionId.Home);
             ui.Button(x+45,y+323,300,45,T("拍照与相册    ·    F2","Photo mode    /    F2"),ActionId.Camera);
-            ui.Button(x+45,y+379,300,45,T("设置","Settings"),ActionId.Options);
-            ui.Button(x+45,y+435,300,45,T("保存并回主菜单","Save and return to title"),ActionId.ReturnToTitle);
-            ui.Button(x+45,y+491,300,45,T("离开游戏","Quit game"),ActionId.Quit);
-            ui.Mid(x,y+546,w,30,T("进度已保存   ·   助手仍在工作","Saved   ·   Helpers keep working"),15,Sea);
+            ui.Button(x+45,y+379,300,45,T("旅行手册    ·    F1","Field guide    /    F1"),ActionId.Manual);
+            ui.Button(x+45,y+435,300,45,T("设置","Settings"),ActionId.Options);
+            ui.Button(x+45,y+491,300,45,T("保存并回主菜单","Save and return to title"),ActionId.ReturnToTitle);
+            ui.Button(x+45,y+547,300,45,T("离开游戏","Quit game"),ActionId.Quit);
+            ui.Mid(x,y+602,w,30,T("进度已保存   ·   助手仍在工作","Saved   ·   Helpers keep working"),15,Sea);
         }
 
         private void SaveProblem()

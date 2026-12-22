@@ -192,14 +192,11 @@ namespace ReGame
             int rank = game.Skill(skill);
             int collected = game.Yield(target.Kind);
             Wield(target.Tool);
-            sounds.Sound(target.Kind switch
-            {
-                Item.Wood => Cue.Chop, Item.Stone => Cue.Chip, Item.Berry => Cue.Bush, _ => Cue.Mine
-            });
+            sounds.Sound(target.Sound);
             hero.Strike(false);
             hero.Kick(.115f);
-            attackTimer = .39f - .014f*rank;
-            if (!target.Strike(rank >= 6 ? 2 : 1))
+            attackTimer = Site.StrikeDelay(rank);
+            if (!target.Strike(Site.Strength(rank)))
             {
                 Vector3 point = target.Target + (hero.Head-target.Target).normalized * target.Radius;
                 fx.Scatter(point,Chips(target.Kind),8,.7f);
@@ -260,7 +257,7 @@ namespace ReGame
             }
             if (input.Map) { OpenMap(); return; }
             if (input.Hangar && level.School) { Go(Page.Hangar); return; }
-            if (input.Guide) { Go(Page.Manual); return; }
+            if (input.Guide) { OpenManual(); return; }
 
             if (input.Build) BuildMode(!building);
             if (!building)

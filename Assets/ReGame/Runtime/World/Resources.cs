@@ -26,6 +26,12 @@ namespace ReGame
             Item.Crystal => 5, Item.Iron => 4, Item.Berry => 1, _ => 3
         };
         public Tool Tool => Kind == Item.Wood || Kind == Item.Berry ? Tool.Axe : Tool.Pick;
+        public static float StrikeDelay(int rank) => .39f-.014f*rank;
+        public static int Strength(int rank) => rank >= 6 ? 2 : 1;
+        public Cue Sound => Kind switch
+        {
+            Item.Wood => Cue.Chop, Item.Stone => Cue.Chip, Item.Berry => Cue.Bush, _ => Cue.Mine
+        };
         public float Deadline => returnAt;
 
         public Site(Item kind, Transform model)
@@ -156,9 +162,8 @@ namespace ReGame
             return best;
         }
 
-        private void Berries(float x, float z)
+        internal static void Sunberries(MeshDraft m)
         {
-            var m = new MeshDraft();
             for (int j = 0; j < 7; j++)
             {
                 Vector3 p = Polar(j*2.4f,.47f) + Y(.41f + Mathf.Sin(j)*.11f);
@@ -173,6 +178,12 @@ namespace ReGame
                 }
             }
             m.Gem(Y(.74f),V(.61f,.48f,.61f),C(0x60a94d));
+        }
+
+        private void Berries(float x, float z)
+        {
+            var m = new MeshDraft();
+            Sunberries(m);
             Transform bush = m.Spawn(Root,"Sunberries",paint.Surface);
             bush.localPosition = Land.Point(x,z);
             Sites.Add(new Site(Item.Berry,bush));

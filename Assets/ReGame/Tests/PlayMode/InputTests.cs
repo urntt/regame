@@ -28,6 +28,22 @@ namespace ReGame.Tests
         }
 
         [Test]
+        public void ReturningFromGuideWaitsForAFreshDismantlePress()
+        {
+            var gate = new ResumeInput();
+            gate.Arm();
+            for (int i = 0; i < 50; i++)
+            {
+                var held = new PlayerInput { HeldSalvage = true };
+                gate.Filter(ref held);
+                Assert.That(held.HeldSalvage,Is.False);
+            }
+            var fresh = new PlayerInput { HeldSalvage = true, Salvage = true };
+            gate.Filter(ref fresh);
+            Assert.That(fresh.HeldSalvage && fresh.Salvage,Is.True);
+        }
+
+        [Test]
         public void SimultaneousKeysAndClicksDistinguishEdgesFromHolds()
         {
             var mouse = new MouseState().WithButton(MouseButton.Left).WithButton(MouseButton.Right);

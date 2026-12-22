@@ -134,13 +134,12 @@ namespace ReGame
             ui.Right(col+138,y+429,199,40,T("最快   ","Best   ")+VaultTime(game.BestTime(chartEclipse)),17,Honey,true);
         }
 
-        private void Manual()
+        private void KeyReference()
         {
-            const float w = 1036, h = 682;
-            float x = ui.X-w/2, y = ui.Y-h/2;
-            Dim();
-            ui.Sheet(x,y,w,h);
-            Heading(x,y,w,T("旅行手册","Field guide"),T($"按 {Hot(Bind.Journey)} 看目标提示，按 6 翻到旅行印章册。",$"Press {Hot(Bind.Journey)} for journey tips, then 6 for your passport."),Icon.Book);
+            const float w = 1036;
+            float x = ui.X-w/2, y = ui.Y-344;
+            ui.Sheet(x,y+67,w,634);
+            ui.Left(x+37,y+73,w-74,30,T($"按 {Hot(Bind.Journey)} 看目标提示，再按 6 翻到旅行印章册。",$"Press {Hot(Bind.Journey)} for journey tips, then 6 for your passport."),16,Muted);
             int index = 0;
             void Tip(string key, string title)
             {
@@ -171,7 +170,6 @@ namespace ReGame
             ui.Fill(x+33,y+566,w-66,1,Divider);
             ui.Para(x+43,y+592,w-86,70,T($"建造时按 {Hot(Bind.Assist)} 打开小屋图纸，{Hot(Bind.Style)} 选配色，{Hot(Bind.Use)} 给构件上色。F2 拍照，取景时按 {Hot(Bind.Album)} 查看相册。坠落或战败保留物品与成长。游戏定期保存，也会在暂停、旅行和重要操作后保存。",
                 $"While building, {Hot(Bind.Assist)} opens a cabin plan, {Hot(Bind.Style)} changes finishes and {Hot(Bind.Use)} repaints. F2 opens photo mode, then {Hot(Bind.Album)} opens the album. Falling or losing a fight keeps your items. Your island saves automatically, on pause and when traveling."),17,Muted);
-            CloseButton(x+w-69,y+26);
         }
     }
 }

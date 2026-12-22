@@ -156,7 +156,8 @@ namespace ReGame
                 else if (next == Page.Down) sounds.Sound(Cue.Down);
                 else if (next != Page.Play && next != Page.Flight) sounds.Sound(Cue.Turn,.72f);
             }
-            if (building && next != Page.Play) BuildMode(false);
+            if (building && next is not (Page.Play or Page.Manual)) BuildMode(false);
+            if (page == Page.Manual && next != Page.Manual) ReleaseTable();
             if (page == Page.Atlas && next != Page.Atlas) chart.Close();
             if (page == Page.Map && next != Page.Map) stampZone = null;
             if (gallery != null && next is not (Page.Gallery or Page.Exhibit)) ReleaseGallery();
@@ -181,7 +182,7 @@ namespace ReGame
             else if (gallery != null) GalleryPose();
             else if (next == Page.Overlook) BeaconPose();
             else if (InStory) StoryPose();
-            else hero.Pose(0);
+            else hero.Pose(0,building);
             Cursor.lockState = !looking || reviewing ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = !looking || reviewing;
             if (playing || page == Page.Gallery) resumeInput.Arm();
@@ -267,7 +268,7 @@ namespace ReGame
                     break;
                 case ActionId.Options: Go(Page.Options); break;
                 case ActionId.Controls: Go(Page.Controls); break;
-                case ActionId.Manual: Go(Page.Manual); break;
+                case ActionId.Manual: OpenManual(); break;
                 case ActionId.Resume: Go(Page.Play); break;
                 case ActionId.RetrySave:
                     if (page == Page.Pause && profiles.Flush(Now)) Notify(T("进度已保存","Progress saved"),Sea);
@@ -386,7 +387,8 @@ namespace ReGame
             pageTime += dt;
             alertTime -= dt;
             AgeNotices(dt);
-            if (fitting != null) fitting.Pose(eyes,worldTime,hero.Motion);
+            if (table != null) table.Pose(eyes,ui.H,hero.Motion);
+            else if (fitting != null) fitting.Pose(eyes,worldTime,hero.Motion);
             else if (gallery != null) GalleryPose();
             else if (airway == null) UpdateIsland(dt);
             sounds.Tick(dt,level,hero,page,prefs.Music,encounter?.Fighting == true,level.Zone == Region.Home && sky.Night ||
@@ -420,6 +422,7 @@ namespace ReGame
         {
             if (prefs.InvertY && page is Page.Play or Page.Photo or Page.Gallery) input.Look.y = -input.Look.y;
             if (page == Page.Controls) { BindingInput(input); return; }
+            if (page == Page.Manual) { ManualInput(input,dt); return; }
             if (page == Page.TideChart) { TideInput(input); return; }
             if (page == Page.Atlas) { AtlasInput(input); return; }
             if (gallery != null) { GalleryInput(input,dt); return; }
@@ -433,6 +436,7 @@ namespace ReGame
                 if (takingPhoto) return;
                 if (input.Jump) { TakePhoto(); return; }
             }
+            if (input.Guide && page == Page.Pause && !profiles.Failed) { OpenManual(); return; }
             if (input.Photo && page is Page.Play or Page.Pause) { BeginPhotos(); return; }
             if (input.Cancel) { Back(); return; }
             if (page != Page.Play)
@@ -457,8 +461,7 @@ namespace ReGame
                 if (input.Action && (page is Page.Craft or Page.Storage or Page.Workshop or Page.Shop or Page.Rest or Page.Relay ||
                     page is Page.Beacon or Page.Overlook || page == Page.Journal && atNavigator))
                 { Back(); return; }
-                if ((input.Map && page == Page.Map) || ((input.Bag || input.Inspect) && page == Page.Journal)
-                    || (input.Guide && page == Page.Manual)) { Back(); return; }
+                if ((input.Map && page == Page.Map) || ((input.Bag || input.Inspect) && page == Page.Journal)) { Back(); return; }
                 if (page == Page.Journal && input.Slot is >= 1 and <= 6) journalTab = input.Slot-1;
                 if (page == Page.Map && input.Slot is >= 1 and <= 5) destination = (Region)(input.Slot-1);
                 if (input.Skill && page != Page.Title) { Back(); return; }
@@ -544,7 +547,7 @@ namespace ReGame
             if (profiles.Flush(Now)) return true;
             if (page == Page.Photo) EndPhotos(true);
             if (page == Page.Flight) Go(Page.FlightPause);
-            if (page == Page.Fitting) Back();
+            if (page is Page.Fitting or Page.Manual) Back();
             if (gallery != null) Go(Page.Play);
             if (page != Page.Quit) Go(Page.Quit);
             return false;
@@ -560,6 +563,7 @@ namespace ReGame
         {
             if (page == Page.Controls && PendingBinding) CancelBinding();
             draggingOption = ActionId.None;
+            if (table?.Fight?.CanStart == false) drillPaused = true;
             if (game == null) return;
             if (page == Page.Photo)
             {

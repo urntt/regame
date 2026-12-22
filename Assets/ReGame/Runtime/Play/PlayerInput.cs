@@ -6,12 +6,12 @@ namespace ReGame
     /// <summary>Discard the pointer warp on relock and only the holds carried across the screen change.</summary>
     internal struct ResumeInput
     {
-        private bool relock, mouse, action;
+        private bool relock, mouse, action, salvage;
 
         public void Arm(bool recenter = true)
         {
             relock = recenter;
-            mouse = action = true;
+            mouse = action = salvage = true;
         }
 
         public void Filter(ref PlayerInput input)
@@ -20,6 +20,8 @@ namespace ReGame
             relock = false;
             mouse &= input.Held && !input.Attack;
             action &= input.HeldAction && !input.Action;
+            salvage &= input.HeldSalvage && !input.Salvage;
+            if (salvage) input.HeldSalvage = false;
             if (mouse) input.Held = false;
             if (action) input.HeldAction = false;
         }
