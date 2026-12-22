@@ -80,6 +80,7 @@ namespace ReGame
             preview?.Erase();
             preview = targeted = fixture = station = null;
             building = false;
+            EndBlueprint();
             attackTimer = 0;
             fx.Reset();
             encounter?.ReleaseActors();

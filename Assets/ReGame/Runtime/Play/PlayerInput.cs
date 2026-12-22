@@ -8,7 +8,7 @@ namespace ReGame
         public Vector2 Move, Look, Pointer;
         public bool Jump, Run, Dodge, ChangeView, Action, Attack, Held, Skill, Cancel, Bag, Map, Build;
         public bool UseFood, Rotate, Salvage, Guide, Accept, Inspect, HeldAction, HeldSalvage, Track, Chimes;
-        public bool BuildPage, Palette;
+        public bool BuildPage, Palette, Blueprint;
         public bool Photo, Album, Hide;
         public int Lift;
         public int Slot, Scroll, Nav;
@@ -58,6 +58,7 @@ namespace ReGame
             Photo = Hit(Key.F2);
             Album = Hit(Key.P);
             Hide = Hit(Key.H);
+            Blueprint = Hit(Key.H);
             Lift = (int)Axis(Key.Q,Key.E);
             Inspect = Hit(Key.J);
             Track = Hit(Key.T);

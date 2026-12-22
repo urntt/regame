@@ -22,6 +22,7 @@ namespace ReGame
                     else Quest();
                 }
                 Quickbar();
+                if (NeedsFirstSteps) FirstSteps();
                 BattleHud();
             }
             DrawNotices();
@@ -50,6 +51,29 @@ namespace ReGame
                 ui.Rule(ui.X,y+69,160,Honey);
                 ui.Alpha = 1;
             }
+        }
+
+        private bool NeedsFirstSteps => prefs.Hints && level.Zone == Region.Home && !building &&
+            !tracking.HasValue && !guidingSong && !atGate && site == null && chime == null && fixture == null &&
+            game.Collected(Item.Wood) == 0 && game.Collected(Item.Stone) == 0 && worldClock < 24 &&
+            !(hasWalked && hasLooked) && alertTime <= 0 && !profiles.Failed;
+
+        private void FirstSteps()
+        {
+            float y = ui.H-183;
+            ui.Alpha = Mathf.Clamp01(Mathf.Min(worldClock,24-worldClock)*3);
+            ui.Fill(ui.X-185,y,370,53,ShadeColor,10);
+            ui.Border(ui.X-185,y,370,53,Divider,1,10);
+            void Action(float left, string key, string action, bool done)
+            {
+                if (done) ui.IconAt(Icon.Check,left+33,y+26,23,Sea);
+                else ui.Key(left+33,y+27,key,65,28);
+                ui.Left(left+78,y,81,53,action,16,done ? Sea : Ivory,true);
+            }
+            Action(ui.X-168,"WASD",T("移动","Move"),hasWalked);
+            ui.Fill(ui.X-9,y+14,1,25,Divider);
+            Action(ui.X+12,T("鼠标","Mouse"),T("转动视角","Look"),hasLooked);
+            ui.Alpha = 1;
         }
 
         private void MerchantLabel()

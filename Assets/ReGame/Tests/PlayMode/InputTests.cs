@@ -92,9 +92,9 @@ namespace ReGame.Tests
         public void PhotoActionsDistinguishHoldingHeightFromSwitchingModes()
         {
             var first = Frame(default,Key.F2,Key.E,Key.H,Key.P);
-            Assert.That(first.Photo && first.Hide && first.Album && first.Lift == 1);
+            Assert.That(first.Photo && first.Hide && first.Blueprint && first.Album && first.Lift == 1);
             var held = Frame(default,Key.F2,Key.E,Key.H,Key.P);
-            Assert.That(!held.Photo && !held.Hide && !held.Album && held.Lift == 1);
+            Assert.That(!held.Photo && !held.Hide && !held.Blueprint && !held.Album && held.Lift == 1);
             Assert.That(Frame(default,Key.E,Key.Q).Lift,Is.Zero);
             Assert.That(Frame(default,Key.Q).Lift,Is.EqualTo(-1));
         }

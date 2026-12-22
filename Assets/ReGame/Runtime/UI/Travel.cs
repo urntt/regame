@@ -161,8 +161,8 @@ namespace ReGame
             Tip("Esc",T("关闭界面、取消建造或暂停","Close, cancel building or pause"));
             Tip("T",T("在建造、制作或升级时追踪材料","Track building, crafting or upgrade costs"));
             ui.Fill(x+33,y+566,w-66,1,Divider);
-            ui.Para(x+43,y+592,w-86,70,T("建造时按 F 选配色，对准构件按 E 上色。F2 拍照，取景时按 P 查看相册。坠落或战败保留全部物品与成长。游戏定期保存，也会在暂停、旅行和重要操作后保存。",
-                "When building, press F to choose a finish and E to repaint. F2 opens photo mode, then P opens the album. Defeat and falls keep all progress. The game saves regularly, on pause, when traveling and after important changes."),17,Muted);
+            ui.Para(x+43,y+592,w-86,70,T("建造时按 H 打开小屋图纸，F 选配色，E 给构件上色。F2 拍照，取景时按 P 查看相册。坠落或战败保留物品与成长。游戏定期保存，也会在暂停、旅行和重要操作后保存。",
+                "While building, H opens a cabin plan, F changes finishes and E repaints. F2 opens photo mode, then P opens the album. Falling or losing a fight keeps your items. Your island saves automatically, on pause and when traveling."),17,Muted);
             CloseButton(x+w-69,y+26);
         }
     }

@@ -13,11 +13,13 @@ namespace ReGame
         public readonly float Radius;
         private readonly Vector3 size;
         private readonly Renderer renderer;
+        private readonly Material original;
         private readonly Collider collider;
         private readonly MaterialPropertyBlock props = new MaterialPropertyBlock();
         private float hit, fell, returnAt;
         private bool covered;
         public bool Available => returnAt <= 0 && !covered;
+        public bool Faded { get; private set; }
         public int Remaining { get; private set; }
         public int Hits => Kind switch
         {
@@ -31,6 +33,7 @@ namespace ReGame
             Kind = kind;
             Model = model;
             renderer = model.GetComponent<Renderer>();
+            original = renderer.sharedMaterial;
             collider = model.GetComponent<Collider>();
             Base = model.position;
             size = model.localScale;
@@ -54,11 +57,13 @@ namespace ReGame
         // Finish the old visit's animations without carrying partial strikes or losing the cooldown.
         public void Revisit(float now)
         {
+            Preview(null);
             if (returnAt <= 0 && hit <= 0 && Remaining == Hits) return;
             hit = fell = 0;
             Remaining = Hits;
             Model.localScale = size;
             Model.localRotation = Quaternion.identity;
+            props.Clear();
             renderer.SetPropertyBlock(null);
             SetCooldown(returnAt > now ? returnAt : 0);
         }
@@ -68,6 +73,13 @@ namespace ReGame
             returnAt = until;
             Model.gameObject.SetActive(until <= 0 && !covered);
             if (collider) collider.enabled = until <= 0;
+        }
+
+        public void Preview(Material tint)
+        {
+            if (Faded == (tint != null)) return;
+            Faded = tint != null;
+            renderer.sharedMaterial = Faded ? tint : original;
         }
 
         public void Cover(bool hidden)

@@ -9,12 +9,15 @@ namespace ReGame.Core
     {
         public readonly Piece? Part;
         public readonly Recipe? Craft;
+        public readonly CabinPlan? House;
         public readonly int HelperId;
 
         public PlanTarget(Piece part) : this() => Part = part;
         public PlanTarget(Recipe craft) : this() => Craft = craft;
+        public PlanTarget(CabinPlan plan) : this() => House = plan;
         public PlanTarget(int helperId) : this() => HelperId = helperId;
-        public bool Equals(PlanTarget other) => Part == other.Part && Craft == other.Craft && HelperId == other.HelperId;
+        public bool Equals(PlanTarget other) => Part == other.Part && Craft == other.Craft && HelperId == other.HelperId &&
+            Nullable.Equals(House,other.House);
 
         /// <summary>Recommend a small next investment. This never restricts which goal can be completed.</summary>
         public static PlanTarget? Suggest(Adventure game)
@@ -39,6 +42,11 @@ namespace ReGame.Core
 
         public bool Eligible(Adventure game)
         {
+            if (House.HasValue)
+            {
+                var progress = game.Survey(House.Value);
+                return progress.Layout == Result.Ok && !progress.Complete;
+            }
             if (Part.HasValue) return (uint)Part.Value < Pieces.Count;
             if (Craft.HasValue)
             {
@@ -54,6 +62,7 @@ namespace ReGame.Core
         public SupplyPlan Next(Adventure game)
         {
             if (!Eligible(game)) return default;
+            if (House.HasValue) return SupplyPlan.Check(game,this,default,game.Survey(House.Value).Materials,0);
             if (Craft.HasValue)
             {
                 if (!game.Exists(Piece.Bench)) return new PlanTarget(Piece.Bench).Next(game);

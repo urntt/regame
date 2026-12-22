@@ -211,6 +211,31 @@ namespace ReGame
             ClearPlots(game);
         }
 
+        private Structure? previewArea;
+
+        private static bool Displaces(Site site, Structure part)
+        {
+            if (Rules.Edge(part.Kind) || part.Kind == Piece.Roof) return false;
+            bool Near(int x, int z)
+            {
+                Vector3 d = site.Base - Building.Foundation(x,z);
+                float margin = Edge + site.Radius * .93f;
+                return Mathf.Abs(d.x) < margin && Mathf.Abs(d.z) < margin;
+            }
+            return Near(part.X,part.Z) || (part.Kind == Piece.Stairs && Near(part.FrontX,part.FrontZ));
+        }
+
+        // Use the same footprint as the final building, without changing collision or harvest state.
+        public void PreviewPlot(Structure? part)
+        {
+            if (part.HasValue == previewArea.HasValue && (!part.HasValue ||
+                part.Value.Kind == previewArea.Value.Kind && part.Value.Face == previewArea.Value.Face &&
+                previewArea.Value.At(part.Value.X,part.Value.Z))) return;
+            previewArea = part;
+            foreach (var s in Sites)
+                s.Preview(part.HasValue && Displaces(s,part.Value) ? paint.FoliagePreview : null);
+        }
+
         public void ClearPlots(Adventure game)
         {
             RefreshLamps();
@@ -219,15 +244,7 @@ namespace ReGame
                 bool hidden = false;
                 foreach (var part in game.Buildings)
                 {
-                    if (Rules.Edge(part.Kind) || part.Kind == Piece.Roof) continue;
-                    bool Near(int x, int z)
-                    {
-                        Vector3 d = s.Base - Building.Foundation(x,z);
-                        float margin = Edge + s.Radius * .93f;
-                        return Mathf.Abs(d.x) < margin && Mathf.Abs(d.z) < margin;
-                    }
-                    if (Near(part.X,part.Z) || (part.Kind == Piece.Stairs && Near(part.FrontX,part.FrontZ)))
-                    { hidden = true; break; }
+                    if (Displaces(s,part)) { hidden = true; break; }
                 }
                 s.Cover(hidden);
             }

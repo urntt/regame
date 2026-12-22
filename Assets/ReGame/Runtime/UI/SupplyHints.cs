@@ -8,12 +8,14 @@ namespace ReGame
     public sealed partial class GameApp
     {
         private PlanTarget? tracking;
+        private string CabinHint => T("B   建造    ·    H   小屋图纸","B   Build    ·    H   Cabin plan");
         private SupplyPlan? ActivePlan => (tracking ?? PlanTarget.Suggest(game))?.Next(game);
 
         private bool Following(PlanTarget target) => tracking.HasValue && tracking.Value.Equals(target);
 
         private string Label(PlanTarget target)
         {
+            if (target.House.HasValue) return T("小屋图纸","Cabin plan");
             if (target.Part.HasValue) return NameOf(target.Part.Value);
             if (target.Craft.HasValue) return NameOf(target.Craft.Value);
             var helper = game.Lookup(target.HelperId).Value;
@@ -30,6 +32,7 @@ namespace ReGame
             }
             PlanTarget? target = page switch
             {
+                Page.Play when building && blueprint != null => new PlanTarget(blueprint.Plan),
                 Page.Play when building => new PlanTarget(part),
                 Page.Craft => new PlanTarget(recipe),
                 Page.Workshop => new PlanTarget(station.Id),
@@ -53,7 +56,7 @@ namespace ReGame
 
         private void Completed(PlanTarget target)
         {
-            if (Following(target)) tracking = null;
+            if (Following(target) || tracking?.House != null && !tracking.Value.Eligible(game)) tracking = null;
         }
 
         private string TrackLabel(PlanTarget target) => Following(target) ?
@@ -100,8 +103,10 @@ namespace ReGame
                 case SupplyNeed.Output: return T("靠近助手按 E 领取","E   Collect from the helper");
                 case SupplyNeed.Storage: return T("靠近储物箱按 E 取出","E   Withdraw from a storage chest");
                 case SupplyNeed.None:
+                    if (plan.Step.House.HasValue) return T("B   继续按图纸建造","B   Continue the cabin plan");
                     if (plan.Step.Part.HasValue)
                     {
+                        if (!tracking.HasValue && game.CurrentGoal == Goal.Roof) return CabinHint;
                         var piece = plan.Step.Part.Value;
                         return T("B   建造","B   Build")+"    ·    "+ PartSlot(piece)+"   "+NameOf(piece);
                     }
@@ -135,6 +140,8 @@ namespace ReGame
                 return level.Nearest(plan.Required.Item,hero.Position)?.Target;
             }
             if (plan.Need == SupplyNeed.None && plan.Step.Craft.HasValue) return level.Find(Piece.Bench)?.Position;
+            if (plan.Need == SupplyNeed.None && plan.Step.House is CabinPlan house)
+                return Building.Foundation(house.X,house.Z)+Y(1.12f);
             int id = plan.Need == SupplyNeed.Output ? plan.SourceId : plan.Step.HelperId;
             if (id > 0)
                 foreach (var building in level.Houses)

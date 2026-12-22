@@ -10,8 +10,12 @@
 
 1. 走近树干或灰色岩石，等准星下方出现名称，按住鼠标左键或 E。角色会自动换工具。两棵树和两块石头就够完成第一个目标，再多采几份方便盖房。
 2. 按 B，在中央小路两边选址。按 6，看到青绿色预览后点左键放工作台。请给角色留出空间。按 B 或右键离开建造状态。
-3. 另选一格，用 1 铺地基。继续瞄准这块地基，选 2 立墙或 3 安门，用 R 转向。至少有一面墙或门就能选 4 盖屋顶。5 在地基外侧铺台阶，记得给它留空地。退出建造后对准门按 E。
-4. 想换位置时，进入建造模式，对准已有构件长按 X。先拆屋顶和墙，再拆地基。拆除退回材料，容器有存货时需要先取出。地上暂时隐藏的树木和矿石会再次出现。
+3. 在建造状态按 **H** 打开小屋图纸。另选一格，门前也要留一格空地。小图上金色台阶指向门外，绿点代表你。按 R 旋转入口，F 改配色，V 切到第三人称方便观察全貌。
+4. 点一次左键放一件，第一件落地后位置就固定了。整间屋要 16 份杉木和 4 份青石，按实际放置逐件扣除。缺材料时按 T 追踪并离开建造，采够后回到附近按 B 续建。完工后走上台阶，对准门按 E。
+
+**自由建造**时可自己设计布局。用 1 铺地基，瞄准地基选 2 立墙或 3 安门，用 R 转向。有一面墙或门就能选 4 盖屋顶。5 在地基外侧铺台阶。按 H 可以在同一地基上补齐图纸中缺少的构件，已有部件要与图纸相容。
+
+想换位置时，回到自由建造，对准已有构件长按 X。先拆屋顶和墙，再拆地基。拆除退回材料，容器有存货时需要先取出。地上暂时隐藏的树木和矿石会再次出现。
 
 按 J 查看推荐目标和详细提示。允许乱序完成，奖励自动发放。按 Tab 查看背包和装备。「技能与收集」能看到七种资源的累计数量、下一张图纸和助手待领产量。收集进度来自采集、战利品和助手产物。消耗材料不会减少进度，买入材料也不会增加它。
 
@@ -33,6 +37,7 @@
 | E | 与门、工作台、箱子、助手、商人、风门或码头罗盘交互。再次按 E 离开设施 |
 | M、Tab 或 I、J、F1 | 航图、背包、旅程、按键说明 |
 | B、1–9、R、左键、长按 X | 建造模式、选构件、旋转、放置、拆除 |
+| 建造时 H | 在小屋图纸和自由建造之间切换 |
 | 建造中的 G、F、E | 切换建造和家居栏、选择配色、给准星对准的构件上色 |
 | T | 追踪所需材料或取消追踪 |
 | K | 查看风铃线索、重听旋律或召回伙伴 |
@@ -113,8 +118,12 @@ Choose **Start journey** to use the first free slot. **Continue** opens your mos
 
 1. Walk up to a tree trunk or gray boulder. When its name appears below the crosshair, hold the left mouse button or E. Your tool changes automatically. Two trees and two boulders complete the first milestone. Gather some extra supplies for building.
 2. Press B. Choose a plot beside the central path. Press 6 and left-click when the workbench preview turns turquoise. Stand clear of the plot. Press B or right-click to leave build mode.
-3. Use 1 to place a foundation on another plot. Aim at the foundation and choose 2 for a wall or 3 for a doorway. Rotate with R. One wall or doorway is enough to support a roof with 4. Leave a free plot outside for stairs with 5. Exit build mode and press E to open the door.
-4. In build mode, aim at a placed part and hold X to dismantle it. Remove roofs and walls before foundations. Materials are refunded. Empty containers first. Natural resources hidden by buildings reappear when the plot is cleared.
+3. In build mode, press **H** for a cabin plan. Choose a new plot and leave one plot free outside the door. The map shows golden steps leading outside and a green dot for your position. Press R to turn the entrance, F for other finishes and V for a wider view.
+4. Click once per piece. Placing the first one locks the site. A full cabin takes 16 timber and 4 stone, charged as you build. Run short? Press T to track the remaining supplies and leave build mode. Come back with the materials and press B to continue. Once the cabin is ready, climb the steps and press E at the door.
+
+In **free build mode**, use 1 to place a foundation. Aim at it and choose 2 for a wall or 3 for a door. Rotate with R. One wall or door is enough to support a roof with 4. Use 5 for stairs. To finish a compatible layout, aim at the same foundation and press H. The plan reuses your work.
+
+To move a part, return to free build mode, aim at it and hold X to dismantle it. Remove roofs and walls before foundations. Materials are refunded. Empty containers first. Natural resources hidden by buildings reappear when the plot is cleared.
 
 Press J for the next milestone and tips. Complete milestones in any order. Rewards are automatic. Use Tab for your inventory and gear. **Skills & collections** shows all seven resource totals, your next blueprints and unclaimed helper output. Gathering, loot and helpers advance collections. Spending materials and buying supplies leave collection progress unchanged.
 
@@ -136,6 +145,7 @@ In Settings, Master volume affects all sounds. Music controls just the four isla
 | E | Interact with doors, benches, chests, helpers, merchants, waygates or the pier compass. Press again to leave a station |
 | M, Tab or I, J, F1 | Map, inventory, journey, control guide |
 | B, 1–9, R, left click, hold X | Build, select part, rotate, place, dismantle |
+| H while building | Switch between the cabin plan and free building |
 | G, F, E in build mode | Switch toolbars, select a finish, repaint the part under your crosshair |
 | T | Track supplies or clear the pin |
 | K | Find wind chimes, play the song or call your companion |

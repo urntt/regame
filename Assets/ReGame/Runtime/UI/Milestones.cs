@@ -111,7 +111,7 @@ namespace ReGame
             {
                 Goal.Gather => T("走近树木或岩石，按住左键","Approach a tree or rock and hold LMB"),
                 Goal.Bench => T("B   建造模式    ·    6   工作台","B   Build mode    ·    6   Workbench"),
-                Goal.Roof => T("B   建造    ·    依次选 1、2、4","B   Build    ·    Select 1, 2 and 4"),
+                Goal.Roof => CabinHint,
                 Goal.Ore => T("橙色矿脉    ·    按住左键","Hold LMB on the orange veins"),
                 Goal.Battle => T("左键攻击    ·    右键释放风刃","LMB   Strike    ·    RMB   Windburst"),
                 Goal.Helper => T("B   建造    ·    8、9 选择助手","B   Build    ·    8 or 9   Helpers"),
@@ -133,8 +133,8 @@ namespace ReGame
                 "Walk up to the maple on your left or the rocks on your right. Aim and hold LMB or E. Your tool changes automatically. Step away to let resources grow back."),
             Goal.Bench => T("在风栖岛按 B，数字键 6 选择工作台。瞄准中央小路两边的空地，左键放下。绿色轮廓表示可建造。把工作台放在户外也可以。",
                 "Press B at home and choose 6. Aim at a clear plot beside the path. A green outline means you can click to build. A workbench works outdoors too."),
-            Goal.Roof => T("按 B。用 1 铺地基，对准同一地基选 2 立墙，或用 3 安门。按 R 转向。选 4 盖上屋顶。长按 X 拆除瞄准的构件，材料全额退回。",
-                "Press B. Use 1 to place a foundation. Aim at it and choose 2 for a wall or 3 for a doorway. Rotate with R. Finish with 4 for the roof. Hold X to dismantle for a full refund."),
+            Goal.Roof => T("按 B 再按 H 打开小屋图纸。按 R 旋转入口，左键逐件放置，缺料时按 T 追踪。也可用 1 铺地基，2 立墙或 3 安门，4 盖屋顶。长按 X 拆除。",
+                "Press B, then H for a cabin plan. R turns the door. Click for each piece. T tracks supplies. Or build freely with 1 for a floor, 2 or 3 for a wall or door, and 4 for a roof. Hold X to dismantle."),
             Goal.Harbor => T("M 打开航图，也可以走到蓝色风门前按 E。选择晚霞港，点击启航。商人罗茜在广场的红色顶篷旁。建议先带上红莓再出城。",
                 "Use M or press E near a waygate. Select Emberport and set sail. Look for Rosie’s striped canopy in the square. Pack some sunberries for the next trip."),
             Goal.Ore => T("在鸣晶林地入口两侧找到橙色矿石。主动开采会增加采矿经验和收集进度。商店买来的矿石能用作材料，无法解锁图纸。",
@@ -180,14 +180,19 @@ namespace ReGame
             ui.Left(x+18,y+65,w-30,25,hint,15,Pearl,false,true);
             if (encounter?.Fighting ?? false) return;
             Vector3 target = default;
+            Icon resource = Icon.None;
             if (supply.HasValue) target = SupplyPoint(supply.Value) ?? default;
             else if (goal == Goal.Gather && level.Zone == Region.Home)
             {
                 Item needed = game.Collected(Item.Wood) < Rules.WoodGoal ? Item.Wood : Item.Stone;
                 target = level.Nearest(needed,hero.Position)?.Target ?? default;
+                resource = (Icon)needed;
             }
             else if (goal == Goal.Ore && level.Zone == Region.Wilds)
+            {
                 target = level.Nearest(Item.Iron,hero.Position)?.Target ?? default;
+                resource = Icon.Iron;
+            }
             else if (goal == Goal.Battle && level.Zone == Region.Wilds)
                 target = encounter.Nearest(hero.Position,Beast.Moss)?.Center ?? default;
             else if (goal == Goal.Elite && level.Zone == Region.Wilds)
@@ -197,24 +202,32 @@ namespace ReGame
             else if (goal == Goal.Collect && level.Zone == Region.Home)
                 target = (level.Find(Piece.Driller) ?? level.Find(Piece.Forester) ?? level.Find(Piece.Gardener))?.Position ?? default;
             else if (Suggested(goal) != level.Zone && goal != Goal.Beyond) target = level.Gate + Y(2.5f);
-            if (target != default && (target-hero.Head).magnitude > 3.6f) Marker(target,accent);
+            if (supply is SupplyPlan route && route.Need is SupplyNeed.Material or SupplyNeed.Discovery &&
+                SupplyRegion(route) == level.Zone) resource = (Icon)route.Required.Item;
+            if (target != default && (target-hero.Head).magnitude > 3.6f) Marker(target,accent,resource);
         }
 
-        private void Marker(Vector3 position, Color tint)
+        private void Marker(Vector3 position, Color tint, Icon icon = Icon.None)
         {
             Vector3 screen = eyes.WorldToViewportPoint(position);
             float dist = (position-hero.Head).magnitude;
             float x = screen.x*ui.W, y = (1-screen.y)*ui.H;
-            bool side = x < 48 || x > ui.W-48 || screen.z < 0;
+            bool side = x < 55 || x > ui.W-55 || screen.z < 0;
             if (side)
             {
-                x = Vector3.Dot(position-hero.Head,eyes.transform.right) < 0 ? 50 : ui.W-50;
+                int direction = Vector3.Dot(position-hero.Head,eyes.transform.right) < 0 ? -1 : 1;
+                x = direction < 0 ? 59 : ui.W-59;
                 y = ui.H*.43f;
+                float end = x+direction*(29+3*Mathf.Sin(worldTime*4.7f));
+                ui.Line(end-direction*9,y-21,end,y-12,tint,3);
+                ui.Line(end-direction*9,y-3,end,y-12,tint,3);
             }
             else y = Mathf.Clamp(y-41,170,ui.H-200);
             ui.IconAt(Icon.Waypoint,x,y-12,33,tint);
-            ui.Fill(x-27,y+8,54,22,ShadeColor,10);
-            ui.Mid(x-26,y+8,52,22,$"{Mathf.CeilToInt(dist)} m",14,Pale,true);
+            int extra = icon == Icon.None ? 0 : 24;
+            ui.Fill(x-27-extra/2,y+8,54+extra,25,ShadeColor,10);
+            if (extra > 0) ui.IconAt(icon,x-22,y+20,22);
+            ui.Mid(x-26+extra/2,y+8,52,25,$"{Mathf.CeilToInt(dist)} m",14,Pale,true);
         }
     }
 }

@@ -10,7 +10,7 @@
 
 ## 下一步
 
-相机、相册和星蚀试炼已接入。接着检验性能、内存与首次上手体验。内容更改后重新运行[首次旅程与跨进程读档](development/README.md#在窗口中复验)。存档进入第 4 版，兼容第 1 至第 3 版，留存和回退见 [RFC 0002](rfcs/0002-save-compatibility.md)。
+首次上岛引导与按 H 使用小屋图纸已接入。接着完善通关后岛屿发展的目标，复核游戏运行和可交付包。内容更改后重新运行[首次旅程与跨进程读档](development/README.md#在窗口中复验)。存档进入第 4 版，兼容第 1 至第 3 版，留存和回退见 [RFC 0002](rfcs/0002-save-compatibility.md)。
 
 ## 验证边界
 
@@ -34,5 +34,6 @@
 - [切岛复用](rfcs/0003-island-views.md)接入后 PlayMode 27 项通过。Windows Review 通过 `crossings`、`home`、`trial`、`chimes`、`plans`、`journey` 和 `resume`，验证冷却、预览回收、切换存档、重复挑战及跨进程重开。静态几何释放 CPU 副本后，六次返岛 4.63–6.03 毫秒，网格数稳定。私有内存采样峰值比基准高，首访和界面初次绘制仍有开销。
 - 逐帧准备字形后 Windows Review 通过 `lettering`、`ui` 和 `performance`，星蚀结算帧降到 12.45 毫秒。
 - [写盘修复](decisions/README.md#d025)前在 Windows 重现错误 1175、临时锁冲突和自动重试未及时发生。独立 .NET 与 EditMode 现各 46 项通过，覆盖相同内容重复备份和外部创建或改变临时档。Windows Review `storage` 在 1280×720、1024×768、1920×1080 各连续保存 420 次，通过临时占用、持续锁、并发改写、重试和另存。复验了 `home`、`build`、`battle`、`journey`、`resume` 和第 1 至 3 版测试档迁移。非预期保存警告会使验证失败。
+- [小屋图纸](decisions/README.md#d026)接入后 .NET 与 EditMode 各 50 项、PlayMode 27 项通过。Windows Review 在 1366×768 和 1024×768 通过 `cabin`，空档步行、选址、旋转、缺料暂停、续建、通行和重载。核对了英文图纸、隐藏提示和第一人称后退观察屋顶。复验 `field`、`home`、`build`、`crossings`、`plans`、`photo`、`journey`、`resume`。
 - 内容规模、离线收益、存档周期和其他硬件的性能仍需实际试玩。按[待确认事项](decisions/review.md)逐项核对。
 - 仓库未配置自动化 CI。Git 远端状态以当前分支和远端记录为准。后续交接按阶段更新本文，历史理由保留在决策记录中。

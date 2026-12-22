@@ -18,7 +18,8 @@ namespace ReGame.Tests
             ChimesOutOfOrder, CompanionPersistence, InvalidWindChimes,
             Terrace, Repaint, Garden, BulkCollection, RelayCapacity, FurnishingCosts,
             DodgeDuringVolley, RiposteConsumption, RiposteExpiry,
-            EclipsePatterns, EclipseAccess, VaultRecords, VaultCapacity, InvalidTimes, RingHealing
+            EclipsePatterns, EclipseAccess, VaultRecords, VaultCapacity, InvalidTimes, RingHealing,
+            CabinRotations, CabinFootprint, CabinResume, CabinMaterials
         };
 
         private static void Assert(bool condition, string message = "Unexpected state")
@@ -73,6 +74,106 @@ namespace ReGame.Tests
             Eq(110, b.Bag(Item.Wood));
             Eq(110, a.Bag(Item.Wood));
             Eq(0, b.Buildings.Count);
+        }
+
+        private static void CabinRotations()
+        {
+            for (int face = 0; face < 4; face++)
+            {
+                var a = Rich();
+                var plan = new CabinPlan(2,0,face);
+                var target = new PlanTarget(plan);
+                var first = a.Survey(plan);
+                Assert(ReferenceEquals(first,a.Survey(plan)));
+                Eq(Result.Ok,first.Layout);
+                Eq(0,first.Installed);
+                Eq(0,a.Revision);
+                for (int i = 0; i < CabinPlan.Steps; i++)
+                {
+                    var survey = a.Survey(plan);
+                    Eq(i,survey.NextIndex);
+                    Eq(i,survey.Installed);
+                    Assert(target.Eligible(a));
+                    Eq(Result.Ok,a.Place(plan.Step(i,Finish.Lagoon),Start,out var part));
+                    Eq(Finish.Lagoon,part.Style);
+                    Assert(a.Survey(plan).Includes(i));
+                }
+                Assert(a.Survey(plan).Complete && !target.Eligible(a));
+                Eq(0,a.Survey(plan).Materials.Count);
+                Assert(a.Done(Goal.Roof) && a.Snapshot(Start).IsValid());
+                Eq(16,110-a.Bag(Item.Wood));
+                Eq(4,110-a.Bag(Item.Stone));
+                Eq(face,a.Buildings[1].Face);
+                Eq(face,a.Buildings[2].Face);
+                Eq(Result.Occupied,a.Preview(plan.Step(0)));
+            }
+        }
+
+        private static void CabinFootprint()
+        {
+            var a = Rich();
+            Eq(Result.Invalid,a.Survey(new CabinPlan(2,1,4)).Layout);
+            Eq(Result.OffGrid,a.Survey(new CabinPlan(1,0,3)).Layout);
+            Eq(Result.OffGrid,a.Survey(new CabinPlan(-RadiusX,0,3)).Layout);
+            var p = new CabinPlan(2,0,2);
+            Build(a,Piece.Chest,2,-1);
+            Eq(Result.Occupied,a.Survey(p).Layout);
+            Assert(!new PlanTarget(p).Eligible(a));
+            Eq(Result.Ok,a.Survey(new CabinPlan(2,0,1)).Layout);
+            Build(a,Piece.Floor,2,0);
+            Build(a,Piece.Wall,2,0,1);
+            Eq(Result.Occupied,a.Survey(new CabinPlan(2,0,1)).Layout);
+            Eq(Result.Ok,a.Survey(new CabinPlan(2,0,0)).Layout);
+            Eq(3,a.Buildings.Count);
+        }
+
+        private static void CabinResume()
+        {
+            var a = Rich();
+            var p = new CabinPlan(2,1,3);
+            Build(a,Piece.Floor,2,1,0);
+            var door = Build(a,Piece.Door,2,1,3);
+            Build(a,Piece.Roof,2,1,0);
+            Build(a,Piece.Bed,2,1);
+            Eq(Result.Ok,a.Toggle(door.Id));
+            var b = new Adventure(a.Snapshot(Start));
+            var survey = b.Survey(p);
+            Eq(3,survey.Installed);
+            Eq(2,survey.NextIndex);
+            Eq(8,survey.Materials[0].Count);
+            Eq(1,survey.Materials[1].Count);
+            Eq(Result.Occupied,b.Survey(new CabinPlan(2,1,2)).Layout);
+            while (!b.Survey(p).Complete)
+            {
+                Eq(Result.Ok,b.Place(p.Step(b.Survey(p).NextIndex,Finish.Orchard),Start,out _));
+            }
+            Eq(8,b.Buildings.Count);
+            Assert(b.Lookup(door.Id).Value.Open);
+            Eq(Finish.Hearth,b.Lookup(door.Id).Value.Style);
+            Eq(Result.Ok,b.Remove(b.Buildings[4].Id));
+            Eq(2,b.Survey(p).NextIndex);
+        }
+
+        private static void CabinMaterials()
+        {
+            var a = new Adventure(Start);
+            var p = new CabinPlan(-3,2,1);
+            var target = new PlanTarget(p);
+            Assert(!target.Equals(new PlanTarget(Piece.Roof)) && !target.Equals(new PlanTarget(new CabinPlan(-3,2,0))));
+            Eq(16,target.Next(a).Required.Count);
+            Eq(Result.NeedItems,a.Place(p.Step(0),Start,out _));
+            Eq(0,a.Buildings.Count);
+            a.Gather(Item.Wood);
+            a.Gather(Item.Stone);
+            Eq(Result.Ok,a.Place(p.Step(0),Start,out _));
+            Eq(13,target.Next(a).Required.Count);
+            Eq(Item.Wood,target.Next(a).Required.Item);
+            for (int i = 0; i < 5; i++) a.Gather(Item.Wood);
+            Eq(SupplyNeed.None,target.Next(a).Need);
+            Eq(1,a.Buildings.Count);
+            Assert(target.Next(a).Step.Equals(target));
+            Eq(Result.Ok,a.Remove(a.Buildings[0].Id));
+            Eq(0,a.Survey(p).Installed);
         }
 
         private static void FirstHomeSupplies()

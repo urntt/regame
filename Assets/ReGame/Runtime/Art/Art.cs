@@ -69,12 +69,15 @@ namespace ReGame
         public readonly Material Mist = Create("WindrestMist");
         public readonly Material Sparks = Create("WindrestMist");
         public readonly Material Preview = Create("WindrestMist");
+        public readonly Material FoliagePreview = Create("WindrestMist");
 
         public Palette()
         {
             Sparks.SetFloat("_Glow",2.45f);
             Preview.SetFloat("_Outline",.56f);
             Preview.SetFloat("_Glow",1.34f);
+            // Each leaf cluster has several front and back faces. A light tint keeps the plan visible.
+            FoliagePreview.SetColor("_Tint",new Color(1,1,1,.052f));
         }
 
         private static Material Create(string name)
@@ -91,6 +94,7 @@ namespace ReGame
             UnityEngine.Object.Destroy(Mist);
             UnityEngine.Object.Destroy(Sparks);
             UnityEngine.Object.Destroy(Preview);
+            UnityEngine.Object.Destroy(FoliagePreview);
         }
     }
 }

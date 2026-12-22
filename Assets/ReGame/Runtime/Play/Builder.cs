@@ -33,6 +33,7 @@ namespace ReGame
                 return;
             }
             building = active;
+            EndBlueprint();
             sounds.Sound(Cue.Toggle,.64f);
             if (preview != null) preview.Erase();
             preview = targeted = fixture = null;
@@ -44,6 +45,7 @@ namespace ReGame
             {
                 part = ActivePlan?.Step.Part ?? Piece.Floor;
                 orientation = (Mathf.RoundToInt(hero.Yaw/90)+2) & 3;
+                if (tracking?.House is CabinPlan pinned) BeginBlueprint(pinned);
             }
             else
             {
@@ -53,7 +55,7 @@ namespace ReGame
             hero.Pose(0,building);
         }
 
-        private Structure AimPart()
+        private Structure AimPart(bool footprint = false)
         {
             Ray ray = hero.Ray;
             float distance = ray.direction.y < -.01f ? -ray.origin.y/ray.direction.y : float.PositiveInfinity;
@@ -61,12 +63,12 @@ namespace ReGame
             Vector3 p = ray.GetPoint(Mathf.Clamp(distance,offset+.68f,offset+5.5f));
             int gx = Mathf.RoundToInt(p.x/Rules.Tile), gz = Mathf.RoundToInt(p.z/Rules.Tile);
             if (gx == 0) gx = p.x >= 0 ? 1 : -1;
-            if (targeted != null && part != Piece.Floor)
+            if (targeted != null && (footprint || part != Piece.Floor))
             {
                 Structure hit = game.Lookup(targeted.Id).Value;
-                if (hit.Kind != Piece.Stairs && game.HasFloor(hit.X,hit.Z)) { gx = hit.X; gz = hit.Z; }
+                if ((footprint || hit.Kind != Piece.Stairs) && game.HasFloor(hit.X,hit.Z)) { gx = hit.X; gz = hit.Z; }
             }
-            if (part != Piece.Floor && !Rules.Facility(part) && !game.HasFloor(gx,gz))
+            if (!footprint && part != Piece.Floor && !Rules.Facility(part) && !game.HasFloor(gx,gz))
             {
                 // A near miss still selects a visible supporting tile, including in over-the-shoulder view.
                 float best = 2.4f * 2.4f;
@@ -112,6 +114,32 @@ namespace ReGame
         private void BuildStep(PlayerInput cmd, float dt)
         {
             if (cmd.Skill) { BuildMode(false); return; }
+            if (cmd.Blueprint)
+            {
+                if (blueprint != null)
+                {
+                    if (tracking?.House != null) tracking = null;
+                    EndBlueprint();
+                    part = Piece.Floor;
+                }
+                else BeginBlueprint();
+                sounds.Sound(Cue.Turn,.72f);
+            }
+            if (blueprint != null && (cmd.Slot > 0 || cmd.Scroll != 0 || cmd.BuildPage))
+            {
+                EndBlueprint();
+                part = Piece.Floor;
+            }
+            if (cmd.Palette)
+            {
+                finish = (Finish)(((int)finish+1)%Rules.Finishes.Count);
+                sounds.Sound(Cue.Tap,.72f);
+            }
+            if (blueprint != null)
+            {
+                BlueprintStep(cmd);
+                return;
+            }
             if (cmd.BuildPage)
             {
                 part = Furnishing ? Piece.Floor : Piece.Bed;
@@ -119,11 +147,6 @@ namespace ReGame
             }
             if (cmd.Slot > 0 && cmd.Slot <= PageParts) part = (Piece)(FirstPart+cmd.Slot-1);
             if (cmd.Scroll != 0) part = (Piece)(FirstPart+((int)part-FirstPart-cmd.Scroll+PageParts)%PageParts);
-            if (cmd.Palette)
-            {
-                finish = (Finish)(((int)finish+1)%Rules.Finishes.Count);
-                sounds.Sound(Cue.Tap,.72f);
-            }
             if (cmd.Rotate) orientation = (orientation+1)%4;
             if (cmd.Track) ToggleTracking();
             Building previous = targeted;
@@ -163,31 +186,43 @@ namespace ReGame
             }
             plan = AimPart();
             placement = CanPlace(plan);
+            ShowPart(dt,!cmd.HeldSalvage && placement != Result.OffGrid);
+            Grid();
+            if (!cmd.Attack || cmd.HeldSalvage || cmd.Action) return;
+            if (PlaceOne()) placement = CanPlace(plan);
+        }
+
+        private void ShowPart(float dt, bool visible)
+        {
+            level.PreviewPlot(visible && (placement == Result.Ok || placement == Result.NeedItems)
+                ? blueprint?.Plan.Step(CabinPlan.StairIndex) ?? plan : null);
             if (preview == null || preview.Kind != part || preview.Style != finish)
             {
                 preview?.Erase();
                 preview = new Building(plan,level.Root,paint.Preview,true);
             }
-            preview.Root.gameObject.SetActive(!cmd.HeldSalvage && placement != Result.OffGrid);
+            preview.Root.gameObject.SetActive(visible);
             preview.SetPose(Building.Location(game,plan),plan.Face);
             preview.Animate(worldTime,dt);
             paint.Preview.SetColor("_Tint",placement == Result.Ok ? C(0x50fff1,68) : C(0xff5c5a,67));
-            Grid();
-            if (!cmd.Attack || cmd.HeldSalvage || cmd.Action) return;
+        }
+
+        private bool PlaceOne()
+        {
             Result check = CanPlace(plan);
-            if (check != Result.Ok) { Notify(Reason(check),Sunset,1.2f); return; }
+            if (check != Result.Ok) { Notify(Reason(check),Sunset,1.2f); return false; }
             check = game.Place(plan,Now,out var placed);
-            if (check != Result.Ok) { Notify(Reason(check),Sunset); return; }
+            if (check != Result.Ok) { Notify(Reason(check),Sunset); return false; }
             level.Install(game,placed);
             Completed(new PlanTarget(placed.Kind));
             sounds.Sound(Cue.Place);
             level.ClearPlots(game);
             fx.Scatter(Building.Location(game,placed)+Y(.62f),Gold,28);
             fx.Pulse(Building.Location(game,placed)+Y(.13f),Aqua,2.1f);
-            Notice(PartIcon(placed.Kind),NameOf(placed.Kind)+T("  已建造","   Built"),Sea);
-            placement = CanPlace(plan);
+            if (blueprint == null) Notice(PartIcon(placed.Kind),NameOf(placed.Kind)+T("  已建造","   Built"),Sea);
             RefreshStats();
             profiles.Flush(Now);
+            return true;
         }
 
         private void Repaint()

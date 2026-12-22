@@ -11,6 +11,8 @@ namespace ReGame
         private Site site;
         private bool atGate, atMerchant, atPier;
         private float attackTimer, worldClock;
+        private bool hasWalked, hasLooked;
+        private float lookTravel;
         private int previousGoals;
         private readonly int[] lastLevels = new int[3];
 
@@ -20,6 +22,8 @@ namespace ReGame
             guidingSong = false;
             readingBell = NextBell(Region.Home) ?? Chime.Mill;
             worldClock = daylightOffset = 0;
+            hasWalked = hasLooked = false;
+            lookTravel = 0;
             finish = Finish.Hearth;
             previousGoals = 0;
             for (Goal g = 0; g < Goal.Beyond; g++) if (game.Done(g)) previousGoals |= 1 << (int)g;
@@ -213,6 +217,16 @@ namespace ReGame
             }
             bannerTime -= dt;
             worldClock += dt;
+            if (!building && level.Zone == Region.Home)
+            {
+                if (!hasLooked)
+                {
+                    lookTravel += input.Look.magnitude*hero.Sensitivity;
+                    hasLooked = lookTravel >= 14;
+                }
+                if (!hasWalked && input.Move.sqrMagnitude > .1f && (hero.Position-level.Entry).Flat().sqrMagnitude > 1)
+                    hasWalked = true;
+            }
             encounter?.Advance(dt);
             attackTimer = Mathf.Max(0,attackTimer-dt);
             life.Tick(dt,level.Zone == Region.Home || level.Zone == Region.Harbor);

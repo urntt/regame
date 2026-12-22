@@ -41,19 +41,8 @@ namespace ReGame
             _ => T("离线也会工作，库存满时暂停。","Works while you are away. Pauses when full.")
         };
 
-        private void BuildingHud()
+        private void PaintSwatches()
         {
-            float bottom = ui.H;
-            ui.FromBottom(0,bottom-225,ui.W,225,C(0x051627,220));
-            ui.FromRight(ui.W-420,15,420,201,ShadeColor);
-            ui.Right(ui.W-398,27,366,36,Furnishing ? T("家居与庭院   2 / 2","Furnishings   2 / 2") :
-                T("家园建造   1 / 2","Building   1 / 2"),22,Honey,true,true);
-            ui.Right(ui.W-348,68,316,30,T("左键  放置    ·    R  旋转","LMB   Place    /    R   Rotate"),17,Ivory,true,true);
-            ui.Right(ui.W-348,102,316,30,T("长按 X  回收    ·    B  离开","Hold X   Dismantle    /    B   Leave"),17,Ivory,true,true);
-            ui.Right(ui.W-406,137,374,27,T("数字键或滚轮选构件","Number keys / scroll")+"    ·    "+
-                TrackLabel(new PlanTarget(part)),15,Pearl,false,true);
-            ui.Right(ui.W-378,170,346,29,Furnishing ? T("G   切换到建造栏","G   Switch to building") :
-                T("G   切换到家居与庭院","G   Switch to furnishings"),17,Sea,true,true);
             ui.Fill(25,153,229,75,ShadeColor,9);
             ui.Key(51,176,"F",26,24);
             ui.Left(77,155,165,41,T("配色   ","Finish   ")+NameOf(finish),16,Pale,true);
@@ -66,6 +55,24 @@ namespace ReGame
                 ui.Fill(left+25,199,13,15,style.Trim,2);
                 if (i == (int)finish) ui.Border(left-4,195,46,23,Honey,2,4);
             }
+        }
+
+        private void BuildingHud()
+        {
+            float bottom = ui.H;
+            ui.FromBottom(0,bottom-225,ui.W,225,C(0x051627,220));
+            PaintSwatches();
+            if (blueprint != null) { BlueprintHud(); return; }
+            ui.FromRight(ui.W-420,15,420,231,ShadeColor);
+            ui.Right(ui.W-398,27,366,36,Furnishing ? T("家居与庭院   2 / 2","Furnishings   2 / 2") :
+                T("家园建造   1 / 2","Building   1 / 2"),22,Honey,true,true);
+            ui.Right(ui.W-348,68,316,30,T("左键  放置    ·    R  旋转","LMB   Place    /    R   Rotate"),17,Ivory,true,true);
+            ui.Right(ui.W-348,102,316,30,T("长按 X  回收    ·    B  离开","Hold X   Dismantle    /    B   Leave"),17,Ivory,true,true);
+            ui.Right(ui.W-406,137,374,27,T("数字键或滚轮选构件","Number keys / scroll")+"    ·    "+
+                TrackLabel(new PlanTarget(part)),15,Pearl,false,true);
+            ui.Right(ui.W-378,170,346,29,Furnishing ? T("G   切换到建造栏","G   Switch to building") :
+                T("G   切换到家居与庭院","G   Switch to furnishings"),17,Sea,true,true);
+            ui.Right(ui.W-378,201,346,29,T("H   小屋图纸","H   Cabin plan"),17,Honey,true,true);
 
             float y = bottom-97;
             float step = 95;
