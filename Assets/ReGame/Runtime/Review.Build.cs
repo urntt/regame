@@ -28,7 +28,7 @@ namespace ReGame
             Require(plan.At(x,z) && plan.Face == face,$"snap {id} at {x},{z} face {face} (saw {plan.X},{plan.Z} face {plan.Face})");
             int before = game.Buildings.Count;
             Ticks(1,new PlayerInput { Attack = true });
-            Require(game.Buildings.Count == before+1,$"install {id}");
+            CheckRoute(game.Buildings.Count == before+1,$"install {id} at {x},{z} ({placement})");
             Ticks(8);
         }
 

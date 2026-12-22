@@ -11,8 +11,9 @@ namespace ReGame
         private static readonly Vector3 Camp = V(-11,0,-35);
         private Transform fire, forestDial;
         public Vector3? Campfire => fire ? fire.position : null;
+        public Vector3 Ruins { get; private set; }
 
-        private static Vector3 MiningTrack(float t) => V(4.04f+24.26f*t,0,-34.4f+13.25f*t*t);
+        public static Vector3 MiningTrack(float t) => V(4.04f+24.26f*t,0,-34.4f+13.25f*t*t);
 
         private static bool ReserveRoad(Vector3 p)
         {
@@ -161,6 +162,7 @@ namespace ReGame
             }
 
             Vector3 origin = Land.Point(0,34.23f);
+            Ruins = origin;
             var center = origin+Y(7.71f);
             for (int i = 0; i < 24; i++)
             {

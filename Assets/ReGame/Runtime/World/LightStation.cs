@@ -12,7 +12,7 @@ namespace ReGame
         private static readonly Vector3 Board = V(0,0,-3.93f);
         private static readonly Vector3 Clock = V(0,0,1.56f);
         private static readonly Vector3 Berth = V(12.23f,.54f,.47f);
-        private static readonly Vector3 Span = Island.BeaconPoint-Island.BridgeAxis*8.4f-Island.BridgeHead;
+        public static readonly Vector3 Span = Island.BeaconPoint-Island.BridgeAxis*8.4f-Island.BridgeHead;
         private static readonly Quaternion Slope = Quaternion.LookRotation(Span);
         private readonly Transform root, ruined, tower, dock, ship, rotor, lantern, signal, vane, rays;
         private readonly Renderer[] lenses;

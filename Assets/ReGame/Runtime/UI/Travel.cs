@@ -111,6 +111,7 @@ namespace ReGame
             ui.Button(col,y+491,338,53,canGo ? T("启航","Set sail") : here ? T("已抵达","Current island") :
                 T("尚未开启","Locked"),ActionId.Travel,true,Icon.None,canGo);
             ui.Mid(col,y+557,338,38,T("出发前自动保存岛屿进度","Your island saves when you travel."),15,Muted);
+            ui.Button(x+w-297,y+27,207,39,T("本岛地图    ·    N","Island map    /    N"),ActionId.Atlas,false,Icon.Compass);
             CloseButton(x+w-69,y+26);
         }
 
@@ -154,7 +155,7 @@ namespace ReGame
             Tip(T("1–3 / 滚轮","1–3 / Scroll"),T("切换佩剑、斧头与矿镐","Select sword, axe or pick"));
             Tip("Tab / I",T("背包、装备、技能与收集","Inventory, gear and skills"));
             Tip("J    /    K",T("查看旅程目标   ·   风铃线索","Journey tips   ·   Wind chime clues"));
-            Tip("M    /    F",T("航图传送   ·   在晚霞港起飞","Map   ·   Fly from Emberport"));
+            Tip("M / N / F",T("航图传送   ·   本岛地图   ·   港口起飞","Travel   ·   Island map   ·   Fly at port"));
             Tip("B   /   G",T("风栖岛建造   ·   切换家居栏","Build on Windrest   ·   Change toolbar"));
             Tip("1–9 / R",T("选择构件   ·   旋转构件","Select part   ·   Rotate"));
             Tip(T("左键 / X","LMB / X"),T("放置   ·   长按 X 拆除并回收","Place   ·   Hold X to dismantle"));

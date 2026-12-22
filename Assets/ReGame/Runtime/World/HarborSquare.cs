@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using static ReGame.Art;
 
@@ -9,6 +10,10 @@ namespace ReGame
         public Transform Navigator { get; private set; }
         public Vector3 NavigatorTarget => Navigator.position+Y(1.31f);
         public Transform Boarding { get; private set; }
+        public Vector3 ClockBase { get; private set; }
+        public BoxCollider Jetty { get; private set; }
+        public BoxCollider Wharf { get; private set; }
+        public readonly List<Vector3> TownHouses = new List<Vector3>();
         public Vector3? FountainCenter => spray ? spray.position : null;
         public Vector3 MerchantTarget => Merchant.position+Y(1.27f);
         private Transform hand, ship, rotor, spray, compassStar, chart;
@@ -20,10 +25,12 @@ namespace ReGame
             Pier();
             FlightSchool();
             Fountain();
-            Town.Tower(Node(Root,"Emberport clock",Land.Point(0,16.9f),Turn(180)),paint);
+            ClockBase = Land.Point(0,16.9f);
+            Town.Tower(Node(Root,"Emberport clock",ClockBase,Turn(180)),paint);
             void Home(float x, float z, float yaw, int style)
             {
                 var point = Land.Point(x,z);
+                TownHouses.Add(point);
                 Town.House(Node(Root,"Town",point,Turn(yaw)),paint,style);
             }
             Home(-14.65f,-6.17f,67,1);
@@ -192,8 +199,8 @@ namespace ReGame
                 float x = -13.91f-.531f*i;
                 m.Block(V(x,-.064f,center),V(.511f,.342f,i < 28 ? 6.37f : 10.143f),Shade(Oak,rng.Range(.84f,1.16f)));
             }
-            Box(Root,V(-21.31f,-.15f,center),V(15.44f,.51f,6.36f));
-            Box(Root,V(-32.21f,-.15f,center),V(7.47f,.51f,10.143f));
+            Jetty = Box(Root,V(-21.31f,-.15f,center),V(15.44f,.51f,6.36f));
+            Wharf = Box(Root,V(-32.21f,-.15f,center),V(7.47f,.51f,10.143f));
             Box(Root,V(-35.13f,.44f,center),V(.26f,1.16f,10.13f));
             m.Beam(V(-35.13f,.86f,center-5),V(-35.13f,.86f,center+5),.156f,.163f,Oak);
             m.Beam(V(-35.13f,.437f,center-5),V(-35.13f,.437f,center+5),.149f,.091f,Walnut);

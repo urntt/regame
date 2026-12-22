@@ -71,7 +71,7 @@ namespace ReGame
                 string mode = hard ? T("星蚀试炼","Eclipse") : T("普通","Normal");
                 string clock = encounter.Wave == 0 ? T("尚未开始","Ready") : VaultTime(encounter.Finish.Time);
                 ui.Right(x+24,58,314,29,mode+"    ·    "+clock,16,hard ? Sunset : Sea,true,true);
-                if (encounter.Wave == 0) Marker(V(0,1.15f,-9),Honey);
+                if (encounter.Wave == 0 && waypoint == null) Marker(V(0,1.15f,-9),Honey);
             }
             Enemy danger = encounter.WarningAt(hero.Position);
             foreach (var e in encounter.Enemies)

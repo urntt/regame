@@ -5,6 +5,8 @@ namespace ReGame
 {
     internal static partial class BeaconArt
     {
+        public const float DeckWidth = 3.66f;
+        public const float HeadlandRadius = 9.19f;
         private static readonly Color32
             Basalt = C(0x455569), Blue = C(0x183f57), Azure = C(0x237c8e),
             Brick = C(0xd04e35), Limestone = C(0xdecfae), Moss = C(0x83b858);
@@ -59,7 +61,7 @@ namespace ReGame
                 m.Block(V(0,4.27f,length*i),V(4.36f,.29f,.33f),Teal);
                 Landmarks.Pennants(m,V(-1.64f,4.1f,length*i),V(1.64f,4.1f,length*i),.42f,6);
             }
-            Box(root,V(0,-.18f,length/2),V(3.66f,.36f,length+.21f));
+            Box(root,V(0,-.18f,length/2),V(DeckWidth,.36f,length+.21f));
             m.Spawn(root,"Ironwood and rope",paint.Surface);
         }
 
@@ -76,7 +78,7 @@ namespace ReGame
             m.Cone(Y(-1.52f),Y(-.3f),9.31f,9.26f,Stone,20);
             m.Spawn(root,"Cliffs",paint.Surface);
             var flat = new MeshDraft();
-            flat.Cone(Y(-.49f),Y(0),9.44f,9.19f,Leaf,24,0,Moss);
+            flat.Cone(Y(-.49f),Y(0),9.44f,HeadlandRadius,Leaf,24,0,Moss);
             flat.Spawn(root,"Turf",paint.Surface,true);
             m.Clear();
             m.Pipe(Y(-.161f),Y(.022f),5.73f,Limestone,24);

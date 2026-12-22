@@ -87,6 +87,8 @@ namespace ReGame.Tests
             var track = Frame(default,Key.RightShift,Key.T,Key.K,Key.G,Key.F);
             Assert.That(track.Run && track.Track && track.Chimes && track.BuildPage && track.Palette && track.Hangar);
             Assert.That(Frame(default,Key.F).Hangar,Is.False);
+            Assert.That(Frame(default,Key.N).LocalMap);
+            Assert.That(Frame(default,Key.N).LocalMap,Is.False);
         }
 
         [Test]

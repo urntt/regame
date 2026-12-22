@@ -15,6 +15,7 @@ namespace ReGame
         public Transform Root => Land.Root;
         private readonly Palette paint;
         private Transform sails;
+        public Vector3 MillBase { get; private set; }
         private readonly Transform wheel;
         private readonly Glider ray;
         public readonly LightStation Beacon;
@@ -83,6 +84,7 @@ namespace ReGame
                     lamps.Add(new Vector4(light.x,light.y,light.z,1/(radius*radius)));
                 }
                 var point = Land.Point(15,18.25f);
+                MillBase = point;
                 var mill = Node(Root, "Windmill", point - Y(0.17f), Turn(32));
                 sails = Landmarks.Mill(mill, paint);
                 Landmarks.Fence(scene, Land.Point(9, 14), Land.Point(13, 13.8f), 3);

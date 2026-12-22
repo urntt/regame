@@ -25,6 +25,11 @@ namespace ReGame
 
         private void ToggleTracking()
         {
+            if (waypoint != null && page == Page.Play && !building)
+            {
+                SetMark(null);
+                return;
+            }
             if (guidingSong && page == Page.Play && !building)
             {
                 guidingSong = false;
@@ -43,6 +48,7 @@ namespace ReGame
             if (target.HasValue && !Following(target.Value))
             {
                 if (!target.Value.Eligible(game)) return;
+                waypoint = null;
                 guidingSong = false;
                 tracking = target;
                 Notify(T("已追踪  ","Tracking   ")+Label(tracking.Value),Sea,1.6f);

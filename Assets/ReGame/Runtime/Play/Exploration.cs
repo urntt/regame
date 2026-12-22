@@ -49,6 +49,7 @@ namespace ReGame
         private void GuideSong()
         {
             if (page != Page.Journal || journalTab != 4 || game.HasRay) return;
+            waypoint = null;
             if (guidingSong && (wantedBell == readingBell || game.SongComplete)) guidingSong = false;
             else
             {

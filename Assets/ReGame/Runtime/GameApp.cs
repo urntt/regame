@@ -92,6 +92,7 @@ namespace ReGame
             if (game == null)
             {
                 // A closed slot must never supply scenery, colliders or cooldowns to another slot.
+                ReleaseCharts();
                 foreach (var island in islands.Values) Destroy(island.Root.gameObject);
                 islands.Clear();
             }
@@ -101,6 +102,7 @@ namespace ReGame
                 islands.Add(zone,level);
             }
             level.Arrive(game,worldClock,eclipse);
+            waypoint = null;
             sky.Set(zone,eclipse);
             hero.Warp(level.Entry,0,zone == Region.Harbor ? -4 : 6);
             Engage();
@@ -145,6 +147,8 @@ namespace ReGame
                 else if (next != Page.Play && next != Page.Flight) sounds.Sound(Cue.Turn,.72f);
             }
             if (building && next != Page.Play) BuildMode(false);
+            if (page == Page.Atlas && next != Page.Atlas) chart.Close();
+            if (next == Page.Atlas) chart.Open(level,encounter,hero.Position,waypoint);
             if (page != next) alertTime = 0;
             confirmSaleUntil = 0;
             confirmRepairUntil = 0;
@@ -272,6 +276,11 @@ namespace ReGame
                 case ActionId.Destination: destination = (Region)action.Value; break;
                 case ActionId.Difficulty: chartEclipse = action.Value == 1 && game.EclipseOpen; break;
                 case ActionId.Travel: Fly(); break;
+                case ActionId.Atlas: OpenAtlas(); break;
+                case ActionId.GlobalMap: OpenMap(); break;
+                case ActionId.MapLayer: chart.Select((ChartLayer)action.Value); break;
+                case ActionId.FollowMark: SetMark(chart.Rows[action.Value].point); break;
+                case ActionId.ClearMark: SetMark(null); break;
                 case ActionId.Journal: OpenJournal(action.Value); break;
                 case ActionId.Tab: journalTab = action.Value; break;
                 case ActionId.Track: reading = (Goal)action.Value; break;
@@ -333,6 +342,7 @@ namespace ReGame
 
         private void UpdateIsland(float dt)
         {
+            PrepareChart();
             level.Step(worldTime);
             if (page == Page.Overlook) BeaconPose();
             if (game != null) level.Follow(hero,worldTime,dt,game.RayFollowing && !building &&
@@ -348,6 +358,8 @@ namespace ReGame
 
         private void Step(PlayerInput input, float dt)
         {
+            if (page == Page.Atlas) { AtlasInput(input); return; }
+            if (page == Page.Map && input.LocalMap) { OpenAtlas(); return; }
             if (airway != null && page != Page.Quit) { PilotInput(input,dt); return; }
             if (page == Page.Photo) { PhotoStep(input,dt); return; }
             if (page == Page.Overlook)
@@ -417,6 +429,7 @@ namespace ReGame
                 case Page.Manual: Manual(); break;
                 case Page.Journal: Journal(); break;
                 case Page.Map: Map(); break;
+                case Page.Atlas: Atlas(); break;
                 case Page.Craft: Forge(); break;
                 case Page.Workshop: HelperMenu(); break;
                 case Page.Rest: RestMenu(); break;
@@ -485,6 +498,7 @@ namespace ReGame
         private void OnDestroy()
         {
             Application.wantsToQuit -= CanQuit;
+            ReleaseCharts();
             album?.Dispose();
             ui?.Dispose();
             sounds?.Dispose();

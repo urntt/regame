@@ -16,7 +16,8 @@ namespace ReGame
             if (building) BuildingHud();
             else
             {
-                if (level.Zone != Region.Vault)
+                if (waypoint?.Available == true && encounter?.Fighting != true) WaypointQuest();
+                else if (level.Zone != Region.Vault)
                 {
                     if (guidingSong) SongQuest();
                     else Quest();
@@ -86,7 +87,8 @@ namespace ReGame
             if (s.z < .1f || s.x < .06f || s.x > .94f || s.y < .19f || s.y > .8f ||
                 !Sight.Visible(eyes.transform.position,level.MerchantTarget,level.Merchant))
             {
-                if (prefs.Hints && !guidingSong && (game.CurrentGoal == Goal.Trade || ActivePlan?.Need == SupplyNeed.Coins))
+                if (waypoint == null && prefs.Hints && !guidingSong &&
+                    (game.CurrentGoal == Goal.Trade || ActivePlan?.Need == SupplyNeed.Coins))
                     Marker(head,Honey);
                 return;
             }
@@ -193,8 +195,8 @@ namespace ReGame
             if (!prefs.Hints) return;
             ui.Key(48,y-12,"Tab",45);
             ui.Left(81,y-28,124,32,T("背包","Inventory"),16,Ivory,true,true);
-            ui.Key(48,y+23,"M",45);
-            ui.Left(81,y+7,124,32,T("航图","Map"),16,Ivory,true,true);
+            ui.Key(48,y+23,"M / N",48);
+            ui.Left(81,y+7,153,32,T("航图 / 本岛地图","Chart / Island map"),16,Ivory,true,true);
             ui.Key(ui.W-154,y-12,"V");
             ui.Left(ui.W-130,y-28,116,32,T("切换视角","Camera"),16,Ivory,true,true);
             ui.Key(ui.W-154,y+23,"F1",32);

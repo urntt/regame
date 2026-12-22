@@ -9,7 +9,7 @@ namespace ReGame
     {
         Title, Slots, Archive, Options, Play, Pause, Journal, Map, Craft, Shop, Storage, Workshop,
         Manual, Down, Victory, Quit, Reset, Rest, Relay, Photo, Beacon, Overlook,
-        Hangar, Flight, FlightPause, FlightResults
+        Hangar, Flight, FlightPause, FlightResults, Atlas
     }
 
     internal enum ActionId
@@ -20,7 +20,7 @@ namespace ReGame
         Transfer, Quantity, Collect, Upgrade, Manual, GuidePage, Respawn, Retry, Track, Camera, Hints, Pin,
         SelectChime, GuideChime, Ray, Song, RestAt, CollectAll, RetrySave, SaveCopy,
         SelectOrder, Fulfill, SelectSignal, Admire,
-        TakeOff, PilotStyle, RetryFlight, Land, FlightPhoto
+        TakeOff, PilotStyle, RetryFlight, Land, FlightPhoto, Atlas, GlobalMap, MapLayer, FollowMark, ClearMark
     }
 
     internal readonly struct ActionKey : IEquatable<ActionKey>
@@ -60,6 +60,7 @@ namespace ReGame
         private readonly Dictionary<int, GUIStyle> styles = new Dictionary<int, GUIStyle>();
         private readonly GUIContent label = new GUIContent();
         private Vector2 pointer;
+        public Vector2 Pointer => pointer;
         private bool keyboard;
         private ActionKey selected;
         public bool Han { get; }
@@ -205,7 +206,7 @@ namespace ReGame
                 Mathf.Max(1,Mathf.Round((y+h) * Scale) - y0));
         }
 
-        private void Image(float x, float y, float w, float h, Texture texture, Color tint, float radius = 0)
+        public void Image(float x, float y, float w, float h, Texture texture, Color tint, float radius = 0)
         {
             if (w <= 0 || h <= 0 || tint.a <= 0) return;
             var rect = RectPx(x,y,w,h);
@@ -222,6 +223,14 @@ namespace ReGame
         public void FromRight(float x, float y, float w, float h, Color tint) => Image(x,y,w,h,right,tint);
         public void Illustration(Icon type, float x, float y, float w, float h) =>
             Image(x,y,w,h,glyphs.Get(type),Color.white,5);
+
+        public void Bearing(float cx, float cy, float yaw)
+        {
+            var before = GUI.matrix;
+            GUIUtility.RotateAroundPivot(yaw,new Vector2(cx,cy)*Scale);
+            IconAt(Icon.North,cx,cy,23);
+            GUI.matrix = before;
+        }
 
         public void IconAt(Icon type, float cx, float cy, float size, Color tint = default)
         {

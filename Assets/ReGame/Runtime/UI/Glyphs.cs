@@ -13,7 +13,7 @@ namespace ReGame
         Sword, Axe, Pick, Armor, Falcon, Turtle, Sparrow, Eclipse, Coin, Star, Life, Mana, Bolt,
         Home, Harbor, Wilds, Vault, Map, Book, Bag, Burst, Compass, Crest, Waypoint,
         Check, Chevron, Lock, Gear, Close, Play, Wings, Leaf, Cross, Save, Chime, Ray, Daylight, Sunset, Starlight,
-        Lighthouse, Sunrise, Gorge, None
+        Lighthouse, Sunrise, Gorge, Mill, Clock, North, None
     }
 
     /// <summary>Small original illustrations drawn once into mipmapped transparent sprites.</summary>
@@ -130,6 +130,39 @@ namespace ReGame
         {
             switch (icon)
             {
+                case Icon.North:
+                    Poly(White,32,3,57,55,32,43,7,55);
+                    Poly(0x98ebdd,32,3,57,55,32,43);
+                    break;
+                case Icon.Clock:
+                    Oval(0x8d5334,32,34,27);
+                    Oval(Yellow,32,31,27);
+                    Oval(0x244f67,32,31,22);
+                    for (int j = 0; j < 12; j++)
+                    {
+                        float angle = j*Mathf.PI/6;
+                        Oval(Milk,32+18*Mathf.Cos(angle),31+18*Mathf.Sin(angle),j%3 == 0 ? 2 : 1);
+                    }
+                    Line(Milk,32,31,32,17,4);
+                    Line(Milk,32,31,43,37,4);
+                    Oval(Yellow,32,31,4);
+                    break;
+                case Icon.Mill:
+                    Poly(0xe48c44,21,18,43,18,50,59,14,59);
+                    Poly(Milk,25,17,40,17,40,59,17,59);
+                    Poly(0x954435,27,44,37,44,37,59,27,59);
+                    Poly(0xbf383d,14,22,32,3,50,22);
+                    for (int j = 0; j < 4; j++)
+                    {
+                        float angle = j*Mathf.PI*.5f+.419f;
+                        float dx = Mathf.Sin(angle), dy = Mathf.Cos(angle);
+                        Line(0x8d4f32,32,29,32+dx*29,29+dy*29,4);
+                        Line(Milk,32+dx*9,29+dy*9,32+dx*28,29+dy*28,7);
+                        Line(Yellow,32+dx*24,29+dy*24,32+dx*27,29+dy*27,7);
+                    }
+                    Oval(0xa54425,32,29,6);
+                    Oval(Yellow,32,29,4);
+                    break;
                 case Icon.Lighthouse:
                     Poly(Yellow,26,23,3,27,3,11,26,18);
                     Poly(Yellow,38,23,61,27,61,11,38,18);

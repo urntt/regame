@@ -35,7 +35,8 @@
 | 1–3 或滚轮 | 剑、斧头与镐。数字键也支持小键盘 |
 | 左键、右键、Q | 按住连击或采集、释放风刃、使用红莓或药剂 |
 | E | 与门、工作台、箱子、助手、商人、风门或码头罗盘交互。再次按 E 离开设施 |
-| M、Tab 或 I、J、F1 | 航图、背包、旅程、按键说明 |
+| M、N | 群岛航图、本岛地图 |
+| Tab 或 I、J、F1 | 背包、旅程、按键说明 |
 | B、1–9、R、左键、长按 X | 建造模式、选构件、旋转、放置、拆除 |
 | 建造时 H | 在小屋图纸和自由建造之间切换 |
 | 建造中的 G、F、E | 切换建造和家居栏、选择配色、给准星对准的构件上色 |
@@ -43,6 +44,14 @@
 | K | 查看风铃线索、重听旋律或召回伙伴 |
 | F2 | 拍照模式，取景时按 P 打开相册 |
 | Esc、方向键、Enter | 返回或暂停、选择按钮、确认 |
+
+### 在岛上找路
+
+想找铁矿，抵达鸣晶林地后按 N，再按 2 打开「采集」。点击右侧的「赤铁矿」，标记离你最近的可采矿点。也可以直接点图上的某一块矿石，或点地面留下自定路标。地图朝上是北方，白色箭头是你。按 N 收起，跟着路标走。灰色采集点需要等待恢复。
+
+- 回到风栖岛，在「工坊」查看工作台、床和助手。悬停在助手上可查看等级、存量和容量。
+- 在晚霞港，打开「地标」找罗茜、弥拉或云端信使。在战斗区，「敌人」标记还活着的对手。战斗预警优先，交战时临时路标会隐藏。
+- 按 T 清除临时路标，恢复之前的材料或风铃追踪。离岛、采完目标资源或拆掉目标设施也会清除对应路标。路标给出直线方向和距离，遇到悬崖请寻找道路或吊桥。按 M 能切换到群岛航图。
 
 ### 旅行相册
 
@@ -163,7 +172,8 @@ In Settings, Master volume affects all sounds. Music controls just the four isla
 | 1–3 or scroll | Select sword, axe or pick. Number shortcuts also work on the keypad |
 | Left click, right click, Q | Hold to chain strikes or gather, cast Windburst, use a berry or tonic |
 | E | Interact with doors, benches, chests, helpers, merchants, waygates or the pier compass. Press again to leave a station |
-| M, Tab or I, J, F1 | Map, inventory, journey, control guide |
+| M, N | Sky chart, island map |
+| Tab or I, J, F1 | Inventory, journey, control guide |
 | B, 1–9, R, left click, hold X | Build, select part, rotate, place, dismantle |
 | H while building | Switch between the cabin plan and free building |
 | G, F, E in build mode | Switch toolbars, select a finish, repaint the part under your crosshair |
@@ -171,6 +181,14 @@ In Settings, Master volume affects all sounds. Music controls just the four isla
 | K | Find wind chimes, play the song or call your companion |
 | F2 | Photo mode. Press P in the viewfinder to open your album |
 | Esc, arrows, Enter | Go back or pause, select a button, confirm |
+
+### Finding your way
+
+To find iron in the Chiming Wilds, press N and then 2 for **Gather**. Pick the Iron row to mark the nearest available vein. You can also choose a particular rock or mark the ground by clicking on the map. North is up and the white arrow shows your heading. Press N to close the map and follow the waypoint. Grey sites need time to regrow.
+
+- On Windrest, use **Home** to find your bench, bed and helpers. Hover over a helper to see its level, stored output and capacity.
+- In Emberport, choose **Places** to locate Rosie, Mira or Sky courier. In combat areas, **Enemies** shows living foes. The waypoint hides during combat so you can see warnings.
+- Press T to clear the waypoint and resume tracking materials or chimes. Sailing away, depleting a marked site or dismantling a marked facility also clears it. The marker shows a straight line to the target. Look for a path or bridge at cliffs. Press M to switch to the sky chart.
 
 ### Travel album
 

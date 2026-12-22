@@ -54,6 +54,11 @@ Save and clock adapters ──> interfaces defined by gameplay needs
 - [FlightCourse](../../Assets/ReGame/Core/FlightCourse.cs) 定义各条航线及奖牌门槛。[Flight](../../Assets/ReGame/Core/Flight.cs) 以 120 Hz 积分，在跨越光环平面的瞬间插值。输入只改变横向、升降与加速，光环的相对位置不自动产生转向。Adventure.Land 在到达后更新历史，风帆外观与角色围巾由同一选择控制。
 - [Piloting](../../Assets/ReGame/Runtime/Play/Piloting.cs) 暂停港口的步行控制，保留原来的关卡对象和位置。[Airway](../../Assets/ReGame/Runtime/World/Airway.cs) 持有空域、飞行员、光环、相机姿态与尾迹。每次重飞只重置一次飞行的数据和特效，返航销毁整个空域。飞行状态下的暂停与失焦停止推进，助手仍按存档时钟生产。
 
+### 本岛地图
+
+- [ChartGrid](../../Assets/ReGame/Runtime/World/ChartGrid.cs) 负责从世界 XZ 平面映射到北向地图，按岛屿地形、吊桥跨度和码头碰撞体判断坐标。[ReliefChart](../../Assets/ReGame/Runtime/Art/ReliefChart.cs) 逐行生成不含交互对象的底图。每个区域首次访问分帧准备，上传后不保留 CPU 像素，退出存档时释放纹理。
+- [IslandChart](../../Assets/ReGame/Runtime/World/IslandChart.cs) 每次打开时重新枚举现有地点。列表优先选择最近可用目标，地图支持指定同类的其他对象。临时路标用当前关卡对象引用，检查其是否存在和可用。换岛时清除路标，材料计划和风铃追踪单独保留。地图只在当前区域选择目标，跨岛移动仍由群岛航图处理。
+
 ### 测试边界
 
 - **建造**。角色脚下和已有建筑占用的空间不能重复放置。预览转为正式放置时重新核对资源和位置，拒绝时不扣材料。

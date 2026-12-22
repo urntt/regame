@@ -212,6 +212,8 @@ namespace ReGame
 
         private void Play(PlayerInput input, float dt)
         {
+            RefreshWaypoint();
+            if (input.LocalMap) { OpenAtlas(); return; }
             if (input.Chimes) { OpenJournal(4); return; }
             if (input.Bag || input.Inspect)
             {
